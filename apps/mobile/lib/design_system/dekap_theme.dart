@@ -2,14 +2,18 @@ import 'package:flutter/material.dart';
 
 import 'package:dekap/design_system/tokens/dekap_colors.dart';
 import 'package:dekap/design_system/tokens/dekap_component_tokens.dart';
+import 'package:dekap/design_system/tokens/dekap_decor.dart';
 import 'package:dekap/design_system/tokens/dekap_primitives.dart';
 import 'package:dekap/design_system/tokens/dekap_typography.dart';
 
 abstract final class DekapTheme {
-  static ThemeData get light => _build(DekapColors.light, Brightness.light);
-  static ThemeData get dark => _build(DekapColors.dark, Brightness.dark);
+  static ThemeData get light =>
+      _build(DekapColors.light, DekapDecor.light, Brightness.light);
+  static ThemeData get dark =>
+      _build(DekapColors.dark, DekapDecor.dark, Brightness.dark);
 
-  static ThemeData _build(DekapColors c, Brightness brightness) {
+  static ThemeData _build(
+      DekapColors c, DekapDecor decor, Brightness brightness) {
     final scheme = ColorScheme(
       brightness: brightness,
       primary: c.primary,
@@ -89,10 +93,11 @@ abstract final class DekapTheme {
       splashFactory: InkRipple.splashFactory,
       materialTapTargetSize: MaterialTapTargetSize.padded,
       visualDensity: VisualDensity.standard,
-      extensions: [c],
+      extensions: [c, decor],
       filledButtonTheme: FilledButtonThemeData(
         style: ButtonStyle(
-          minimumSize: const WidgetStatePropertyAll(buttonMinSize),
+          minimumSize: const WidgetStatePropertyAll(
+              Size(DekapSize.touchMin, DekapComponentSize.buttonHeightLg)),
           padding: const WidgetStatePropertyAll(buttonPadding),
           shape: const WidgetStatePropertyAll(controlShape),
           textStyle: const WidgetStatePropertyAll(DekapType.bodyStrong),
@@ -304,10 +309,9 @@ abstract final class DekapTheme {
         elevation: 0,
         margin: EdgeInsets.zero,
         clipBehavior: Clip.antiAlias,
-        shape: RoundedRectangleBorder(
-          borderRadius: const BorderRadius.all(
-              Radius.circular(DekapComponentSize.cardRadius)),
-          side: BorderSide(color: c.cardBorder),
+        shape: const RoundedRectangleBorder(
+          borderRadius:
+              BorderRadius.all(Radius.circular(DekapComponentSize.cardRadius)),
         ),
       ),
       chipTheme: ChipThemeData(
@@ -489,4 +493,5 @@ abstract final class DekapMotion {
 
 extension DekapThemeContext on BuildContext {
   DekapColors get dekapColors => Theme.of(this).extension<DekapColors>()!;
+  DekapDecor get dekapDecor => Theme.of(this).extension<DekapDecor>()!;
 }

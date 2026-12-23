@@ -38,6 +38,7 @@ class DateField extends FormField<DateTime> {
                 decoration: InputDecoration(
                   labelText: label,
                   hintText: 'Pilih tanggal',
+                  floatingLabelBehavior: FloatingLabelBehavior.always,
                   helperText: helper,
                   errorText: field.errorText,
                   suffixIcon: const Icon(Icons.calendar_today_outlined),

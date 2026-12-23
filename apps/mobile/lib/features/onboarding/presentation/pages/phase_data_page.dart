@@ -12,6 +12,7 @@ import 'package:dekap/features/onboarding/domain/entities/onboarding_profile.dar
 import 'package:dekap/features/onboarding/domain/validators/onboarding_validators.dart';
 import 'package:dekap/features/onboarding/presentation/widgets/date_field.dart';
 import 'package:dekap/features/onboarding/presentation/widgets/onboarding_scaffold.dart';
+import 'package:dekap/features/onboarding/presentation/widgets/phase_style.dart';
 
 class PhaseDataPage extends ConsumerStatefulWidget {
   const PhaseDataPage({super.key});
@@ -48,7 +49,7 @@ class _PhaseDataPageState extends ConsumerState<PhaseDataPage> {
 
     if (phase == null) {
       return OnboardingScaffold(
-        progress: 0.5,
+        step: 1,
         title: 'Pilih fase dulu',
         primaryLabel: 'Kembali',
         onPrimary: () => context.go(Routes.phase),
@@ -58,29 +59,40 @@ class _PhaseDataPageState extends ConsumerState<PhaseDataPage> {
 
     final (title, description, fields) = switch (phase) {
       Phase.promil => (
-          'Siklus haid',
+          'Ceritakan siklusmu',
           'Dipakai untuk memperkirakan masa subur.',
           _promilFields(today)
         ),
       Phase.hamil => (
-          'Kehamilan',
+          'Kapan haid terakhirmu?',
           'Dipakai untuk menghitung usia kehamilan dan HPL.',
           _pregnancyFields(today)
         ),
       Phase.melahirkan => (
-          'Data bayi',
+          'Kenalkan si kecil',
           'Sesuai catatan saat lahir, misalnya di buku KIA.',
           _babyFields(today)
         ),
     };
 
+    final style = PhaseStyle.of(context, phase);
     return OnboardingScaffold(
-      progress: 0.75,
+      step: 2,
+      hero: Align(
+        alignment: Alignment.centerLeft,
+        child: IconBubble(
+            icon: style.icon, tint: style.tint, size: 72, halo: true),
+      ),
       title: title,
       description: description,
       primaryLabel: 'Simpan & lanjut',
       onPrimary: _saving ? null : () => _submit(phase, today),
-      children: [Form(key: _formKey, child: Column(children: fields))],
+      children: [
+        DekapSurfaceCard(
+          padding: const EdgeInsets.all(DekapSpace.s5),
+          child: Form(key: _formKey, child: Column(children: fields)),
+        ),
+      ],
     );
   }
 
@@ -188,7 +200,7 @@ class _PhaseDataPageState extends ConsumerState<PhaseDataPage> {
               keyboardType: TextInputType.number,
               inputFormatters: [FilteringTextInputFormatter.digitsOnly],
               decoration: const InputDecoration(
-                  labelText: ' ', hintText: '0', suffixText: 'hari'),
+                  labelText: 'Lebih', hintText: '0', suffixText: 'hari'),
               validator: _gaUnknown ? null : validateGestationalDays,
             ),
           ),

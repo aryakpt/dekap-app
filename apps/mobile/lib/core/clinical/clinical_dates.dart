@@ -69,3 +69,36 @@ const _bulan = [
 ];
 
 String formatTanggal(DateTime d) => '${d.day} ${_bulan[d.month - 1]} ${d.year}';
+
+const lutealPhaseDays = 14;
+
+class FertileWindow {
+  const FertileWindow({required this.cycleStart, required this.ovulationDay});
+
+  final DateTime cycleStart;
+  final int ovulationDay;
+
+  int get startDay => ovulationDay - 5;
+  int get endDay => ovulationDay + 1;
+  DateTime get ovulation => _dayOf(ovulationDay);
+  DateTime get start => _dayOf(startDay);
+  DateTime get end => _dayOf(endDay);
+
+  DateTime _dayOf(int day) =>
+      DateTime(cycleStart.year, cycleStart.month, cycleStart.day + day - 1);
+}
+
+FertileWindow fertileWindow(DateTime cycleStart, {required int cycleLength}) =>
+    FertileWindow(
+        cycleStart: cycleStart, ovulationDay: cycleLength - lutealPhaseDays);
+
+int cycleDay(DateTime lastPeriodStart,
+        {required int cycleLength, required DateTime today}) =>
+    daysBetween(lastPeriodStart, today) % cycleLength + 1;
+
+DateTime currentCycleStart(DateTime lastPeriodStart,
+    {required int cycleLength, required DateTime today}) {
+  final cycles = daysBetween(lastPeriodStart, today) ~/ cycleLength;
+  return DateTime(lastPeriodStart.year, lastPeriodStart.month,
+      lastPeriodStart.day + cycles * cycleLength);
+}

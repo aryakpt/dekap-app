@@ -24,6 +24,6 @@ void main() {
           child: const DekapApp()),
     );
     await tester.pumpAndSettle();
-    expect(find.text('Selamat datang di Dekap'), findsOneWidget);
+    expect(find.text('Mulai'), findsOneWidget);
   });
 }

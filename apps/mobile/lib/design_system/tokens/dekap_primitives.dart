@@ -110,11 +110,12 @@ abstract final class DekapRadius {
   static const double lg = 16;
   static const double xl = 20;
   static const double xl2 = 28;
+  static const double xl3 = 36;
   static const double full = 999;
 
   static const double control = md;
-  static const double card = xl;
-  static const double sheet = xl2;
+  static const double card = xl2;
+  static const double sheet = xl3;
   static const double pill = full;
   static const double badge = full;
   static const double chip = full;

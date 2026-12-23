@@ -85,9 +85,14 @@ void main() {
     await _tap(tester, find.text('Simpan & lanjut'));
 
     expect(find.text('Beranda'), findsOneWidget);
-    expect(find.text('USIA KEHAMILAN'), findsOneWidget);
-    expect(find.text('8 minggu'), findsOneWidget);
+    expect(find.text('MINGGU'), findsOneWidget);
+    expect(find.text('8'), findsOneWidget);
     expect(find.textContaining('HPL '), findsOneWidget);
+    await tester.scrollUntilVisible(
+      find.textContaining('Perkiraan, bukan diagnosis'),
+      300,
+      scrollable: find.byType(Scrollable).first,
+    );
     expect(find.textContaining('Perkiraan, bukan diagnosis'), findsOneWidget);
 
     final saved = OnboardingProfileModel.fromJson(
@@ -109,13 +114,12 @@ void main() {
     await tester.enterText(find.byKey(const Key('weight')), '1350');
     await _tap(tester, find.text('Simpan & lanjut'));
 
-    expect(find.text('Bayi Ibu tumbuh sesuai waktunya'), findsOneWidget);
+    expect(find.text('Si kecil tumbuh sesuai waktunya'), findsOneWidget);
     expect(find.text('USIA KOREKSI'), findsOneWidget);
 
     await _tap(tester, find.text('Mengerti, lanjut'));
-    expect(find.text('USIA BAYI'), findsOneWidget);
+    expect(find.text('USIA SEJAK LAHIR'), findsOneWidget);
     expect(find.textContaining('Usia koreksi'), findsOneWidget);
-    expect(find.textContaining('1.350 g'), findsOneWidget);
   });
 
   testWidgets(
@@ -132,8 +136,9 @@ void main() {
     expect(find.text('Apakah data ini benar?'), findsOneWidget);
     await _tap(tester, find.text('Sudah benar'));
 
-    expect(find.text('USIA BAYI'), findsOneWidget);
+    expect(find.text('USIA SEJAK LAHIR'), findsOneWidget);
     expect(find.textContaining('Usia koreksi'), findsNothing);
+    expect(find.textContaining('7.000 g'), findsOneWidget);
   });
 
   testWidgets('profil tersimpan membuat aplikasi langsung membuka Beranda',
@@ -150,6 +155,7 @@ void main() {
     });
 
     expect(find.text('Beranda'), findsOneWidget);
-    expect(find.text('Hari ke-11'), findsOneWidget);
+    expect(find.text('HARI KE'), findsOneWidget);
+    expect(find.text('11'), findsWidgets);
   });
 }

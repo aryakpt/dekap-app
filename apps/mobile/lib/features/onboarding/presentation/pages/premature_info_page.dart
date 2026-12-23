@@ -1,14 +1,13 @@
-import 'package:flutter/material.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:go_router/go_router.dart';
-
 import 'package:dekap/app/routes.dart';
 import 'package:dekap/core/clinical/clinical_dates.dart';
 import 'package:dekap/core/providers/core_providers.dart';
+import 'package:dekap/core/widgets/disclaimer_banner.dart';
 import 'package:dekap/design_system/design_system.dart';
 import 'package:dekap/features/onboarding/presentation/providers/onboarding_providers.dart';
-import 'package:dekap/core/widgets/disclaimer_banner.dart';
 import 'package:dekap/features/onboarding/presentation/widgets/onboarding_scaffold.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 
 class PrematureInfoPage extends ConsumerStatefulWidget {
   const PrematureInfoPage({super.key});
@@ -23,12 +22,13 @@ class _PrematureInfoPageState extends ConsumerState<PrematureInfoPage> {
   @override
   Widget build(BuildContext context) {
     final c = context.dekapColors;
+    final d = context.dekapDecor;
     final baby = ref.watch(onboardingDraftProvider.select((d) => d.baby));
     final today = ref.watch(todayProvider);
 
     if (baby == null || baby.gestationalWeeks == null) {
       return OnboardingScaffold(
-        progress: 0.75,
+        step: 2,
         title: 'Data bayi belum ada',
         primaryLabel: 'Kembali',
         onPrimary: () => context.go(Routes.phaseData),
@@ -45,11 +45,16 @@ class _PrematureInfoPageState extends ConsumerState<PrematureInfoPage> {
     )!;
 
     return OnboardingScaffold(
-      progress: 1,
-      title: 'Bayi Ibu tumbuh sesuai waktunya',
+      step: 3,
+      hero: Align(
+        alignment: Alignment.centerLeft,
+        child: IconBubble(
+            icon: Icons.spa_rounded, tint: d.sage, size: 72, halo: true),
+      ),
+      title: 'Si kecil tumbuh sesuai waktunya',
       description:
-          'Bayi lahir di usia kehamilan ${WeeksDays(baby.gestationalWeeks!, baby.gestationalDays).label}, '
-          'jadi Dekap memakai mode prematur.',
+          'Lahir di usia kehamilan ${WeeksDays(baby.gestationalWeeks!, baby.gestationalDays).label}. '
+          'Dekap otomatis memakai mode prematur.',
       primaryLabel: 'Mengerti, lanjut',
       onPrimary: _saving
           ? null
@@ -59,52 +64,54 @@ class _PrematureInfoPageState extends ConsumerState<PrematureInfoPage> {
               if (context.mounted) context.go(Routes.home);
             },
       children: [
-        Card(
-          child: Padding(
-            padding: const EdgeInsets.all(DekapComponentSize.cardPadding),
-            child: Row(
-              children: [
-                Expanded(
-                    child: _Age(label: 'USIA KRONOLOGIS', value: chrono.label)),
-                Expanded(
-                    child: _Age(
-                        label: 'USIA KOREKSI',
-                        value: corrected.label,
-                        highlight: true)),
-              ],
-            ),
+        DekapSurfaceCard(
+          padding: const EdgeInsets.all(DekapSpace.s5),
+          child: Row(
+            children: [
+              Expanded(
+                child: _Age(
+                    label: 'USIA KOREKSI',
+                    value: corrected.label,
+                    color: c.primary,
+                    big: true),
+              ),
+              Container(
+                  width: DekapBorderWidth.thin,
+                  height: DekapSpace.s12,
+                  color: c.border),
+              const SizedBox(width: DekapSpace.s4),
+              Expanded(
+                  child: _Age(
+                      label: 'SEJAK LAHIR',
+                      value: chrono.label,
+                      color: c.foreground)),
+            ],
           ),
         ),
         const SizedBox(height: DekapSpace.s6),
-        const _Explain(
-          icon: Icons.cake_outlined,
+        _Explain(
+          tint: d.clay,
+          icon: Icons.cake_rounded,
           title: 'Usia koreksi',
           body:
-              'Usia sejak lahir dikurangi berapa minggu bayi lahir lebih awal dari 40 minggu. '
+              'Usia sejak lahir dikurangi berapa minggu ia lahir lebih awal dari 40 minggu. '
               'Perkembangan dinilai dengan usia ini sampai 2 tahun.',
         ),
-        const _Explain(
-          icon: Icons.show_chart,
-          title: 'Grafik Fenton, lalu WHO',
+        _Explain(
+          tint: d.peach,
+          icon: Icons.show_chart_rounded,
+          title: 'Kurva Fenton, lalu WHO',
           body:
-              'Pertumbuhan dicatat di kurva khusus prematur (Fenton), lalu berlanjut ke kurva WHO '
-              'saat bayi mencapai cukup bulan.',
+              'Pertumbuhan dicatat di kurva khusus prematur, lalu berlanjut ke kurva WHO saat cukup bulan.',
         ),
-        const _Explain(
-          icon: Icons.favorite_border,
+        _Explain(
+          tint: d.sage,
+          icon: Icons.favorite_rounded,
           title: 'Tanpa label "gagal"',
           body:
               'Kami menampilkan kemajuan, bukan perbandingan yang membuat cemas.',
         ),
-        const SizedBox(height: DekapSpace.s2),
         const DisclaimerBanner(),
-        Padding(
-          padding: const EdgeInsets.only(top: DekapSpace.s2),
-          child: Text(
-            'Mode prematur bisa dimatikan di profil anak.',
-            style: DekapType.caption.copyWith(color: c.foregroundSubtle),
-          ),
-        ),
       ],
     );
   }
@@ -112,11 +119,15 @@ class _PrematureInfoPageState extends ConsumerState<PrematureInfoPage> {
 
 class _Age extends StatelessWidget {
   const _Age(
-      {required this.label, required this.value, this.highlight = false});
+      {required this.label,
+      required this.value,
+      required this.color,
+      this.big = false});
 
   final String label;
   final String value;
-  final bool highlight;
+  final Color color;
+  final bool big;
 
   @override
   Widget build(BuildContext context) {
@@ -128,16 +139,21 @@ class _Age extends StatelessWidget {
             style: DekapType.overline.copyWith(color: c.foregroundSubtle)),
         const SizedBox(height: DekapSpace.s1),
         Text(value,
-            style: DekapType.title
-                .copyWith(color: highlight ? c.primary : c.foreground)),
+            style:
+                (big ? DekapType.h3 : DekapType.title).copyWith(color: color)),
       ],
     );
   }
 }
 
 class _Explain extends StatelessWidget {
-  const _Explain({required this.icon, required this.title, required this.body});
+  const _Explain(
+      {required this.tint,
+      required this.icon,
+      required this.title,
+      required this.body});
 
+  final DekapTint tint;
   final IconData icon;
   final String title;
   final String body;
@@ -150,8 +166,8 @@ class _Explain extends StatelessWidget {
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Icon(icon, size: DekapSize.iconMd, color: c.secondary),
-          const SizedBox(width: DekapSpace.s3),
+          IconBubble(icon: icon, tint: tint, size: 44),
+          const SizedBox(width: DekapSpace.s4),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,

@@ -41,15 +41,16 @@ extension DekapComponentColors on DekapColors {
 }
 
 abstract final class DekapComponentSize {
-  static const double buttonRadius = DekapRadius.control;
+  static const double buttonRadius = DekapRadius.pill;
   static const double buttonPaddingX = DekapSpace.s5;
   static const double buttonGap = DekapSpace.s2;
   static const double buttonHeightMd = DekapSize.controlMd;
+  static const double buttonHeightLg = DekapSize.controlLg;
   static const double inputRadius = DekapRadius.control;
   static const double inputPaddingX = DekapSpace.s4;
   static const double inputHeight = DekapSize.controlMd;
   static const double cardRadius = DekapRadius.card;
-  static const double cardPadding = DekapSpace.s4;
+  static const double cardPadding = DekapSpace.s5;
   static const double cardGap = DekapSpace.s3;
   static const double badgePaddingX = DekapSpace.s2;
   static const double navHeight = DekapSize.navHeight;

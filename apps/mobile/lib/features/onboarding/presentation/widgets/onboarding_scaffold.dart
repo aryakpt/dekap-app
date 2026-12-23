@@ -1,11 +1,12 @@
-import 'package:flutter/material.dart';
-
 import 'package:dekap/design_system/design_system.dart';
+import 'package:flutter/material.dart';
 
 class OnboardingScaffold extends StatelessWidget {
   const OnboardingScaffold({
     super.key,
-    required this.progress,
+    required this.step,
+    this.totalSteps = 4,
+    this.hero,
     required this.title,
     this.description,
     required this.children,
@@ -13,7 +14,9 @@ class OnboardingScaffold extends StatelessWidget {
     required this.onPrimary,
   });
 
-  final double progress;
+  final int step;
+  final int totalSteps;
+  final Widget? hero;
   final String title;
   final String? description;
   final List<Widget> children;
@@ -23,52 +26,82 @@ class OnboardingScaffold extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final c = context.dekapColors;
+    final canPop = Navigator.of(context).canPop();
     return Scaffold(
-      appBar: AppBar(
-        bottom: PreferredSize(
-          preferredSize: const Size.fromHeight(DekapSpace.s1),
-          child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: DekapSpace.screenX),
-            child: LinearProgressIndicator(
-              value: progress,
-              minHeight: DekapSpace.s1,
-              semanticsLabel: 'Kemajuan pengisian',
-            ),
+      body: DekapBackdrop(
+        intensity: 0.7,
+        child: SafeArea(
+          child: Column(
+            children: [
+              Padding(
+                padding: const EdgeInsets.fromLTRB(
+                    DekapSpace.s3, DekapSpace.s2, DekapSpace.s3, 0),
+                child: Row(
+                  children: [
+                    SizedBox.square(
+                      dimension: DekapSize.touchMin,
+                      child: canPop ? const _BackButton() : null,
+                    ),
+                    Expanded(
+                        child: Center(
+                            child: StepDots(current: step, total: totalSteps))),
+                    const SizedBox.square(dimension: DekapSize.touchMin),
+                  ],
+                ),
+              ),
+              Expanded(
+                child: ListView(
+                  padding: const EdgeInsets.fromLTRB(DekapSpace.s5,
+                      DekapSpace.s6, DekapSpace.s5, DekapSpace.s6),
+                  children: [
+                    if (hero != null) ...[
+                      hero!,
+                      const SizedBox(height: DekapSpace.s6)
+                    ],
+                    Text(title,
+                        style: DekapType.h1.copyWith(color: c.foreground)),
+                    if (description != null) ...[
+                      const SizedBox(height: DekapSpace.s2),
+                      Text(description!,
+                          style: DekapType.body
+                              .copyWith(color: c.foregroundMuted)),
+                    ],
+                    const SizedBox(height: DekapSpace.s6),
+                    ...children,
+                  ],
+                ),
+              ),
+              Padding(
+                padding: const EdgeInsets.fromLTRB(
+                    DekapSpace.s5, DekapSpace.s2, DekapSpace.s5, DekapSpace.s4),
+                child: SizedBox(
+                  width: double.infinity,
+                  child: FilledButton(
+                      onPressed: onPrimary, child: Text(primaryLabel)),
+                ),
+              ),
+            ],
           ),
         ),
       ),
-      body: SafeArea(
-        child: Column(
-          children: [
-            Expanded(
-              child: ListView(
-                padding: const EdgeInsets.fromLTRB(DekapSpace.screenX,
-                    DekapSpace.s6, DekapSpace.screenX, DekapSpace.s6),
-                children: [
-                  Text(title,
-                      style: DekapType.h2.copyWith(color: c.foreground)),
-                  if (description != null) ...[
-                    const SizedBox(height: DekapSpace.s2),
-                    Text(description!,
-                        style:
-                            DekapType.body.copyWith(color: c.foregroundMuted)),
-                  ],
-                  const SizedBox(height: DekapSpace.s6),
-                  ...children,
-                ],
-              ),
-            ),
-            Padding(
-              padding: const EdgeInsets.fromLTRB(DekapSpace.screenX,
-                  DekapSpace.s2, DekapSpace.screenX, DekapSpace.s4),
-              child: SizedBox(
-                width: double.infinity,
-                child: FilledButton(
-                    onPressed: onPrimary, child: Text(primaryLabel)),
-              ),
-            ),
-          ],
-        ),
+    );
+  }
+}
+
+class _BackButton extends StatelessWidget {
+  const _BackButton();
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.dekapColors;
+    return Material(
+      color: c.surface,
+      shape: const CircleBorder(),
+      elevation: 0,
+      child: IconButton(
+        tooltip: 'Kembali',
+        onPressed: () => Navigator.of(context).maybePop(),
+        icon: Icon(Icons.arrow_back_rounded, color: c.foreground),
       ),
     );
   }

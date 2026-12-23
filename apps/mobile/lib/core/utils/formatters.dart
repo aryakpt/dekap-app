@@ -7,3 +7,26 @@ String formatGram(int gram) {
   }
   return '$buffer g';
 }
+
+const hariPendek = ['Sen', 'Sel', 'Rab', 'Kam', 'Jum', 'Sab', 'Min'];
+const _hari = ['Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu', 'Minggu'];
+const _bulanPendek = [
+  'Jan',
+  'Feb',
+  'Mar',
+  'Apr',
+  'Mei',
+  'Jun',
+  'Jul',
+  'Agu',
+  'Sep',
+  'Okt',
+  'Nov',
+  'Des'
+];
+
+String formatHariTanggal(DateTime d) =>
+    '${_hari[d.weekday - 1]}, ${d.day} ${_bulanPendek[d.month - 1]}';
+
+String formatTanggalPendek(DateTime d) =>
+    '${d.day} ${_bulanPendek[d.month - 1]}';

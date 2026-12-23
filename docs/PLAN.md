@@ -1,0 +1,18 @@
+# PLAN Dekap
+
+> Sementara. Rencana lengkap disusun lewat `pet-task-planner` setelah `docs/ARCHITECTURE.md` ada.
+
+## Keputusan sementara (FE)
+
+- Monorepo: `apps/mobile` (Flutter), `apps/backend` (backend kustom, stack menyusul).
+- Paket FE: `go_router` (navigasi), `flutter_riverpod` (state), `shared_preferences` (status onboarding). Database lokal (Drift) menyusul saat fitur log.
+- Login/sinkronisasi (F-01) menunggu backend; onboarding berjalan lokal dulu.
+- Struktur FE: clean architecture per fitur (`lib/features/<fitur>/{domain,data,presentation}`); `domain` murni Dart (entities, repositories abstrak, usecases, validators), `data` (datasources, models, repository impl), `presentation` (providers Riverpod, pages, widgets). Kode lintas fitur di `lib/core`, design system di `lib/design_system`.
+- Import selalu absolut `package:dekap/...` (lint `always_use_package_imports`).
+
+## Task
+
+- [x] T0 — Setup monorepo, project Flutter, design system di `lib/design_system`.
+- [x] T1 — Onboarding FE (PRD 5.1 langkah 2–5, F-26): sambutan → disclaimer + consent → pilih fase → data minimum per fase → penjelasan mode prematur → Beranda ringkas. Tersimpan lokal; buka ulang aplikasi langsung ke Beranda.
+  - Selesai bila: tombol lanjut terkunci sampai disclaimer & consent data kesehatan dicentang; consent analytics opsional dan terpisah; bayi < 37 minggu masuk layar mode prematur; BB lahir tidak wajar minta konfirmasi tapi tetap bisa disimpan (PRD 6.4); Beranda menampilkan usia kehamilan + HPL atau usia kronologis + koreksi dengan label "Perkiraan, bukan diagnosis".
+  - Di luar scope: login, pengingat awal (langkah 6), data USG, data per bayi kembar.

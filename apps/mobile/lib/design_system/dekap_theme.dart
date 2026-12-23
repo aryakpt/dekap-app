@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
 
-import 'tokens/dekap_colors.dart';
-import 'tokens/dekap_component_tokens.dart';
-import 'tokens/dekap_primitives.dart';
-import 'tokens/dekap_typography.dart';
+import 'package:dekap/design_system/tokens/dekap_colors.dart';
+import 'package:dekap/design_system/tokens/dekap_component_tokens.dart';
+import 'package:dekap/design_system/tokens/dekap_primitives.dart';
+import 'package:dekap/design_system/tokens/dekap_typography.dart';
 
 abstract final class DekapTheme {
   static ThemeData get light => _build(DekapColors.light, Brightness.light);
@@ -100,8 +100,9 @@ abstract final class DekapTheme {
           overlayColor: const WidgetStatePropertyAll(Colors.transparent),
           backgroundColor: WidgetStateProperty.resolveWith((s) {
             if (s.contains(WidgetState.disabled)) return c.buttonDisabledBg;
-            if (s.contains(WidgetState.pressed))
+            if (s.contains(WidgetState.pressed)) {
               return c.buttonPrimaryBgPressed;
+            }
             if (s.contains(WidgetState.hovered)) return c.buttonPrimaryBgHover;
             return c.buttonPrimaryBg;
           }),
@@ -137,8 +138,9 @@ abstract final class DekapTheme {
                 : c.buttonSecondaryFg,
           ),
           side: WidgetStateProperty.resolveWith((s) {
-            if (s.contains(WidgetState.disabled))
+            if (s.contains(WidgetState.disabled)) {
               return BorderSide(color: c.border);
+            }
             if (s.contains(WidgetState.focused)) return focusRing;
             return BorderSide(color: c.buttonSecondaryBorder);
           }),
@@ -238,10 +240,12 @@ abstract final class DekapTheme {
         ),
         side: WidgetStateBorderSide.resolveWith((s) {
           if (s.contains(WidgetState.selected)) return BorderSide.none;
-          if (s.contains(WidgetState.disabled))
+          if (s.contains(WidgetState.disabled)) {
             return BorderSide(color: c.border, width: 2);
-          if (s.contains(WidgetState.error))
+          }
+          if (s.contains(WidgetState.error)) {
             return BorderSide(color: c.error, width: 2);
+          }
           return BorderSide(color: c.borderStrong, width: 2);
         }),
         fillColor: WidgetStateProperty.resolveWith((s) {
@@ -314,8 +318,9 @@ abstract final class DekapTheme {
         labelStyle: DekapType.label.copyWith(color: c.foreground),
         secondaryLabelStyle: DekapType.label.copyWith(color: c.onPrimarySubtle),
         side: WidgetStateBorderSide.resolveWith((s) {
-          if (s.contains(WidgetState.selected))
+          if (s.contains(WidgetState.selected)) {
             return BorderSide(color: c.primary);
+          }
           if (s.contains(WidgetState.focused)) return focusRing;
           return BorderSide(color: c.borderStrong);
         }),
@@ -462,8 +467,9 @@ abstract final class DekapButtonStyles {
     return ButtonStyle(
       backgroundColor: WidgetStateProperty.resolveWith((s) {
         if (s.contains(WidgetState.disabled)) return c.buttonDisabledBg;
-        if (s.contains(WidgetState.pressed))
+        if (s.contains(WidgetState.pressed)) {
           return c.buttonDestructiveBgPressed;
+        }
         if (s.contains(WidgetState.hovered)) return c.buttonDestructiveBgHover;
         return c.buttonDestructiveBg;
       }),

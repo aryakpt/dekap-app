@@ -1,25 +1,29 @@
+import 'package:dekap/app/app.dart';
+import 'package:dekap/core/providers/core_providers.dart';
 import 'package:dekap/design_system/design_system.dart';
-import 'package:dekap/main.dart';
-import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 void main() {
-  testWidgets('Katalog design system tampil dan bisa ganti tema',
-      (tester) async {
-    await tester.pumpWidget(const DekapApp());
-    expect(find.text('Design System Dekap'), findsOneWidget);
-
-    await tester.tap(find.byTooltip('Ganti tema'));
-    await tester.pumpAndSettle();
-    final context = tester.element(find.byType(Scaffold).first);
-    expect(Theme.of(context).extension<DekapColors>(), isNotNull);
-  });
-
   test('Light dan Dark memakai token semantic yang berbeda', () {
     expect(
         DekapTheme.light.scaffoldBackgroundColor, DekapColors.light.background);
     expect(
         DekapTheme.dark.scaffoldBackgroundColor, DekapColors.dark.background);
     expect(DekapColors.light.primary, isNot(DekapColors.dark.primary));
+  });
+
+  testWidgets('Aplikasi baru dibuka menampilkan layar sambutan',
+      (tester) async {
+    SharedPreferences.setMockInitialValues({});
+    final prefs = await SharedPreferences.getInstance();
+    await tester.pumpWidget(
+      ProviderScope(
+          overrides: [sharedPreferencesProvider.overrideWithValue(prefs)],
+          child: const DekapApp()),
+    );
+    await tester.pumpAndSettle();
+    expect(find.text('Selamat datang di Dekap'), findsOneWidget);
   });
 }

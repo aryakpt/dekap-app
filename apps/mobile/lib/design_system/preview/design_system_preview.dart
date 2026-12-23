@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 
-import '../design_system.dart';
+import 'package:dekap/design_system/design_system.dart';
 
 class DesignSystemPreview extends StatefulWidget {
   const DesignSystemPreview({

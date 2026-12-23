@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 
-import 'dekap_primitives.dart';
+import 'package:dekap/design_system/tokens/dekap_primitives.dart';
 
 @immutable
 class DekapColors extends ThemeExtension<DekapColors> {

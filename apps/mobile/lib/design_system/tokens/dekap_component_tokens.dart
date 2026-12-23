@@ -1,7 +1,7 @@
 import 'package:flutter/painting.dart';
 
-import 'dekap_colors.dart';
-import 'dekap_primitives.dart';
+import 'package:dekap/design_system/tokens/dekap_colors.dart';
+import 'package:dekap/design_system/tokens/dekap_primitives.dart';
 
 extension DekapComponentColors on DekapColors {
   Color get buttonPrimaryBg => primary;

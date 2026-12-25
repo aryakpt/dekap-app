@@ -1,6 +1,6 @@
+import 'package:dekap/design_system/design_system.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
-import 'package:phosphor_flutter/phosphor_flutter.dart';
 
 import 'package:dekap/app/shell/app_shell.dart';
 import 'package:dekap/core/providers/core_providers.dart';
@@ -53,7 +53,7 @@ final routerProvider = Provider<GoRouter>((ref) {
               path: Routes.charts,
               builder: (_, __) => ComingSoonPage(
                 title: 'Grafik',
-                icon: PhosphorIconsFill.chartLineUp,
+                icon: DekapIcons.chartLineUpFill,
                 tint: (d) => d.sage,
                 emptyTitle: 'Grafik pertumbuhan',
                 emptyMessage:
@@ -66,7 +66,7 @@ final routerProvider = Provider<GoRouter>((ref) {
               path: Routes.log,
               builder: (_, __) => ComingSoonPage(
                 title: 'Catat',
-                icon: PhosphorIconsFill.notePencil,
+                icon: DekapIcons.notePencilFill,
                 tint: (d) => d.clay,
                 emptyTitle: 'Catatan harian',
                 emptyMessage:
@@ -79,7 +79,7 @@ final routerProvider = Provider<GoRouter>((ref) {
               path: Routes.schedule,
               builder: (_, __) => ComingSoonPage(
                 title: 'Jadwal',
-                icon: PhosphorIconsFill.calendarHeart,
+                icon: DekapIcons.calendarHeartFill,
                 tint: (d) => d.peach,
                 emptyTitle: 'Jadwal & pengingat',
                 emptyMessage:

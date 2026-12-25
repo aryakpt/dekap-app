@@ -82,8 +82,8 @@ class _RingPainter extends CustomPainter {
     if (progress > 0) {
       const seam = 0.02;
       final sweep = progress * math.pi * 2;
-      final from =
-          Color.alphaBlend(color.withOpacity(0.55), track.withOpacity(1));
+      final from = Color.alphaBlend(
+          color.withValues(alpha: 0.55), track.withValues(alpha: 1));
       final shader = SweepGradient(
         colors: [from, color],
         stops: [0, math.min(1, (sweep + seam) / (math.pi * 2))],

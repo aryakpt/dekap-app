@@ -27,7 +27,7 @@ class InsightCard extends StatelessWidget {
             Container(
               padding: const EdgeInsets.all(DekapSpace.s2),
               decoration: BoxDecoration(
-                color: context.dekapColors.surface.withOpacity(0.7),
+                color: context.dekapColors.surface.withValues(alpha: 0.7),
                 shape: BoxShape.circle,
               ),
               child: Icon(icon, size: DekapSize.iconSm, color: tint.accent),

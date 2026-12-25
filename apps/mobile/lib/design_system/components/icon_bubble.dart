@@ -36,7 +36,8 @@ class IconBubble extends StatelessWidget {
     return Container(
       padding: EdgeInsets.all(size * 0.16),
       decoration: BoxDecoration(
-          shape: BoxShape.circle, color: tint.background.withOpacity(0.45)),
+          shape: BoxShape.circle,
+          color: tint.background.withValues(alpha: 0.45)),
       child: bubble,
     );
   }

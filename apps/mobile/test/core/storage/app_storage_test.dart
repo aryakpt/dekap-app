@@ -1,0 +1,157 @@
+import 'dart:convert';
+import 'dart:io';
+
+import 'package:dekap/core/storage/app_storage.dart';
+import 'package:dekap/core/storage/database_key_store.dart';
+import 'package:dekap/core/storage/encrypted_database.dart';
+import 'package:dekap/core/storage/storage_exception.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+
+class _FakeKeyStore implements DatabaseKeyStore {
+  String? key;
+
+  @override
+  Future<String?> read() async => key;
+
+  @override
+  Future<String> create() async => key = generateDatabaseKey();
+
+  @override
+  Future<void> delete() async => key = null;
+}
+
+const _docKey = 'onboarding_profile_v1';
+const _secret = 'penanda-data-kesehatan';
+
+Matcher _fails(StorageFailure failure) => throwsA(
+    isA<StorageException>().having((e) => e.failure, 'failure', failure));
+
+void main() {
+  late Directory dir;
+  late _FakeKeyStore keys;
+  late AppStorage storage;
+
+  File dbFile() => File('${dir.path}/${AppStorage.fileName}');
+
+  setUp(() async {
+    SharedPreferences.setMockInitialValues({});
+    dir = await Directory.systemTemp.createTemp('dekap_test');
+    keys = _FakeKeyStore();
+    storage = AppStorage(keyStore: keys, directory: () async => dir);
+  });
+
+  tearDown(() async {
+    await storage.close();
+    await dir.delete(recursive: true);
+  });
+
+  test('data bertahan setelah aplikasi dibuka ulang', () async {
+    await (await storage.open()).write(_docKey, {'catatan': _secret});
+    final reopened = await storage.open();
+    expect(reopened.read(_docKey), {'catatan': _secret});
+    await reopened.delete(_docKey);
+    expect((await storage.open()).read(_docKey), isNull);
+  });
+
+  test('file di disk terenkripsi', () async {
+    await (await storage.open()).write(_docKey, {'catatan': _secret});
+    await storage.close();
+
+    for (final file in dir.listSync().whereType<File>()) {
+      final text = latin1.decode(await file.readAsBytes());
+      expect(text, isNot(contains(_secret)));
+      expect(text, isNot(contains('SQLite format 3')));
+      expect(text, isNot(contains('documents')));
+    }
+    expect(await dbFile().length(), greaterThan(0));
+  });
+
+  test('kunci salah ditolak dan data tidak berubah', () async {
+    await (await storage.open()).write(_docKey, {'catatan': _secret});
+    await storage.close();
+    final before = await dbFile().readAsBytes();
+    final right = keys.key;
+
+    keys.key = generateDatabaseKey();
+    await expectLater(
+        storage.open(), _fails(StorageFailure.databaseUnreadable));
+    expect(await dbFile().readAsBytes(), before);
+
+    keys.key = right;
+    expect((await storage.open()).read(_docKey), {'catatan': _secret});
+  });
+
+  test('kunci hilang tidak membuat kunci baru atau menghapus data', () async {
+    await (await storage.open()).write(_docKey, {'catatan': _secret});
+    await storage.close();
+    final before = await dbFile().readAsBytes();
+
+    keys.key = null;
+    await expectLater(storage.open(), _fails(StorageFailure.keyMissing));
+    expect(keys.key, isNull);
+    expect(await dbFile().readAsBytes(), before);
+  });
+
+  test('kunci dengan format tidak sah ditolak', () async {
+    await expectLater(openEncryptedDatabase(dbFile(), "x'; drop table"),
+        _fails(StorageFailure.keyUnavailable));
+  });
+
+  test('data lama dipindahkan lalu salinan polosnya dihapus', () async {
+    SharedPreferences.setMockInitialValues({
+      _docKey: jsonEncode({'catatan': _secret}),
+      'lain': 'tetap',
+    });
+    expect((await storage.open()).read(_docKey), {'catatan': _secret});
+    final prefs = await SharedPreferences.getInstance();
+    expect(prefs.getString(_docKey), isNull);
+    expect(prefs.getString('lain'), 'tetap');
+    expect((await storage.open()).read(_docKey), {'catatan': _secret});
+  });
+
+  test('salinan lama tidak menimpa data yang sudah ada di database', () async {
+    await (await storage.open()).write(_docKey, {'catatan': 'baru'});
+    SharedPreferences.setMockInitialValues({
+      _docKey: jsonEncode({'catatan': 'lama'}),
+    });
+    expect((await storage.open()).read(_docKey), {'catatan': 'baru'});
+    expect((await SharedPreferences.getInstance()).getString(_docKey), isNull);
+  });
+
+  test('data lama yang rusak tidak dihapus diam-diam', () async {
+    SharedPreferences.setMockInitialValues({_docKey: '{rusak'});
+    await expectLater(storage.open(), _fails(StorageFailure.migrationFailed));
+    expect(
+        (await SharedPreferences.getInstance()).getString(_docKey), '{rusak');
+  });
+
+  test('hapus semua membersihkan database, kunci, dan data lama', () async {
+    await (await storage.open()).write(_docKey, {'catatan': _secret});
+    SharedPreferences.setMockInitialValues({_docKey: '{rusak'});
+    await storage.eraseEverything();
+    expect(dir.listSync(), isEmpty);
+    expect(keys.key, isNull);
+    expect((await storage.open()).read(_docKey), isNull);
+  });
+
+  test('gagal menulis tidak membocorkan isi data', () async {
+    final store = await storage.open();
+    await store.write(_docKey, {'catatan': 'awal'});
+    await storage.close();
+    try {
+      await store.write(_docKey, {'catatan': _secret});
+      fail('seharusnya gagal');
+    } on StorageException catch (e) {
+      expect(e.failure, StorageFailure.writeFailed);
+      expect('$e', isNot(contains(_secret)));
+    }
+    expect(store.read(_docKey), {'catatan': 'awal'});
+  });
+
+  test('kunci acak 256-bit', () {
+    final a = generateDatabaseKey();
+    expect(isValidDatabaseKey(a), isTrue);
+    expect(a, isNot(generateDatabaseKey()));
+  });
+}

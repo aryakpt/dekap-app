@@ -11,7 +11,6 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
-import 'package:phosphor_flutter/phosphor_flutter.dart';
 
 class ProfilePage extends ConsumerWidget {
   const ProfilePage({super.key});
@@ -186,7 +185,7 @@ class _PrivacyCard extends ConsumerWidget {
             title: const Text('Izin data kesehatan'),
             subtitle: Text(
                 'Disetujui ${formatTanggal(consent.acceptedAt.toLocal())}'),
-            trailing: Icon(PhosphorIconsFill.shieldCheck,
+            trailing: Icon(DekapIcons.shieldCheckFill,
                 color: context.dekapColors.success),
           ),
         ],
@@ -200,13 +199,13 @@ class _DeveloperCard extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) => _ListCard(
         children: [
           ListTile(
-            leading: const Icon(PhosphorIconsRegular.palette),
+            leading: const Icon(DekapIcons.palette),
             title: const Text('Design system'),
-            trailing: const Icon(PhosphorIconsRegular.caretRight),
+            trailing: const Icon(DekapIcons.caretRight),
             onTap: () => context.push(Routes.designSystem),
           ),
           ListTile(
-            leading: const Icon(PhosphorIconsRegular.arrowCounterClockwise),
+            leading: const Icon(DekapIcons.arrowCounterClockwise),
             title: const Text('Atur ulang onboarding'),
             onTap: () => _reset(context, ref),
           ),

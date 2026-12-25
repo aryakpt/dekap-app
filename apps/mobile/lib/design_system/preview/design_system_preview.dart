@@ -191,17 +191,15 @@ class _DesignSystemPreviewState extends State<DesignSystemPreview> {
             onChanged: (v) => setState(() => _check = v ?? false),
             title: const Text('Asam folat sudah diminum'),
           ),
-          RadioListTile<int>(
-            value: 0,
+          RadioGroup<int>(
             groupValue: _radio,
             onChanged: (v) => setState(() => _radio = v ?? 0),
-            title: const Text('ASI langsung'),
-          ),
-          RadioListTile<int>(
-            value: 1,
-            groupValue: _radio,
-            onChanged: (v) => setState(() => _radio = v ?? 0),
-            title: const Text('ASI perah'),
+            child: const Column(
+              children: [
+                RadioListTile<int>(value: 0, title: Text('ASI langsung')),
+                RadioListTile<int>(value: 1, title: Text('ASI perah')),
+              ],
+            ),
           ),
           SwitchListTile(
             value: _switch,

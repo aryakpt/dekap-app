@@ -3,7 +3,8 @@ import 'package:dekap/core/providers/core_providers.dart';
 import 'package:dekap/design_system/design_system.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:shared_preferences/shared_preferences.dart';
+
+import 'support/in_memory_document_store.dart';
 
 void main() {
   test('Light dan Dark memakai token semantic yang berbeda', () {
@@ -16,11 +17,10 @@ void main() {
 
   testWidgets('Aplikasi baru dibuka menampilkan layar sambutan',
       (tester) async {
-    SharedPreferences.setMockInitialValues({});
-    final prefs = await SharedPreferences.getInstance();
+    final store = InMemoryDocumentStore();
     await tester.pumpWidget(
       ProviderScope(
-          overrides: [sharedPreferencesProvider.overrideWithValue(prefs)],
+          overrides: [documentStoreProvider.overrideWithValue(store)],
           child: const DekapApp()),
     );
     await tester.pumpAndSettle();

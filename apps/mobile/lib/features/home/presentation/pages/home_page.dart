@@ -12,7 +12,6 @@ import 'package:dekap/features/onboarding/domain/entities/onboarding_profile.dar
 import 'package:dekap/features/onboarding/presentation/providers/onboarding_providers.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:phosphor_flutter/phosphor_flutter.dart';
 
 class HomePage extends ConsumerWidget {
   const HomePage({super.key});
@@ -327,7 +326,7 @@ class _CalendarButton extends StatelessWidget {
       shape: const CircleBorder(),
       child: IconButton(
         tooltip: 'Pilih tanggal',
-        icon: Icon(PhosphorIconsFill.calendarDots, color: c.primary),
+        icon: Icon(DekapIcons.calendarDotsFill, color: c.primary),
         onPressed: () => _pick(context),
       ),
     );

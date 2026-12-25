@@ -1,21 +1,16 @@
-import 'dart:convert';
-
-import 'package:shared_preferences/shared_preferences.dart';
+import 'package:dekap/core/storage/document_store.dart';
 
 class OnboardingLocalDataSource {
-  OnboardingLocalDataSource(this._prefs);
+  OnboardingLocalDataSource(this._store);
 
   static const storageKey = 'onboarding_profile_v1';
 
-  final SharedPreferences _prefs;
+  final DocumentStore _store;
 
-  Map<String, Object?>? read() {
-    final raw = _prefs.getString(storageKey);
-    return raw == null ? null : jsonDecode(raw) as Map<String, Object?>;
-  }
+  Map<String, Object?>? read() => _store.read(storageKey);
 
   Future<void> write(Map<String, Object?> json) =>
-      _prefs.setString(storageKey, jsonEncode(json));
+      _store.write(storageKey, json);
 
-  Future<void> delete() => _prefs.remove(storageKey);
+  Future<void> delete() => _store.delete(storageKey);
 }

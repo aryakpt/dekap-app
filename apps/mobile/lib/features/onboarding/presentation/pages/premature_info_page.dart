@@ -6,7 +6,7 @@ import 'package:dekap/core/widgets/try_save.dart';
 import 'package:dekap/design_system/design_system.dart';
 import 'package:dekap/features/onboarding/presentation/providers/onboarding_providers.dart';
 import 'package:dekap/features/onboarding/presentation/widgets/onboarding_scaffold.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 

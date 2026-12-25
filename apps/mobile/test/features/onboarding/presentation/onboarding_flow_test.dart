@@ -3,7 +3,7 @@ import 'package:dekap/core/providers/core_providers.dart';
 import 'package:dekap/features/onboarding/data/datasources/onboarding_local_datasource.dart';
 import 'package:dekap/features/onboarding/data/models/onboarding_profile_model.dart';
 import 'package:dekap/features/onboarding/domain/entities/onboarding_profile.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 

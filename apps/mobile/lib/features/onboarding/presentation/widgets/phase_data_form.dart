@@ -5,7 +5,7 @@ import 'package:dekap/features/onboarding/domain/entities/onboarding_profile.dar
 import 'package:dekap/features/onboarding/domain/validators/onboarding_validators.dart';
 import 'package:dekap/features/onboarding/presentation/widgets/date_field.dart';
 import 'package:dekap/features/onboarding/domain/usecases/suggest_phase_data.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 

@@ -1,5 +1,5 @@
 import 'package:dekap/design_system/tokens/dekap_primitives.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 @immutable
 class DekapTint {

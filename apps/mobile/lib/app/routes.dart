@@ -5,5 +5,9 @@ abstract final class Routes {
   static const phaseData = '/onboarding/data';
   static const premature = '/onboarding/premature';
   static const home = '/home';
+  static const log = '/log';
+  static const charts = '/charts';
+  static const schedule = '/schedule';
+  static const profile = '/profile';
   static const designSystem = '/design-system';
 }

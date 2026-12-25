@@ -1,6 +1,6 @@
 import 'package:dekap/design_system/components/dekap_ornaments.dart';
 import 'package:dekap/design_system/dekap_theme.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 class DekapBackdrop extends StatelessWidget {
   const DekapBackdrop({super.key, required this.child, this.intensity = 1});

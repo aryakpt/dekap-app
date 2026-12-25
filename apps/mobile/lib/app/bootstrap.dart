@@ -4,7 +4,7 @@ import 'package:dekap/core/providers/core_providers.dart';
 import 'package:dekap/core/storage/document_store.dart';
 import 'package:dekap/core/storage/storage_exception.dart';
 import 'package:dekap/design_system/design_system.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 class Bootstrap extends StatefulWidget {

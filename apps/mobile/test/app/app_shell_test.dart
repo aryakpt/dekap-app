@@ -5,7 +5,7 @@ import 'package:dekap/design_system/design_system.dart';
 import 'package:dekap/features/onboarding/data/datasources/onboarding_local_datasource.dart';
 import 'package:dekap/features/onboarding/data/models/onboarding_profile_model.dart';
 import 'package:dekap/features/onboarding/domain/entities/onboarding_profile.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -117,5 +117,17 @@ void main() {
     );
     await tester.pumpAndSettle();
     expect(find.byType(DekapNavBar), findsNothing);
+  });
+
+  testWidgets('halaman memakai transisi Material dan teks tanggal Indonesia',
+      (tester) async {
+    await _pumpOnboarded(tester);
+    await tester.tap(find.byTooltip('Profil'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Ubah data'));
+    await tester.pumpAndSettle();
+    final context = tester.element(find.text('Simpan'));
+    expect(ModalRoute.of(context)!.settings, isA<MaterialPage<void>>());
+    expect(MaterialLocalizations.of(context).cancelButtonLabel, 'Batal');
   });
 }

@@ -1,7 +1,7 @@
 import 'package:dekap/design_system/design_system.dart';
 import 'package:dekap/features/onboarding/domain/entities/onboarding_profile.dart';
 import 'package:dekap/features/onboarding/presentation/widgets/phase_style.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 class PhaseOption extends StatelessWidget {
   const PhaseOption(

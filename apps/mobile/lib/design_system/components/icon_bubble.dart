@@ -1,5 +1,5 @@
 import 'package:dekap/design_system/tokens/dekap_decor.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 class IconBubble extends StatelessWidget {
   const IconBubble(

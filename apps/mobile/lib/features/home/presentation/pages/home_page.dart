@@ -10,7 +10,7 @@ import 'package:dekap/features/home/presentation/widgets/quick_action_tile.dart'
 import 'package:dekap/features/home/presentation/widgets/week_strip.dart';
 import 'package:dekap/features/onboarding/domain/entities/onboarding_profile.dart';
 import 'package:dekap/features/onboarding/presentation/providers/onboarding_providers.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 class HomePage extends ConsumerWidget {

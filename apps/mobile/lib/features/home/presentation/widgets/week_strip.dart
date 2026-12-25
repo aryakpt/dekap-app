@@ -1,6 +1,6 @@
 import 'package:dekap/core/utils/formatters.dart';
 import 'package:dekap/design_system/design_system.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 class WeekStrip extends StatelessWidget {
   const WeekStrip({

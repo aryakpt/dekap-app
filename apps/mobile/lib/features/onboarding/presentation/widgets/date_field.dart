@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import 'package:dekap/core/clinical/clinical_dates.dart';
 import 'package:dekap/design_system/design_system.dart';

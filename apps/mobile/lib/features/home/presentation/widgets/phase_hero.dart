@@ -2,7 +2,7 @@ import 'package:dekap/core/clinical/clinical_dates.dart';
 import 'package:dekap/core/utils/formatters.dart';
 import 'package:dekap/design_system/design_system.dart';
 import 'package:dekap/features/onboarding/domain/entities/onboarding_profile.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 class PhaseHero extends StatelessWidget {
   const PhaseHero(

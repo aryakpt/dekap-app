@@ -6,7 +6,7 @@ import 'package:dekap/features/onboarding/presentation/providers/onboarding_prov
 import 'package:dekap/features/onboarding/presentation/widgets/onboarding_scaffold.dart';
 import 'package:dekap/features/onboarding/presentation/widgets/phase_data_form.dart';
 import 'package:dekap/features/onboarding/presentation/widgets/phase_style.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 

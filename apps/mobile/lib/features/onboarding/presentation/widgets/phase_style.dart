@@ -1,6 +1,6 @@
 import 'package:dekap/design_system/design_system.dart';
 import 'package:dekap/features/onboarding/domain/entities/onboarding_profile.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 class PhaseStyle {
   const PhaseStyle(this.icon, this.tint, this.description,

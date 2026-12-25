@@ -1,3 +1,4 @@
+import 'package:dekap/design_system/components/dekap_ornaments.dart';
 import 'package:dekap/design_system/dekap_theme.dart';
 import 'package:flutter/material.dart';
 
@@ -46,6 +47,7 @@ class DekapBackdrop extends StatelessWidget {
             top: size.height * 0.32,
             right: -size.width * 0.28,
             opacity: 0.5 * intensity),
+        Positioned.fill(child: DekapOrnaments(decor: d, intensity: intensity)),
         Positioned.fill(child: child),
       ],
     );

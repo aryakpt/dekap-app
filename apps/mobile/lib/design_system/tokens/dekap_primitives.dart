@@ -196,6 +196,14 @@ abstract final class DekapShadow {
         spreadRadius: 0)
   ];
 
+  static const nav = <BoxShadow>[
+    BoxShadow(
+        color: Color(0x142A211C),
+        offset: Offset(0, -4),
+        blurRadius: 20,
+        spreadRadius: 0)
+  ];
+
   static const card = md;
   static const sheet = lg;
 }

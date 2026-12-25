@@ -10,7 +10,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 final onboardingRepositoryProvider = Provider<OnboardingRepository>(
   (ref) => OnboardingRepositoryImpl(
-      OnboardingLocalDataSource(ref.watch(sharedPreferencesProvider))),
+      OnboardingLocalDataSource(ref.watch(documentStoreProvider))),
 );
 
 final getOnboardingProfileProvider = Provider(

@@ -1,5 +1,3 @@
-import 'dart:convert';
-
 import 'package:dekap/app/app.dart';
 import 'package:dekap/app/shell/app_shell.dart';
 import 'package:dekap/core/providers/core_providers.dart';
@@ -10,7 +8,8 @@ import 'package:dekap/features/onboarding/domain/entities/onboarding_profile.dar
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:shared_preferences/shared_preferences.dart';
+
+import '../support/in_memory_document_store.dart';
 
 Future<void> _pumpOnboarded(WidgetTester tester) async {
   tester.view.physicalSize = const Size(1080, 2400);
@@ -21,15 +20,13 @@ Future<void> _pumpOnboarded(WidgetTester tester) async {
     phase: Phase.hamil,
     pregnancy: PregnancyData(lmp: DateTime(2026, 10, 1)),
   );
-  SharedPreferences.setMockInitialValues({
-    OnboardingLocalDataSource.storageKey:
-        jsonEncode(OnboardingProfileModel.toJson(profile)),
+  final store = InMemoryDocumentStore({
+    OnboardingLocalDataSource.storageKey: OnboardingProfileModel.toJson(profile)
   });
-  final prefs = await SharedPreferences.getInstance();
   await tester.pumpWidget(
     ProviderScope(
       overrides: [
-        sharedPreferencesProvider.overrideWithValue(prefs),
+        documentStoreProvider.overrideWithValue(store),
         todayProvider.overrideWithValue(DateTime(2026, 12, 25)),
       ],
       child: const DekapApp(),
@@ -112,11 +109,10 @@ void main() {
   });
 
   testWidgets('onboarding tidak menampilkan bottom navigation', (tester) async {
-    SharedPreferences.setMockInitialValues({});
-    final prefs = await SharedPreferences.getInstance();
+    final store = InMemoryDocumentStore();
     await tester.pumpWidget(
       ProviderScope(
-          overrides: [sharedPreferencesProvider.overrideWithValue(prefs)],
+          overrides: [documentStoreProvider.overrideWithValue(store)],
           child: const DekapApp()),
     );
     await tester.pumpAndSettle();

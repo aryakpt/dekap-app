@@ -1,5 +1,3 @@
-import 'dart:convert';
-
 import 'package:dekap/app/app.dart';
 import 'package:dekap/core/providers/core_providers.dart';
 import 'package:dekap/features/onboarding/data/datasources/onboarding_local_datasource.dart';
@@ -8,9 +6,10 @@ import 'package:dekap/features/onboarding/domain/entities/onboarding_profile.dar
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:shared_preferences/shared_preferences.dart';
 
-Future<SharedPreferences> _pumpProfile(
+import '../../../support/in_memory_document_store.dart';
+
+Future<InMemoryDocumentStore> _pumpProfile(
     WidgetTester tester, PhaseData data) async {
   tester.view.physicalSize = const Size(1080, 3600);
   tester.view.devicePixelRatio = 3;
@@ -19,15 +18,13 @@ Future<SharedPreferences> _pumpProfile(
     consent: Consent(acceptedAt: DateTime.utc(2026, 12, 1), analytics: false),
     data: data,
   );
-  SharedPreferences.setMockInitialValues({
-    OnboardingLocalDataSource.storageKey:
-        jsonEncode(OnboardingProfileModel.toJson(profile)),
+  final store = InMemoryDocumentStore({
+    OnboardingLocalDataSource.storageKey: OnboardingProfileModel.toJson(profile)
   });
-  final prefs = await SharedPreferences.getInstance();
   await tester.pumpWidget(
     ProviderScope(
       overrides: [
-        sharedPreferencesProvider.overrideWithValue(prefs),
+        documentStoreProvider.overrideWithValue(store),
         todayProvider.overrideWithValue(DateTime(2026, 12, 25)),
       ],
       child: const DekapApp(),
@@ -35,7 +32,7 @@ Future<SharedPreferences> _pumpProfile(
   );
   await tester.pumpAndSettle();
   await _tap(tester, find.byTooltip('Profil'));
-  return prefs;
+  return store;
 }
 
 Future<void> _tap(WidgetTester tester, Finder finder) async {
@@ -43,17 +40,16 @@ Future<void> _tap(WidgetTester tester, Finder finder) async {
   await tester.pumpAndSettle();
 }
 
-OnboardingProfile _saved(SharedPreferences prefs) =>
+OnboardingProfile _saved(InMemoryDocumentStore store) =>
     OnboardingProfileModel.fromJson(
-        jsonDecode(prefs.getString(OnboardingLocalDataSource.storageKey)!)
-            as Map<String, Object?>);
+        store.read(OnboardingLocalDataSource.storageKey)!);
 
 final _promil =
     PromilData(lastPeriodStart: DateTime(2026, 12, 8), cycleLength: 28);
 
 void main() {
   testWidgets('ubah data fase aktif lalu tampil di Profil', (tester) async {
-    final prefs = await _pumpProfile(tester, _promil);
+    final store = await _pumpProfile(tester, _promil);
     expect(find.text('28 hari'), findsOneWidget);
 
     await _tap(tester, find.text('Ubah data'));
@@ -64,14 +60,14 @@ void main() {
     await tester.enterText(find.widgetWithText(TextFormField, '99'), '31');
     await _tap(tester, find.text('Simpan'));
     expect(find.text('31 hari'), findsOneWidget);
-    expect((_saved(prefs).data as PromilData).cycleLength, 31);
-    expect(_saved(prefs).history, isEmpty);
+    expect((_saved(store).data as PromilData).cycleLength, 31);
+    expect(_saved(store).history, isEmpty);
   });
 
   testWidgets(
       'promil ke hamil: HPHT terisi, perlu konfirmasi, riwayat tersimpan',
       (tester) async {
-    final prefs = await _pumpProfile(tester, _promil);
+    final store = await _pumpProfile(tester, _promil);
     await _tap(tester, find.text('Ganti fase'));
     expect(find.text('Program hamil'), findsNothing);
     await _tap(tester, find.text('Hamil'));
@@ -80,13 +76,13 @@ void main() {
 
     await _tap(tester, find.widgetWithText(FilledButton, 'Ganti fase'));
     await _tap(tester, find.text('Batal'));
-    expect(_saved(prefs).phase, Phase.promil);
+    expect(_saved(store).phase, Phase.promil);
 
     await _tap(tester, find.widgetWithText(FilledButton, 'Ganti fase'));
     await _tap(tester, find.text('Ya, pindah'));
     expect(find.text('MINGGU'), findsOneWidget);
-    expect(_saved(prefs).phase, Phase.hamil);
-    expect(_saved(prefs).history.single.data, _promil);
+    expect(_saved(store).phase, Phase.hamil);
+    expect(_saved(store).history.single.data, _promil);
 
     await _tap(tester, find.byTooltip('Profil'));
     expect(find.text('Riwayat fase'), findsOneWidget);
@@ -96,7 +92,7 @@ void main() {
 
   testWidgets('hamil ke melahirkan: usia kehamilan dihitung dari HPHT',
       (tester) async {
-    final prefs =
+    final store =
         await _pumpProfile(tester, PregnancyData(lmp: DateTime(2026, 5, 1)));
     await _tap(tester, find.text('Ganti fase'));
     await _tap(tester, find.text('Sudah melahirkan'));
@@ -113,28 +109,28 @@ void main() {
     await _tap(tester, find.widgetWithText(FilledButton, 'Ganti fase'));
     expect(find.textContaining('mode prematur'), findsOneWidget);
     await _tap(tester, find.text('Ya, pindah'));
-    final baby = _saved(prefs).data as BabyData;
+    final baby = _saved(store).data as BabyData;
     expect((baby.gestationalWeeks, baby.gestationalDays), (33, 2));
     expect(find.text('USIA SEJAK LAHIR'), findsOneWidget);
   });
 
   testWidgets('izin analytics bisa diberikan dan dicabut', (tester) async {
-    final prefs = await _pumpProfile(tester, _promil);
+    final store = await _pumpProfile(tester, _promil);
     await _tap(tester, find.byKey(const Key('profile-analytics')));
-    expect(_saved(prefs).consent.analytics, isTrue);
+    expect(_saved(store).consent.analytics, isTrue);
     await _tap(tester, find.byKey(const Key('profile-analytics')));
-    expect(_saved(prefs).consent.analytics, isFalse);
-    expect(_saved(prefs).consent.analyticsChangedAt, isNotNull);
+    expect(_saved(store).consent.analytics, isFalse);
+    expect(_saved(store).consent.analyticsChangedAt, isNotNull);
   });
 
   testWidgets('atur ulang butuh konfirmasi', (tester) async {
-    final prefs = await _pumpProfile(tester, _promil);
+    final store = await _pumpProfile(tester, _promil);
     await _tap(tester, find.text('Atur ulang onboarding'));
     await _tap(tester, find.text('Batal'));
-    expect(_saved(prefs).data, _promil);
+    expect(_saved(store).data, _promil);
     await _tap(tester, find.text('Atur ulang onboarding'));
     await _tap(tester, find.text('Hapus & ulang'));
-    expect(prefs.getString(OnboardingLocalDataSource.storageKey), isNull);
+    expect(store.read(OnboardingLocalDataSource.storageKey), isNull);
     expect(find.text('Mulai'), findsOneWidget);
   });
 }

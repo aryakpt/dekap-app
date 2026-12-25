@@ -1,5 +1,3 @@
-import 'dart:convert';
-
 import 'package:dekap/app/app.dart';
 import 'package:dekap/core/providers/core_providers.dart';
 import 'package:dekap/features/onboarding/data/datasources/onboarding_local_datasource.dart';
@@ -8,7 +6,8 @@ import 'package:dekap/features/onboarding/domain/entities/onboarding_profile.dar
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:shared_preferences/shared_preferences.dart';
+
+import '../../../support/in_memory_document_store.dart';
 
 final _consent =
     Consent(acceptedAt: DateTime.utc(2026, 12, 1), analytics: false);
@@ -17,15 +16,13 @@ Future<void> _pump(WidgetTester tester, OnboardingProfile profile) async {
   tester.view.physicalSize = const Size(1080, 2400);
   tester.view.devicePixelRatio = 3;
   addTearDown(tester.view.reset);
-  SharedPreferences.setMockInitialValues({
-    OnboardingLocalDataSource.storageKey:
-        jsonEncode(OnboardingProfileModel.toJson(profile)),
+  final store = InMemoryDocumentStore({
+    OnboardingLocalDataSource.storageKey: OnboardingProfileModel.toJson(profile)
   });
-  final prefs = await SharedPreferences.getInstance();
   await tester.pumpWidget(
     ProviderScope(
       overrides: [
-        sharedPreferencesProvider.overrideWithValue(prefs),
+        documentStoreProvider.overrideWithValue(store),
         todayProvider.overrideWithValue(DateTime(2026, 12, 25)),
       ],
       child: const DekapApp(),

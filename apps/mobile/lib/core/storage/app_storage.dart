@@ -1,0 +1,101 @@
+import 'dart:convert';
+import 'dart:io';
+
+import 'package:dekap/core/storage/app_database.dart';
+import 'package:dekap/core/storage/database_key_store.dart';
+import 'package:dekap/core/storage/document_store.dart';
+import 'package:dekap/core/storage/encrypted_database.dart';
+import 'package:dekap/core/storage/storage_exception.dart';
+import 'package:path_provider/path_provider.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+
+class AppStorage {
+  AppStorage({
+    this.keyStore = const SecureDatabaseKeyStore(),
+    this.directory = getApplicationSupportDirectory,
+    this.legacyKeys = const ['onboarding_profile_v1'],
+  });
+
+  static const fileName = 'dekap.db';
+
+  final DatabaseKeyStore keyStore;
+  final Future<Directory> Function() directory;
+  final List<String> legacyKeys;
+
+  AppDatabase? _db;
+
+  Future<DocumentStore> open() async {
+    await close();
+    final file = await _file();
+    final db = await openEncryptedDatabase(file, await _key(file));
+    try {
+      await _migrateLegacy(db);
+      final store = await DriftDocumentStore.load(db);
+      _db = db;
+      return store;
+    } on StorageException {
+      await db.close();
+      rethrow;
+    } catch (_) {
+      await db.close();
+      throw const StorageException(StorageFailure.databaseUnreadable);
+    }
+  }
+
+  Future<void> close() async {
+    await _db?.close();
+    _db = null;
+  }
+
+  Future<void> eraseEverything() async {
+    await close();
+    final path = (await _file()).path;
+    for (final suffix in ['', '-wal', '-shm', '-journal']) {
+      final file = File('$path$suffix');
+      if (await file.exists()) await file.delete();
+    }
+    final prefs = await SharedPreferences.getInstance();
+    for (final key in legacyKeys) {
+      await prefs.remove(key);
+    }
+    await keyStore.delete();
+  }
+
+  Future<File> _file() async {
+    final dir = await directory();
+    await dir.create(recursive: true);
+    return File('${dir.path}/$fileName');
+  }
+
+  Future<String> _key(File file) async {
+    final existing = await keyStore.read();
+    if (existing != null) return existing;
+    if (await file.exists()) {
+      throw const StorageException(StorageFailure.keyMissing);
+    }
+    return keyStore.create();
+  }
+
+  Future<void> _migrateLegacy(AppDatabase db) async {
+    final prefs = await SharedPreferences.getInstance();
+    for (final key in legacyKeys) {
+      final body = prefs.getString(key);
+      if (body == null) continue;
+      try {
+        final stored = db.select(db.documents)..where((d) => d.key.equals(key));
+        if (await stored.getSingleOrNull() == null) {
+          jsonDecode(body) as Map<String, Object?>;
+          await db.into(db.documents).insert(DocumentRow(key: key, body: body));
+          if ((await stored.getSingle()).body != body) {
+            throw const StorageException(StorageFailure.migrationFailed);
+          }
+        }
+        if (!await prefs.remove(key)) {
+          throw const StorageException(StorageFailure.migrationFailed);
+        }
+      } catch (_) {
+        throw const StorageException(StorageFailure.migrationFailed);
+      }
+    }
+  }
+}

@@ -1,5 +1,3 @@
-import 'dart:convert';
-
 import 'package:dekap/app/app.dart';
 import 'package:dekap/core/providers/core_providers.dart';
 import 'package:dekap/features/onboarding/data/datasources/onboarding_local_datasource.dart';
@@ -8,28 +6,28 @@ import 'package:dekap/features/onboarding/domain/entities/onboarding_profile.dar
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:shared_preferences/shared_preferences.dart';
+
+import '../../../support/in_memory_document_store.dart';
 
 final today = DateTime(2026, 12, 23);
 
-Future<SharedPreferences> _pumpApp(WidgetTester tester,
-    [Map<String, Object> initial = const {}]) async {
+Future<InMemoryDocumentStore> _pumpApp(WidgetTester tester,
+    [Map<String, Map<String, Object?>> initial = const {}]) async {
   tester.view.physicalSize = const Size(1080, 2400);
   tester.view.devicePixelRatio = 3;
   addTearDown(tester.view.reset);
-  SharedPreferences.setMockInitialValues(initial);
-  final prefs = await SharedPreferences.getInstance();
+  final store = InMemoryDocumentStore(initial);
   await tester.pumpWidget(
     ProviderScope(
       overrides: [
-        sharedPreferencesProvider.overrideWithValue(prefs),
+        documentStoreProvider.overrideWithValue(store),
         todayProvider.overrideWithValue(today),
       ],
       child: const DekapApp(),
     ),
   );
   await tester.pumpAndSettle();
-  return prefs;
+  return store;
 }
 
 Future<void> _tap(WidgetTester tester, Finder finder) async {
@@ -75,7 +73,7 @@ void main() {
   testWidgets(
       'fase hamil: isi HPHT lalu Beranda menampilkan usia kehamilan dan HPL',
       (tester) async {
-    final prefs = await _pumpApp(tester);
+    final store = await _pumpApp(tester);
     await _acceptConsentAndPick(tester, 'Hamil');
 
     await _tap(tester, find.text('Simpan & lanjut'));
@@ -96,8 +94,7 @@ void main() {
     expect(find.textContaining('Perkiraan, bukan diagnosis'), findsOneWidget);
 
     final saved = OnboardingProfileModel.fromJson(
-      jsonDecode(prefs.getString(OnboardingLocalDataSource.storageKey)!)
-          as Map<String, Object?>,
+      store.read(OnboardingLocalDataSource.storageKey)!,
     );
     expect(saved.phase, Phase.hamil);
     expect(saved.consent.analytics, isFalse);
@@ -151,7 +148,7 @@ void main() {
     );
     await _pumpApp(tester, {
       OnboardingLocalDataSource.storageKey:
-          jsonEncode(OnboardingProfileModel.toJson(profile)),
+          OnboardingProfileModel.toJson(profile),
     });
 
     expect(find.text('Beranda'), findsOneWidget);

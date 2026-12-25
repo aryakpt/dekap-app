@@ -2,13 +2,13 @@ import 'package:dekap/features/onboarding/data/datasources/onboarding_local_data
 import 'package:dekap/features/onboarding/data/repositories/onboarding_repository_impl.dart';
 import 'package:dekap/features/onboarding/domain/entities/onboarding_profile.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:shared_preferences/shared_preferences.dart';
+
+import '../../../support/in_memory_document_store.dart';
 
 void main() {
   test('profil tersimpan dan terbaca kembali', () async {
-    SharedPreferences.setMockInitialValues({});
     final repo = OnboardingRepositoryImpl(
-        OnboardingLocalDataSource(await SharedPreferences.getInstance()));
+        OnboardingLocalDataSource(InMemoryDocumentStore()));
     expect(repo.getProfile(), isNull);
 
     await repo.saveProfile(

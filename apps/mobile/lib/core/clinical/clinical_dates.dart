@@ -21,6 +21,7 @@ class WeeksDays {
 }
 
 const pregnancyDays = 280;
+const maxPregnancyDays = 44 * 7;
 const prematureBeforeWeeks = 37;
 
 int daysBetween(DateTime from, DateTime to) =>

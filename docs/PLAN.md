@@ -18,6 +18,8 @@
   - Di luar scope: login, pengingat awal (langkah 6), data USG, data per bayi kembar.
 - [x] T2 — App shell: bottom navigation 5 tab (Beranda, Catat, Grafik, Jadwal, Profil) dengan state per tab terjaga; tab yang belum ada isinya menampilkan empty state. Branch `feat/app-shell-navigation`.
   - Selesai bila: setelah onboarding, kelima tab tampil dan bisa dipindah tanpa kehilangan posisi scroll; onboarding tidak menampilkan bottom nav; komponen `EmptyState` di design system.
+- [x] T2b — Pilih tanggal di Beranda: tombol kalender dan strip minggu yang bisa ditekan; PhaseHero mengikuti tanggal terpilih. Branch `feat/home-date-picker`.
+  - Selesai bila: tanggal terpilih ditandai lingkaran hanya pada angkanya; tanggal di luar data (sebelum HPHT/lahir, jauh melewati HPL) menampilkan keterangan, bukan angka minus; ada jalan kembali ke hari ini.
 - [ ] T3 — Profil & Pengaturan: lihat dan ubah data fase, cabut/berikan consent analytics (NFR-S6), pindahkan menu design system & atur ulang onboarding dari Beranda ke Profil.
 - [ ] T4 — Database lokal (Drift/SQLite) untuk log harian. Butuh izin tambah paket `drift`, `sqlite3_flutter_libs`, `path_provider`.
 - [ ] T5 — Kalender haid (F-03) + prediksi masa subur (F-04) di tab Catat/Grafik, memakai T4.

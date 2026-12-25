@@ -5,17 +5,23 @@ import 'package:dekap/features/onboarding/domain/entities/onboarding_profile.dar
 import 'package:flutter/material.dart';
 
 class PhaseHero extends StatelessWidget {
-  const PhaseHero({super.key, required this.profile, required this.today});
+  const PhaseHero(
+      {super.key,
+      required this.profile,
+      required this.date,
+      required this.today});
 
   final OnboardingProfile profile;
+  final DateTime date;
   final DateTime today;
 
   @override
   Widget build(BuildContext context) {
     return switch (profile.phase) {
-      Phase.promil => _PromilHero(data: profile.promil!, today: today),
-      Phase.hamil => _PregnancyHero(data: profile.pregnancy!, today: today),
-      Phase.melahirkan => _BabyHero(data: profile.baby!, today: today),
+      Phase.promil => _PromilHero(data: profile.promil!, date: date),
+      Phase.hamil => _PregnancyHero(
+          data: profile.pregnancy!, date: date, isToday: date == today),
+      Phase.melahirkan => _BabyHero(data: profile.baby!, date: date),
     };
   }
 }
@@ -30,6 +36,15 @@ class _HeroLayout extends StatelessWidget {
     required this.chip,
     this.markers = const [],
   });
+
+  const _HeroLayout.empty({
+    required this.tint,
+    required this.overline,
+    required this.caption,
+    required this.chip,
+  })  : progress = 0,
+        metric = '–',
+        markers = const [];
 
   final double progress;
   final DekapTint tint;
@@ -85,18 +100,26 @@ class _HeroLayout extends StatelessWidget {
 }
 
 class _PromilHero extends StatelessWidget {
-  const _PromilHero({required this.data, required this.today});
+  const _PromilHero({required this.data, required this.date});
 
   final PromilData data;
-  final DateTime today;
+  final DateTime date;
 
   @override
   Widget build(BuildContext context) {
     final d = context.dekapDecor;
     final len = data.cycleLength;
-    final day = cycleDay(data.lastPeriodStart, cycleLength: len, today: today);
+    if (daysBetween(data.lastPeriodStart, date) < 0) {
+      return _HeroLayout.empty(
+        tint: d.clay,
+        overline: 'HARI KE',
+        caption: 'Sebelum haid terakhir\nyang kamu catat',
+        chip: 'Haid terakhir ${formatTanggal(data.lastPeriodStart)}',
+      );
+    }
+    final day = cycleDay(data.lastPeriodStart, cycleLength: len, today: date);
     final window = fertileWindow(
-        currentCycleStart(data.lastPeriodStart, cycleLength: len, today: today),
+        currentCycleStart(data.lastPeriodStart, cycleLength: len, today: date),
         cycleLength: len);
     final inWindow = day >= window.startDay && day <= window.endDay;
     final upcoming = day < window.startDay;
@@ -123,51 +146,83 @@ class _PromilHero extends StatelessWidget {
 }
 
 class _PregnancyHero extends StatelessWidget {
-  const _PregnancyHero({required this.data, required this.today});
+  const _PregnancyHero(
+      {required this.data, required this.date, required this.isToday});
 
   final PregnancyData data;
-  final DateTime today;
+  final DateTime date;
+  final bool isToday;
 
   @override
   Widget build(BuildContext context) {
-    final age = gestationalAge(data.lmp, today: today);
-    final daysLeft = daysBetween(today, data.dueDate);
+    final tint = context.dekapDecor.peach;
+    final dueDate = formatTanggal(data.dueDate);
+    final elapsed = daysBetween(data.lmp, date);
+    if (elapsed < 0) {
+      return _HeroLayout.empty(
+        tint: tint,
+        overline: 'MINGGU',
+        caption: 'Sebelum hari pertama\nhaid terakhir',
+        chip: 'HPL $dueDate',
+      );
+    }
+    if (elapsed > maxPregnancyDays) {
+      return _HeroLayout.empty(
+        tint: tint,
+        overline: 'MINGGU',
+        caption: 'Sudah melewati\nperkiraan lahir',
+        chip: 'HPL $dueDate',
+      );
+    }
+    final age = gestationalAge(data.lmp, today: date);
+    final daysLeft = daysBetween(date, data.dueDate);
     final trimester = age.weeks < 14 ? 1 : (age.weeks < 28 ? 2 : 3);
     return _HeroLayout(
-      progress: daysBetween(data.lmp, today) / pregnancyDays,
-      tint: context.dekapDecor.peach,
+      progress: elapsed / pregnancyDays,
+      tint: tint,
       overline: 'MINGGU',
       metric: '${age.weeks}',
       caption: age.days == 0
           ? 'Trimester $trimester'
           : '+${age.days} hari · Trimester $trimester',
-      chip: daysLeft > 0
-          ? 'HPL ${formatTanggal(data.dueDate)} · $daysLeft hari lagi'
-          : 'HPL ${formatTanggal(data.dueDate)}',
+      chip: daysLeft <= 0
+          ? 'HPL $dueDate'
+          : isToday
+              ? 'HPL $dueDate · $daysLeft hari lagi'
+              : '$daysLeft hari sebelum HPL $dueDate',
     );
   }
 }
 
 class _BabyHero extends StatelessWidget {
-  const _BabyHero({required this.data, required this.today});
+  const _BabyHero({required this.data, required this.date});
 
   final BabyData data;
-  final DateTime today;
+  final DateTime date;
 
   @override
   Widget build(BuildContext context) {
-    final chrono = chronologicalAge(data.birthDate, today: today);
+    final tint = context.dekapDecor.sage;
+    if (daysBetween(data.birthDate, date) < 0) {
+      return _HeroLayout.empty(
+        tint: tint,
+        overline: 'USIA SEJAK LAHIR',
+        caption: 'Si kecil belum lahir\npada tanggal ini',
+        chip: 'Lahir ${formatTanggal(data.birthDate)}',
+      );
+    }
+    final chrono = chronologicalAge(data.birthDate, today: date);
     final corrected = data.gestationalWeeks == null
         ? null
         : correctedAge(
             data.birthDate,
             gestationalWeeksAtBirth: data.gestationalWeeks!,
             gestationalDaysAtBirth: data.gestationalDays,
-            today: today,
+            today: date,
           );
     return _HeroLayout(
-      progress: daysBetween(data.birthDate, today) / 365,
-      tint: context.dekapDecor.sage,
+      progress: daysBetween(data.birthDate, date) / 365,
+      tint: tint,
       overline: 'USIA SEJAK LAHIR',
       metric: '${chrono.weeks}',
       caption: chrono.days == 0 ? 'minggu' : 'minggu ${chrono.days} hari',

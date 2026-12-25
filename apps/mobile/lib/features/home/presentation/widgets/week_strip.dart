@@ -3,62 +3,115 @@ import 'package:dekap/design_system/design_system.dart';
 import 'package:flutter/material.dart';
 
 class WeekStrip extends StatelessWidget {
-  const WeekStrip({super.key, required this.today, this.highlight});
+  const WeekStrip({
+    super.key,
+    required this.selected,
+    required this.today,
+    required this.onSelected,
+    this.highlight,
+  });
 
+  final DateTime selected;
   final DateTime today;
+  final ValueChanged<DateTime> onSelected;
   final Color? Function(DateTime day)? highlight;
 
   @override
   Widget build(BuildContext context) {
-    final c = context.dekapColors;
-    final monday =
-        DateTime(today.year, today.month, today.day - (today.weekday - 1));
+    final monday = DateTime(
+        selected.year, selected.month, selected.day - (selected.weekday - 1));
     return Row(
       children: [
         for (var i = 0; i < 7; i++)
           Expanded(
-            child: Builder(builder: (context) {
-              final day = DateTime(monday.year, monday.month, monday.day + i);
-              final isToday = day == today;
-              final dot = highlight?.call(day);
-              return Container(
-                margin: const EdgeInsets.symmetric(horizontal: DekapSpace.half),
-                padding: const EdgeInsets.symmetric(vertical: DekapSpace.s2),
-                decoration: BoxDecoration(
-                  color: isToday ? c.primary : Colors.transparent,
-                  borderRadius:
-                      const BorderRadius.all(Radius.circular(DekapRadius.pill)),
-                ),
-                child: Column(
-                  children: [
-                    Text(
-                      hariPendek[i],
-                      style: DekapType.caption.copyWith(
-                          color: isToday ? c.onPrimary : c.foregroundSubtle),
-                    ),
-                    const SizedBox(height: DekapSpace.s1),
-                    Text(
-                      '${day.day}',
-                      style: DekapType.bodyStrong.copyWith(
-                          color: isToday ? c.onPrimary : c.foreground),
-                    ),
-                    const SizedBox(height: DekapSpace.s1),
-                    Container(
-                      width: DekapSpace.s1 + DekapSpace.half,
-                      height: DekapSpace.s1 + DekapSpace.half,
-                      decoration: BoxDecoration(
-                        shape: BoxShape.circle,
-                        color: dot == null
-                            ? Colors.transparent
-                            : (isToday ? c.onPrimary : dot),
-                      ),
-                    ),
-                  ],
-                ),
-              );
-            }),
+            child: _DayCell(
+              day: DateTime(monday.year, monday.month, monday.day + i),
+              selected: i == selected.weekday - 1,
+              today: today,
+              onSelected: onSelected,
+              dot: highlight
+                  ?.call(DateTime(monday.year, monday.month, monday.day + i)),
+            ),
           ),
       ],
+    );
+  }
+}
+
+class _DayCell extends StatelessWidget {
+  const _DayCell({
+    required this.day,
+    required this.selected,
+    required this.today,
+    required this.onSelected,
+    required this.dot,
+  });
+
+  final DateTime day;
+  final bool selected;
+  final DateTime today;
+  final ValueChanged<DateTime> onSelected;
+  final Color? dot;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.dekapColors;
+    final isToday = day == today;
+    return Semantics(
+      button: true,
+      selected: selected,
+      label: isToday
+          ? '${formatHariTanggal(day)}, hari ini'
+          : formatHariTanggal(day),
+      excludeSemantics: true,
+      onTap: () => onSelected(day),
+      child: GestureDetector(
+        behavior: HitTestBehavior.opaque,
+        onTap: () => onSelected(day),
+        child: Padding(
+          padding: const EdgeInsets.symmetric(vertical: DekapSpace.s1),
+          child: Column(
+            children: [
+              Text(
+                hariPendek[day.weekday - 1],
+                maxLines: 1,
+                style: DekapType.caption
+                    .copyWith(color: isToday ? c.primary : c.foregroundSubtle),
+              ),
+              const SizedBox(height: DekapSpace.s1),
+              AnimatedContainer(
+                duration: DekapMotion.duration(context, DekapDuration.fast),
+                curve: DekapEasing.standard,
+                width: DekapSize.controlSm,
+                height: DekapSize.controlSm,
+                padding: const EdgeInsets.all(DekapSpace.s1),
+                alignment: Alignment.center,
+                decoration: BoxDecoration(
+                  shape: BoxShape.circle,
+                  color: selected ? c.primary : c.primary.withOpacity(0),
+                ),
+                child: FittedBox(
+                  fit: BoxFit.scaleDown,
+                  child: Text(
+                    '${day.day}',
+                    style: DekapType.bodyStrong.copyWith(
+                        color: selected
+                            ? c.onPrimary
+                            : (isToday ? c.primary : c.foreground)),
+                  ),
+                ),
+              ),
+              const SizedBox(height: DekapSpace.s1),
+              Container(
+                width: DekapSpace.s1 + DekapSpace.half,
+                height: DekapSpace.s1 + DekapSpace.half,
+                decoration: BoxDecoration(
+                    shape: BoxShape.circle, color: dot ?? Colors.transparent),
+              ),
+            ],
+          ),
+        ),
+      ),
     );
   }
 }

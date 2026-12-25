@@ -4,6 +4,7 @@ import 'package:dekap/core/providers/core_providers.dart';
 import 'package:dekap/core/utils/formatters.dart';
 import 'package:dekap/core/widgets/disclaimer_banner.dart';
 import 'package:dekap/design_system/design_system.dart';
+import 'package:dekap/features/home/presentation/providers/selected_date_provider.dart';
 import 'package:dekap/features/home/presentation/widgets/insight_card.dart';
 import 'package:dekap/features/home/presentation/widgets/phase_hero.dart';
 import 'package:dekap/features/home/presentation/widgets/quick_action_tile.dart';
@@ -22,6 +23,8 @@ class HomePage extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final profile = ref.watch(savedProfileProvider);
     final today = ref.watch(todayProvider);
+    final selected = ref.watch(selectedDateProvider);
+    final selection = ref.read(selectedDateProvider.notifier);
     final c = context.dekapColors;
     if (profile == null) return const Scaffold();
 
@@ -42,7 +45,7 @@ class HomePage extends ConsumerWidget {
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          Text(formatHariTanggal(today),
+                          Text(formatTanggalLengkap(selected),
                               style: DekapType.label
                                   .copyWith(color: c.foregroundMuted)),
                           Text('Halo, Bunda',
@@ -51,6 +54,12 @@ class HomePage extends ConsumerWidget {
                         ],
                       ),
                     ),
+                    _CalendarButton(
+                      selected: selected,
+                      today: today,
+                      onPicked: selection.select,
+                    ),
+                    const SizedBox(width: DekapSpace.s2),
                     _MenuButton(onReset: () async {
                       await ref.read(savedProfileProvider.notifier).reset();
                       if (context.mounted) context.go(Routes.welcome);
@@ -62,10 +71,27 @@ class HomePage extends ConsumerWidget {
               Padding(
                 padding: const EdgeInsets.symmetric(horizontal: DekapSpace.s3),
                 child: WeekStrip(
-                    today: today, highlight: _weekHighlight(context, profile)),
+                  selected: selected,
+                  today: today,
+                  onSelected: selection.select,
+                  highlight: _weekHighlight(context, profile),
+                ),
               ),
-              const SizedBox(height: DekapSpace.s8),
-              PhaseHero(profile: profile, today: today),
+              ConstrainedBox(
+                constraints:
+                    const BoxConstraints(minHeight: DekapSize.touchMin),
+                child: selected == today
+                    ? null
+                    : Center(
+                        child: TextButton.icon(
+                          onPressed: selection.backToToday,
+                          icon: const Icon(Icons.today_rounded,
+                              size: DekapSize.iconSm),
+                          label: const Text('Kembali ke hari ini'),
+                        ),
+                      ),
+              ),
+              PhaseHero(profile: profile, date: selected, today: today),
               const SizedBox(height: DekapSpace.s8),
               const _SectionTitle('Untukmu hari ini'),
               const SizedBox(height: DekapSpace.s3),
@@ -270,6 +296,44 @@ class _SectionTitle extends StatelessWidget {
             style:
                 DekapType.h3.copyWith(color: context.dekapColors.foreground)),
       );
+}
+
+class _CalendarButton extends StatelessWidget {
+  const _CalendarButton({
+    required this.selected,
+    required this.today,
+    required this.onPicked,
+  });
+
+  final DateTime selected;
+  final DateTime today;
+  final ValueChanged<DateTime> onPicked;
+
+  Future<void> _pick(BuildContext context) async {
+    final picked = await showDatePicker(
+      context: context,
+      initialDate: selected,
+      currentDate: today,
+      firstDate: DateTime(1900),
+      lastDate: DateTime(2100, 12, 31),
+      helpText: 'Pilih tanggal',
+    );
+    if (picked != null && context.mounted) onPicked(picked);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.dekapColors;
+    return Material(
+      color: c.surface,
+      shape: const CircleBorder(),
+      child: IconButton(
+        tooltip: 'Pilih tanggal',
+        icon: Icon(Icons.calendar_month_rounded, color: c.primary),
+        onPressed: () => _pick(context),
+      ),
+    );
+  }
 }
 
 class _MenuButton extends StatelessWidget {

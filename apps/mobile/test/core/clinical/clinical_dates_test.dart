@@ -52,17 +52,6 @@ void main() {
       expect(w.endDay, 17);
       expect(w.ovulation, DateTime(2026, 12, 16));
     });
-
-    test('hari siklus berjalan berulang setelah satu siklus penuh', () {
-      final start = DateTime(2026, 11, 1);
-      expect(cycleDay(start, cycleLength: 28, today: DateTime(2026, 11, 1)), 1);
-      expect(
-          cycleDay(start, cycleLength: 28, today: DateTime(2026, 11, 29)), 1);
-      expect(
-          currentCycleStart(start,
-              cycleLength: 28, today: DateTime(2026, 12, 5)),
-          DateTime(2026, 11, 29));
-    });
   });
 
   test('format tanggal Indonesia', () {

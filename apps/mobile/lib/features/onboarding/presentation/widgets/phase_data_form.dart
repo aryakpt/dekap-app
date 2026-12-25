@@ -1,3 +1,4 @@
+import 'package:dekap/core/clinical/clinical_dates.dart';
 import 'package:dekap/core/providers/core_providers.dart';
 import 'package:dekap/core/utils/formatters.dart';
 import 'package:dekap/design_system/design_system.dart';
@@ -14,11 +15,13 @@ class PhaseDataForm extends ConsumerStatefulWidget {
       {super.key,
       required this.phase,
       this.initial,
-      this.suggestion = const PhaseSuggestion()});
+      this.suggestion = const PhaseSuggestion(),
+      this.lastPeriodFromLog = false});
 
   final Phase phase;
   final PhaseData? initial;
   final PhaseSuggestion suggestion;
+  final bool lastPeriodFromLog;
 
   @override
   ConsumerState<PhaseDataForm> createState() => PhaseDataFormState();
@@ -127,15 +130,24 @@ class PhaseDataFormState extends ConsumerState<PhaseDataForm> {
   }
 
   List<Widget> _promilFields(DateTime today) => [
-        DateField(
-          key: const Key('date-field'),
-          label: 'Hari pertama haid terakhir',
-          firstDate: today.subtract(const Duration(days: 365)),
-          lastDate: today,
-          initialValue: _date,
-          validator: (d) => validatePastDate(d, today: today),
-          onChanged: (d) => _date = d,
-        ),
+        if (widget.lastPeriodFromLog)
+          InputDecorator(
+            decoration: const InputDecoration(
+              labelText: 'Hari pertama haid terakhir',
+              helperText: 'Diambil dari catatan haid. Ubah lewat tab Catat.',
+            ),
+            child: Text(formatTanggal(_date!)),
+          )
+        else
+          DateField(
+            key: const Key('date-field'),
+            label: 'Hari pertama haid terakhir',
+            firstDate: today.subtract(const Duration(days: 365)),
+            lastDate: today,
+            initialValue: _date,
+            validator: (d) => validatePastDate(d, today: today),
+            onChanged: (d) => _date = d,
+          ),
         const SizedBox(height: DekapSpace.s4),
         TextFormField(
           controller: _cycle,

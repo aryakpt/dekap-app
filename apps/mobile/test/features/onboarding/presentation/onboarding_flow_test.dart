@@ -8,6 +8,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../../../support/in_memory_document_store.dart';
+import '../../../support/in_memory_period_store.dart';
 
 final today = DateTime(2026, 12, 23);
 
@@ -21,6 +22,7 @@ Future<InMemoryDocumentStore> _pumpApp(WidgetTester tester,
     ProviderScope(
       overrides: [
         documentStoreProvider.overrideWithValue(store),
+        periodStoreProvider.overrideWithValue(InMemoryPeriodStore()),
         todayProvider.overrideWithValue(today),
       ],
       child: const DekapApp(),

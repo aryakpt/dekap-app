@@ -8,6 +8,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../../../support/in_memory_document_store.dart';
+import '../../../support/in_memory_period_store.dart';
 
 Future<InMemoryDocumentStore> _pumpProfile(
     WidgetTester tester, PhaseData data) async {
@@ -25,6 +26,7 @@ Future<InMemoryDocumentStore> _pumpProfile(
     ProviderScope(
       overrides: [
         documentStoreProvider.overrideWithValue(store),
+        periodStoreProvider.overrideWithValue(InMemoryPeriodStore()),
         todayProvider.overrideWithValue(DateTime(2026, 12, 25)),
       ],
       child: const DekapApp(),

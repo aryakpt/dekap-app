@@ -10,6 +10,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../support/in_memory_document_store.dart';
+import '../support/in_memory_period_store.dart';
 
 Future<void> _pumpOnboarded(WidgetTester tester) async {
   tester.view.physicalSize = const Size(1080, 2400);
@@ -27,6 +28,7 @@ Future<void> _pumpOnboarded(WidgetTester tester) async {
     ProviderScope(
       overrides: [
         documentStoreProvider.overrideWithValue(store),
+        periodStoreProvider.overrideWithValue(InMemoryPeriodStore()),
         todayProvider.overrideWithValue(DateTime(2026, 12, 25)),
       ],
       child: const DekapApp(),
@@ -111,9 +113,10 @@ void main() {
   testWidgets('onboarding tidak menampilkan bottom navigation', (tester) async {
     final store = InMemoryDocumentStore();
     await tester.pumpWidget(
-      ProviderScope(
-          overrides: [documentStoreProvider.overrideWithValue(store)],
-          child: const DekapApp()),
+      ProviderScope(overrides: [
+        documentStoreProvider.overrideWithValue(store),
+        periodStoreProvider.overrideWithValue(InMemoryPeriodStore())
+      ], child: const DekapApp()),
     );
     await tester.pumpAndSettle();
     expect(find.byType(DekapNavBar), findsNothing);

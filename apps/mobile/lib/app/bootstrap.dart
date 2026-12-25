@@ -1,7 +1,7 @@
 import 'package:dekap/app/app.dart';
 import 'package:dekap/app/storage_error_page.dart';
 import 'package:dekap/core/providers/core_providers.dart';
-import 'package:dekap/core/storage/document_store.dart';
+import 'package:dekap/core/storage/local_stores.dart';
 import 'package:dekap/core/storage/storage_exception.dart';
 import 'package:dekap/design_system/design_system.dart';
 import 'package:material_ui/material_ui.dart';
@@ -10,7 +10,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 class Bootstrap extends StatefulWidget {
   const Bootstrap({super.key, required this.open, required this.erase});
 
-  final Future<DocumentStore> Function() open;
+  final Future<LocalStores> Function() open;
   final Future<void> Function() erase;
 
   @override
@@ -18,7 +18,7 @@ class Bootstrap extends StatefulWidget {
 }
 
 class _BootstrapState extends State<Bootstrap> {
-  DocumentStore? _store;
+  LocalStores? _stores;
   StorageFailure? _failure;
 
   @override
@@ -27,11 +27,11 @@ class _BootstrapState extends State<Bootstrap> {
     _run(widget.open);
   }
 
-  Future<void> _run(Future<DocumentStore> Function() action) async {
-    DocumentStore? store;
+  Future<void> _run(Future<LocalStores> Function() action) async {
+    LocalStores? stores;
     StorageFailure? failure;
     try {
-      store = await action();
+      stores = await action();
     } on StorageException catch (e) {
       failure = e.failure;
     } catch (_) {
@@ -39,22 +39,25 @@ class _BootstrapState extends State<Bootstrap> {
     }
     if (!mounted) return;
     setState(() {
-      _store = store;
+      _stores = stores;
       _failure = failure;
     });
   }
 
-  Future<DocumentStore> _eraseAndOpen() async {
+  Future<LocalStores> _eraseAndOpen() async {
     await widget.erase();
     return widget.open();
   }
 
   @override
   Widget build(BuildContext context) {
-    final store = _store;
-    if (store != null) {
+    final stores = _stores;
+    if (stores != null) {
       return ProviderScope(
-        overrides: [documentStoreProvider.overrideWithValue(store)],
+        overrides: [
+          documentStoreProvider.overrideWithValue(stores.documents),
+          periodStoreProvider.overrideWithValue(stores.periods),
+        ],
         child: const DekapApp(),
       );
     }

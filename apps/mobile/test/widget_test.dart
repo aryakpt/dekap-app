@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'support/in_memory_document_store.dart';
+import 'support/in_memory_period_store.dart';
 
 void main() {
   test('Light dan Dark memakai token semantic yang berbeda', () {
@@ -19,9 +20,10 @@ void main() {
       (tester) async {
     final store = InMemoryDocumentStore();
     await tester.pumpWidget(
-      ProviderScope(
-          overrides: [documentStoreProvider.overrideWithValue(store)],
-          child: const DekapApp()),
+      ProviderScope(overrides: [
+        documentStoreProvider.overrideWithValue(store),
+        periodStoreProvider.overrideWithValue(InMemoryPeriodStore())
+      ], child: const DekapApp()),
     );
     await tester.pumpAndSettle();
     expect(find.text('Mulai'), findsOneWidget);

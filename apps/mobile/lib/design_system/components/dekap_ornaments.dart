@@ -50,7 +50,7 @@ class _OrnamentPainter extends CustomPainter {
       (0.16, 0.72, 2.5, decor.sage.accent),
     ]) {
       canvas.drawCircle(Offset(w * x, h * y), r,
-          Paint()..color = color.withOpacity(0.45 * intensity));
+          Paint()..color = color.withValues(alpha: 0.45 * intensity));
     }
   }
 
@@ -62,7 +62,7 @@ class _OrnamentPainter extends CustomPainter {
         Paint()
           ..style = PaintingStyle.stroke
           ..strokeWidth = 1.5
-          ..color = color.withOpacity((0.24 - i * 0.05) * intensity),
+          ..color = color.withValues(alpha: (0.24 - i * 0.05) * intensity),
       );
     }
   }
@@ -75,14 +75,14 @@ class _OrnamentPainter extends CustomPainter {
 
     final stem = Path()
       ..quadraticBezierTo(length * 0.5, -length * 0.16, length, 0);
-    final leaf = Paint()..color = color.withOpacity(0.17 * intensity);
+    final leaf = Paint()..color = color.withValues(alpha: 0.17 * intensity);
     canvas.drawPath(
       stem,
       Paint()
         ..style = PaintingStyle.stroke
         ..strokeWidth = 1.5
         ..strokeCap = StrokeCap.round
-        ..color = color.withOpacity(0.32 * intensity),
+        ..color = color.withValues(alpha: 0.32 * intensity),
     );
 
     final metric = stem.computeMetrics().first;

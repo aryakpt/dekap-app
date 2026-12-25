@@ -82,8 +82,10 @@ class _Blob extends StatelessWidget {
           height: diameter,
           decoration: BoxDecoration(
             shape: BoxShape.circle,
-            gradient: RadialGradient(
-                colors: [color.withOpacity(opacity), color.withOpacity(0)]),
+            gradient: RadialGradient(colors: [
+              color.withValues(alpha: opacity),
+              color.withValues(alpha: 0)
+            ]),
           ),
         ),
       ),

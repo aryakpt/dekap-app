@@ -302,7 +302,7 @@ abstract final class DekapTheme {
         circularTrackColor: c.surfaceSunken,
         linearMinHeight: DekapSpace.s2,
       ),
-      cardTheme: CardTheme(
+      cardTheme: CardThemeData(
         color: c.cardBg,
         surfaceTintColor: Colors.transparent,
         shadowColor: Colors.transparent,
@@ -348,7 +348,7 @@ abstract final class DekapTheme {
         selectedColor: c.primary,
         selectedTileColor: c.primarySubtle,
       ),
-      dialogTheme: DialogTheme(
+      dialogTheme: DialogThemeData(
         backgroundColor: c.surface,
         surfaceTintColor: Colors.transparent,
         elevation: 0,
@@ -427,7 +427,7 @@ abstract final class DekapTheme {
                       s.contains(WidgetState.selected) ? FontWeight.w700 : null,
                 )),
       ),
-      tabBarTheme: TabBarTheme(
+      tabBarTheme: TabBarThemeData(
         labelColor: c.primary,
         unselectedLabelColor: c.foregroundMuted,
         labelStyle: DekapType.label,

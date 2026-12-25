@@ -1,7 +1,6 @@
 import 'package:dekap/design_system/design_system.dart';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
-import 'package:phosphor_flutter/phosphor_flutter.dart';
 
 class AppShell extends StatefulWidget {
   const AppShell({super.key, required this.navigationShell});
@@ -10,25 +9,25 @@ class AppShell extends StatefulWidget {
 
   static const items = [
     DekapNavItem(
-        icon: PhosphorIconsRegular.house,
-        activeIcon: PhosphorIconsFill.house,
+        icon: DekapIcons.house,
+        activeIcon: DekapIcons.houseFill,
         label: 'Beranda'),
     DekapNavItem(
-        icon: PhosphorIconsRegular.chartLineUp,
-        activeIcon: PhosphorIconsFill.chartLineUp,
+        icon: DekapIcons.chartLineUp,
+        activeIcon: DekapIcons.chartLineUpFill,
         label: 'Grafik'),
     DekapNavItem(
-        icon: PhosphorIconsBold.plus,
-        activeIcon: PhosphorIconsFill.notePencil,
+        icon: DekapIcons.plusBold,
+        activeIcon: DekapIcons.notePencilFill,
         label: 'Catat',
         emphasized: true),
     DekapNavItem(
-        icon: PhosphorIconsRegular.calendarHeart,
-        activeIcon: PhosphorIconsFill.calendarHeart,
+        icon: DekapIcons.calendarHeart,
+        activeIcon: DekapIcons.calendarHeartFill,
         label: 'Jadwal'),
     DekapNavItem(
-        icon: PhosphorIconsRegular.user,
-        activeIcon: PhosphorIconsFill.user,
+        icon: DekapIcons.user,
+        activeIcon: DekapIcons.userFill,
         label: 'Profil'),
   ];
 

@@ -41,7 +41,7 @@ class WelcomePage extends StatelessWidget {
                                 height: 220,
                                 decoration: BoxDecoration(
                                     shape: BoxShape.circle,
-                                    color: c.surface.withOpacity(0.7)),
+                                    color: c.surface.withValues(alpha: 0.7)),
                               ),
                               IconBubble(
                                   icon: Icons.favorite_rounded,

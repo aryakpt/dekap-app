@@ -88,7 +88,7 @@ class _DayCell extends StatelessWidget {
                 alignment: Alignment.center,
                 decoration: BoxDecoration(
                   shape: BoxShape.circle,
-                  color: selected ? c.primary : c.primary.withOpacity(0),
+                  color: selected ? c.primary : c.primary.withValues(alpha: 0),
                 ),
                 child: FittedBox(
                   fit: BoxFit.scaleDown,

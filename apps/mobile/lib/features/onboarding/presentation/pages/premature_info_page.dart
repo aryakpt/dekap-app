@@ -2,6 +2,7 @@ import 'package:dekap/app/routes.dart';
 import 'package:dekap/core/clinical/clinical_dates.dart';
 import 'package:dekap/core/providers/core_providers.dart';
 import 'package:dekap/core/widgets/disclaimer_banner.dart';
+import 'package:dekap/core/widgets/try_save.dart';
 import 'package:dekap/design_system/design_system.dart';
 import 'package:dekap/features/onboarding/presentation/providers/onboarding_providers.dart';
 import 'package:dekap/features/onboarding/presentation/widgets/onboarding_scaffold.dart';
@@ -56,13 +57,7 @@ class _PrematureInfoPageState extends ConsumerState<PrematureInfoPage> {
           'Lahir di usia kehamilan ${WeeksDays(baby.gestationalWeeks!, baby.gestationalDays).label}. '
           'Dekap otomatis memakai mode prematur.',
       primaryLabel: 'Mengerti, lanjut',
-      onPrimary: _saving
-          ? null
-          : () async {
-              setState(() => _saving = true);
-              await ref.read(onboardingDraftProvider.notifier).complete();
-              if (context.mounted) context.go(Routes.home);
-            },
+      onPrimary: _saving ? null : _submit,
       children: [
         DekapSurfaceCard(
           padding: const EdgeInsets.all(DekapSpace.s5),
@@ -114,6 +109,18 @@ class _PrematureInfoPageState extends ConsumerState<PrematureInfoPage> {
         const DisclaimerBanner(),
       ],
     );
+  }
+
+  Future<void> _submit() async {
+    setState(() => _saving = true);
+    final saved = await trySave(
+        context, ref.read(onboardingDraftProvider.notifier).complete);
+    if (!mounted) return;
+    if (!saved) {
+      setState(() => _saving = false);
+      return;
+    }
+    context.go(Routes.home);
   }
 }
 

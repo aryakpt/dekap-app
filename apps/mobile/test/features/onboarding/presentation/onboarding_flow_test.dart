@@ -155,4 +155,41 @@ void main() {
     expect(find.text('HARI KE'), findsOneWidget);
     expect(find.text('11'), findsWidgets);
   });
+
+  testWidgets('gagal menyimpan onboarding memberi pesan dan bisa dicoba lagi',
+      (tester) async {
+    final store = await _pumpApp(tester);
+    await _acceptConsentAndPick(tester, 'Hamil');
+    await _pickDefaultDate(tester);
+
+    store.failing = true;
+    await _tap(tester, find.text('Simpan & lanjut'));
+    expect(find.textContaining('belum tersimpan'), findsOneWidget);
+    expect(_button(tester, 'Simpan & lanjut').onPressed, isNotNull);
+    expect(store.read(OnboardingLocalDataSource.storageKey), isNull);
+
+    store.failing = false;
+    await _tap(tester, find.text('Simpan & lanjut'));
+    expect(find.text('MINGGU'), findsOneWidget);
+    expect(store.read(OnboardingLocalDataSource.storageKey), isNotNull);
+  });
+
+  testWidgets('gagal menyimpan di layar prematur bisa dicoba lagi',
+      (tester) async {
+    final store = await _pumpApp(tester);
+    await _acceptConsentAndPick(tester, 'Sudah melahirkan');
+    await _pickDefaultDate(tester);
+    await tester.enterText(find.byKey(const Key('ga-weeks')), '30');
+    await tester.enterText(find.byKey(const Key('weight')), '1350');
+    await _tap(tester, find.text('Simpan & lanjut'));
+
+    store.failing = true;
+    await _tap(tester, find.text('Mengerti, lanjut'));
+    expect(find.textContaining('belum tersimpan'), findsOneWidget);
+    expect(_button(tester, 'Mengerti, lanjut').onPressed, isNotNull);
+
+    store.failing = false;
+    await _tap(tester, find.text('Mengerti, lanjut'));
+    expect(find.text('USIA SEJAK LAHIR'), findsOneWidget);
+  });
 }

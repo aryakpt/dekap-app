@@ -1,4 +1,5 @@
 import 'package:dekap/app/routes.dart';
+import 'package:dekap/core/widgets/try_save.dart';
 import 'package:dekap/design_system/design_system.dart';
 import 'package:dekap/features/onboarding/domain/entities/onboarding_profile.dart';
 import 'package:dekap/features/onboarding/presentation/providers/onboarding_providers.dart';
@@ -59,7 +60,12 @@ class _PhaseDataPageState extends ConsumerState<PhaseDataPage> {
       return;
     }
     setState(() => _saving = true);
-    await draft.complete();
-    if (mounted) context.go(Routes.home);
+    final saved = await trySave(context, draft.complete);
+    if (!mounted) return;
+    if (!saved) {
+      setState(() => _saving = false);
+      return;
+    }
+    context.go(Routes.home);
   }
 }

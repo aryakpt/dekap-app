@@ -30,3 +30,5 @@ String formatHariTanggal(DateTime d) =>
 
 String formatTanggalPendek(DateTime d) =>
     '${d.day} ${_bulanPendek[d.month - 1]}';
+
+String formatTanggalLengkap(DateTime d) => '${formatHariTanggal(d)} ${d.year}';

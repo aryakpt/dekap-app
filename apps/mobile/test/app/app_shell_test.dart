@@ -71,6 +71,16 @@ void main() {
         offset);
   });
 
+  testWidgets('tombol tengah yang menonjol membuka Catat', (tester) async {
+    await _pumpOnboarded(tester);
+    expect(AppShell.items[2].label, 'Catat');
+    expect(AppShell.items[2].emphasized, isTrue);
+    final button = tester.getRect(find.byTooltip('Catat'));
+    await tester.tapAt(button.topCenter + const Offset(0, 8));
+    await tester.pumpAndSettle();
+    expect(find.text('Catatan harian'), findsOneWidget);
+  });
+
   testWidgets('bottom navigation muat di layar 320dp dengan teks besar',
       (tester) async {
     tester.platformDispatcher.textScaleFactorTestValue = 2;

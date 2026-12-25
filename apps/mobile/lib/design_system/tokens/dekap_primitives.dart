@@ -153,6 +153,8 @@ abstract final class DekapDuration {
   static const fast = Duration(milliseconds: 150);
   static const base = Duration(milliseconds: 250);
   static const slow = Duration(milliseconds: 400);
+  static const slower = Duration(milliseconds: 700);
+  static const stagger = Duration(milliseconds: 70);
 }
 
 abstract final class DekapEasing {
@@ -193,6 +195,14 @@ abstract final class DekapShadow {
         color: Color(0x1F2A211C),
         offset: Offset(0, 10),
         blurRadius: 28,
+        spreadRadius: 0)
+  ];
+
+  static const nav = <BoxShadow>[
+    BoxShadow(
+        color: Color(0x142A211C),
+        offset: Offset(0, -4),
+        blurRadius: 20,
         spreadRadius: 0)
   ];
 

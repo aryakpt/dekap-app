@@ -64,6 +64,30 @@ void main() {
     expect(find.text('HPL 8 Juli 2027 · 195 hari lagi'), findsOneWidget);
   });
 
+  testWidgets('pergantian tanggal dianimasikan', (tester) async {
+    await _pump(tester, _hamil(DateTime(2026, 10, 1)));
+    await tester.tap(find.text('21'));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 50));
+    expect(tester.hasRunningAnimations, isTrue);
+    expect(find.text('+1 hari · Trimester 1'), findsOneWidget);
+    await tester.pumpAndSettle();
+    expect(find.text('+1 hari · Trimester 1'), findsNothing);
+  });
+
+  testWidgets('animasi dilewati bila reduced-motion aktif', (tester) async {
+    tester.platformDispatcher.accessibilityFeaturesTestValue =
+        const FakeAccessibilityFeatures(disableAnimations: true);
+    addTearDown(tester.platformDispatcher.clearAccessibilityFeaturesTestValue);
+    await _pump(tester, _hamil(DateTime(2026, 10, 1)));
+    await tester.tap(find.text('21'));
+    await tester.pump();
+    await tester.pump();
+    expect(tester.hasRunningAnimations, isFalse);
+    expect(find.text('+4 hari · Trimester 1'), findsOneWidget);
+    expect(find.text('+1 hari · Trimester 1'), findsNothing);
+  });
+
   testWidgets('tanggal dari kalender memindahkan strip dan PhaseHero',
       (tester) async {
     await _pump(tester, _hamil(DateTime(2026, 10, 1)));

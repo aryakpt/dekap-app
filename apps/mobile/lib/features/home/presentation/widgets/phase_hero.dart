@@ -64,35 +64,43 @@ class _HeroLayout extends StatelessWidget {
           color: tint.accent,
           trackColor: c.surface,
           markers: markers,
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Text(overline,
-                  style:
-                      DekapType.overline.copyWith(color: c.foregroundSubtle)),
-              const SizedBox(height: DekapSpace.s1),
-              Text(metric,
-                  textAlign: TextAlign.center,
-                  style: DekapType.metricXl.copyWith(color: c.foreground)),
-              const SizedBox(height: DekapSpace.s1),
-              Text(caption,
-                  textAlign: TextAlign.center,
-                  style: DekapType.bodySm.copyWith(color: c.foregroundMuted)),
-            ],
+          child: AnimatedSwitcher(
+            duration: DekapMotion.duration(context, DekapDuration.base),
+            child: Column(
+              key: ValueKey((metric, caption)),
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Text(overline,
+                    style:
+                        DekapType.overline.copyWith(color: c.foregroundSubtle)),
+                const SizedBox(height: DekapSpace.s1),
+                Text(metric,
+                    textAlign: TextAlign.center,
+                    style: DekapType.metricXl.copyWith(color: c.foreground)),
+                const SizedBox(height: DekapSpace.s1),
+                Text(caption,
+                    textAlign: TextAlign.center,
+                    style: DekapType.bodySm.copyWith(color: c.foregroundMuted)),
+              ],
+            ),
           ),
         ),
         const SizedBox(height: DekapSpace.s5),
-        Container(
-          padding: const EdgeInsets.symmetric(
-              horizontal: DekapSpace.s4, vertical: DekapSpace.s2),
-          decoration: BoxDecoration(
-            color: tint.background,
-            borderRadius:
-                const BorderRadius.all(Radius.circular(DekapRadius.pill)),
+        AnimatedSwitcher(
+          duration: DekapMotion.duration(context, DekapDuration.base),
+          child: Container(
+            key: ValueKey(chip),
+            padding: const EdgeInsets.symmetric(
+                horizontal: DekapSpace.s4, vertical: DekapSpace.s2),
+            decoration: BoxDecoration(
+              color: tint.background,
+              borderRadius:
+                  const BorderRadius.all(Radius.circular(DekapRadius.pill)),
+            ),
+            child: Text(chip,
+                textAlign: TextAlign.center,
+                style: DekapType.label.copyWith(color: tint.foreground)),
           ),
-          child: Text(chip,
-              textAlign: TextAlign.center,
-              style: DekapType.label.copyWith(color: tint.foreground)),
         ),
       ],
     );

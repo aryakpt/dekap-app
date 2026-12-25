@@ -1,5 +1,7 @@
 import 'dart:math' as math;
 
+import 'package:dekap/design_system/dekap_theme.dart';
+import 'package:dekap/design_system/tokens/dekap_primitives.dart';
 import 'package:flutter/material.dart';
 
 class ProgressRing extends StatelessWidget {
@@ -26,9 +28,14 @@ class ProgressRing extends StatelessWidget {
   Widget build(BuildContext context) {
     return SizedBox.square(
       dimension: size,
-      child: CustomPaint(
-        painter: _RingPainter(
-            progress.clamp(0, 1), color, trackColor, stroke, markers),
+      child: TweenAnimationBuilder<double>(
+        tween: Tween(begin: 0, end: progress.clamp(0, 1).toDouble()),
+        duration: DekapMotion.duration(context, DekapDuration.slower),
+        curve: DekapEasing.standard,
+        builder: (_, value, child) => CustomPaint(
+          painter: _RingPainter(value, color, trackColor, stroke, markers),
+          child: child,
+        ),
         child: Center(
             child:
                 Padding(padding: EdgeInsets.all(stroke * 1.6), child: child)),
@@ -73,14 +80,24 @@ class _RingPainter extends CustomPainter {
           (m.end - m.start) * math.pi * 2, false, p(m.color));
     }
     if (progress > 0) {
+      const seam = 0.02;
       final sweep = progress * math.pi * 2;
+      final from =
+          Color.alphaBlend(color.withOpacity(0.55), track.withOpacity(1));
       final shader = SweepGradient(
-        startAngle: 0,
-        endAngle: math.pi * 2,
-        colors: [color.withOpacity(0.55), color],
-        transform: const GradientRotation(start),
+        colors: [from, color],
+        stops: [0, math.min(1, (sweep + seam) / (math.pi * 2))],
+        transform: const GradientRotation(start - seam),
       ).createShader(rect);
-      canvas.drawArc(arcRect, start, sweep, false, p(color)..shader = shader);
+      canvas.drawCircle(arcRect.topCenter, stroke / 2, Paint()..color = from);
+      canvas.drawArc(
+          arcRect,
+          start,
+          sweep,
+          false,
+          p(color)
+            ..strokeCap = StrokeCap.butt
+            ..shader = shader);
       final end = Offset(
         arcRect.center.dx + arcRect.width / 2 * math.cos(start + sweep),
         arcRect.center.dy + arcRect.height / 2 * math.sin(start + sweep),

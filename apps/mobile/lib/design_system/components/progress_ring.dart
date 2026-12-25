@@ -1,5 +1,7 @@
 import 'dart:math' as math;
 
+import 'package:dekap/design_system/dekap_theme.dart';
+import 'package:dekap/design_system/tokens/dekap_primitives.dart';
 import 'package:flutter/material.dart';
 
 class ProgressRing extends StatelessWidget {
@@ -26,9 +28,14 @@ class ProgressRing extends StatelessWidget {
   Widget build(BuildContext context) {
     return SizedBox.square(
       dimension: size,
-      child: CustomPaint(
-        painter: _RingPainter(
-            progress.clamp(0, 1), color, trackColor, stroke, markers),
+      child: TweenAnimationBuilder<double>(
+        tween: Tween(begin: 0, end: progress.clamp(0, 1).toDouble()),
+        duration: DekapMotion.duration(context, DekapDuration.slower),
+        curve: DekapEasing.standard,
+        builder: (_, value, child) => CustomPaint(
+          painter: _RingPainter(value, color, trackColor, stroke, markers),
+          child: child,
+        ),
         child: Center(
             child:
                 Padding(padding: EdgeInsets.all(stroke * 1.6), child: child)),

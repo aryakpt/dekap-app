@@ -15,6 +15,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:phosphor_flutter/phosphor_flutter.dart';
 
 class HomePage extends ConsumerWidget {
   const HomePage({super.key});
@@ -80,18 +81,23 @@ class HomePage extends ConsumerWidget {
               ConstrainedBox(
                 constraints:
                     const BoxConstraints(minHeight: DekapSize.touchMin),
-                child: selected == today
-                    ? null
-                    : Center(
-                        child: TextButton.icon(
-                          onPressed: selection.backToToday,
-                          icon: const Icon(Icons.today_rounded,
-                              size: DekapSize.iconSm),
-                          label: const Text('Kembali ke hari ini'),
+                child: AnimatedSwitcher(
+                  duration: DekapMotion.duration(context, DekapDuration.base),
+                  child: selected == today
+                      ? const SizedBox.shrink()
+                      : Center(
+                          child: TextButton.icon(
+                            onPressed: selection.backToToday,
+                            icon: const Icon(Icons.today_rounded,
+                                size: DekapSize.iconSm),
+                            label: const Text('Kembali ke hari ini'),
+                          ),
                         ),
-                      ),
+                ),
               ),
-              PhaseHero(profile: profile, date: selected, today: today),
+              FadeSlideIn(
+                  child: PhaseHero(
+                      profile: profile, date: selected, today: today)),
               const SizedBox(height: DekapSpace.s8),
               const _SectionTitle('Untukmu hari ini'),
               const SizedBox(height: DekapSpace.s3),
@@ -105,7 +111,7 @@ class HomePage extends ConsumerWidget {
                       for (final (i, card)
                           in _insights(context, profile.phase).indexed) ...[
                         if (i > 0) const SizedBox(width: DekapSpace.s3),
-                        card,
+                        FadeSlideIn(order: i + 2, child: card),
                       ],
                     ],
                   ),
@@ -329,7 +335,7 @@ class _CalendarButton extends StatelessWidget {
       shape: const CircleBorder(),
       child: IconButton(
         tooltip: 'Pilih tanggal',
-        icon: Icon(Icons.calendar_month_rounded, color: c.primary),
+        icon: Icon(PhosphorIconsFill.calendarDots, color: c.primary),
         onPressed: () => _pick(context),
       ),
     );
@@ -349,7 +355,7 @@ class _MenuButton extends StatelessWidget {
       shape: const CircleBorder(),
       child: PopupMenuButton<String>(
         tooltip: 'Menu',
-        icon: Icon(Icons.person_rounded, color: c.primary),
+        icon: Icon(PhosphorIconsFill.user, color: c.primary),
         onSelected: (v) {
           if (v == 'ds') context.push(Routes.designSystem);
           if (v == 'reset') onReset();

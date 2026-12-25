@@ -1,6 +1,6 @@
-import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:phosphor_flutter/phosphor_flutter.dart';
 
 import 'package:dekap/app/shell/app_shell.dart';
 import 'package:dekap/core/providers/core_providers.dart';
@@ -45,23 +45,10 @@ final routerProvider = Provider<GoRouter>((ref) {
           ]),
           StatefulShellBranch(routes: [
             GoRoute(
-              path: Routes.log,
-              builder: (_, __) => ComingSoonPage(
-                title: 'Catat',
-                icon: Icons.edit_note_rounded,
-                tint: (d) => d.clay,
-                emptyTitle: 'Catatan harian',
-                emptyMessage:
-                    'Haid, gejala, gerakan janin, menyusui, dan tidur si kecil akan dicatat di sini.',
-              ),
-            ),
-          ]),
-          StatefulShellBranch(routes: [
-            GoRoute(
               path: Routes.charts,
               builder: (_, __) => ComingSoonPage(
                 title: 'Grafik',
-                icon: Icons.show_chart_rounded,
+                icon: PhosphorIconsFill.chartLineUp,
                 tint: (d) => d.sage,
                 emptyTitle: 'Grafik pertumbuhan',
                 emptyMessage:
@@ -71,10 +58,23 @@ final routerProvider = Provider<GoRouter>((ref) {
           ]),
           StatefulShellBranch(routes: [
             GoRoute(
+              path: Routes.log,
+              builder: (_, __) => ComingSoonPage(
+                title: 'Catat',
+                icon: PhosphorIconsFill.notePencil,
+                tint: (d) => d.clay,
+                emptyTitle: 'Catatan harian',
+                emptyMessage:
+                    'Haid, gejala, gerakan janin, menyusui, dan tidur si kecil akan dicatat di sini.',
+              ),
+            ),
+          ]),
+          StatefulShellBranch(routes: [
+            GoRoute(
               path: Routes.schedule,
               builder: (_, __) => ComingSoonPage(
                 title: 'Jadwal',
-                icon: Icons.calendar_month_rounded,
+                icon: PhosphorIconsFill.calendarHeart,
                 tint: (d) => d.peach,
                 emptyTitle: 'Jadwal & pengingat',
                 emptyMessage:
@@ -87,7 +87,7 @@ final routerProvider = Provider<GoRouter>((ref) {
               path: Routes.profile,
               builder: (_, __) => ComingSoonPage(
                 title: 'Profil',
-                icon: Icons.person_rounded,
+                icon: PhosphorIconsFill.user,
                 tint: (d) => d.clay,
                 emptyTitle: 'Profil & pengaturan',
                 emptyMessage:

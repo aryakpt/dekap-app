@@ -6,18 +6,27 @@ import 'package:material_ui/material_ui.dart';
 
 class CycleCalendar extends StatefulWidget {
   const CycleCalendar(
-      {super.key, required this.forecast, required this.onDayTap});
+      {super.key,
+      required this.forecast,
+      required this.onDayTap,
+      this.selected,
+      this.futureEnabled = false,
+      this.elevated = true});
 
   final CycleForecast forecast;
   final ValueChanged<DateTime> onDayTap;
+  final DateTime? selected;
+  final bool futureEnabled;
+  final bool elevated;
 
   @override
   State<CycleCalendar> createState() => _CycleCalendarState();
 }
 
 class _CycleCalendarState extends State<CycleCalendar> {
-  late DateTime _month =
-      DateTime(widget.forecast.today.year, widget.forecast.today.month);
+  late DateTime _month = _monthOf(widget.selected ?? widget.forecast.today);
+
+  static DateTime _monthOf(DateTime d) => DateTime(d.year, d.month);
 
   void _move(int months) =>
       setState(() => _month = DateTime(_month.year, _month.month + months));
@@ -28,6 +37,7 @@ class _CycleCalendarState extends State<CycleCalendar> {
     final leading = _month.weekday - 1;
     final days = DateTime(_month.year, _month.month + 1, 0).day;
     return DekapSurfaceCard(
+      elevated: widget.elevated,
       padding: const EdgeInsets.all(DekapSpace.s4),
       child: Column(
         children: [
@@ -81,7 +91,10 @@ class _CycleCalendarState extends State<CycleCalendar> {
       date: date,
       mark: widget.forecast.markOf(date),
       isToday: date == today,
-      onTap: date.isAfter(today) ? null : () => widget.onDayTap(date),
+      selected: date == widget.selected,
+      onTap: date.isAfter(today) && !widget.futureEnabled
+          ? null
+          : () => widget.onDayTap(date),
     );
   }
 }
@@ -123,11 +136,13 @@ class _DayCell extends StatelessWidget {
       {required this.date,
       required this.mark,
       required this.isToday,
+      required this.selected,
       required this.onTap});
 
   final DateTime date;
   final DayMark mark;
   final bool isToday;
+  final bool selected;
   final VoidCallback? onTap;
 
   @override
@@ -142,6 +157,7 @@ class _DayCell extends StatelessWidget {
     return Semantics(
       container: true,
       button: onTap != null,
+      selected: selected,
       label: [
         formatTanggal(date),
         if (isToday) 'hari ini',
@@ -159,7 +175,11 @@ class _DayCell extends StatelessWidget {
               width: DekapSize.controlSm,
               height: DekapSize.controlSm,
               alignment: Alignment.center,
-              decoration: _markDecoration(context, mark),
+              decoration: selected
+                  ? _markDecoration(context, mark).copyWith(
+                      border: Border.all(
+                          color: c.foreground, width: DekapBorderWidth.thick))
+                  : _markDecoration(context, mark),
               child: FittedBox(
                 fit: BoxFit.scaleDown,
                 child: Text(

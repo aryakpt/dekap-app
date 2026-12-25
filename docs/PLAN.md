@@ -30,4 +30,4 @@
 - [x] T5 — Kalender haid (F-03) + prediksi masa subur (F-04) di tab Catat untuk fase promil. Branch `feat/period-calendar`.
   - Selesai bila: haid bisa dicatat, diubah, dan dihapus; rata-rata memakai 3–6 siklus terakhir (kurang dari 2 siklus memakai panjang siklus di profil, bawaan 28 hari); masa subur ovulasi −5 s.d. +1 hari; siklus tidak teratur (selisih > 7 hari) tampil sebagai rentang dengan anjuran konsultasi setelah 3 bulan; ada label bukan alat kontrasepsi; Beranda memakai perhitungan yang sama.
   - Di luar scope: grafik siklus di tab Grafik, log promil (F-06), pengingat, haid setelah melahirkan.
-
+- [x] T5b — Kalender siklus interaktif di Beranda (fase promil): tombol kalender membuka kalender bertanda; mengetuk tanggal menampilkan haid dan perkiraan selesainya, masa subur, ovulasi, dan haid berikutnya. Branch `feat/home-cycle-calendar`.

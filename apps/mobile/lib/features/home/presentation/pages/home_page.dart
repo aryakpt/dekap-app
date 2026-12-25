@@ -1,4 +1,3 @@
-import 'package:dekap/app/routes.dart';
 import 'package:dekap/core/clinical/clinical_dates.dart';
 import 'package:dekap/core/providers/core_providers.dart';
 import 'package:dekap/core/utils/formatters.dart';
@@ -11,10 +10,8 @@ import 'package:dekap/features/home/presentation/widgets/quick_action_tile.dart'
 import 'package:dekap/features/home/presentation/widgets/week_strip.dart';
 import 'package:dekap/features/onboarding/domain/entities/onboarding_profile.dart';
 import 'package:dekap/features/onboarding/presentation/providers/onboarding_providers.dart';
-import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:go_router/go_router.dart';
 import 'package:phosphor_flutter/phosphor_flutter.dart';
 
 class HomePage extends ConsumerWidget {
@@ -60,11 +57,6 @@ class HomePage extends ConsumerWidget {
                       today: today,
                       onPicked: selection.select,
                     ),
-                    const SizedBox(width: DekapSpace.s2),
-                    _MenuButton(onReset: () async {
-                      await ref.read(savedProfileProvider.notifier).reset();
-                      if (context.mounted) context.go(Routes.welcome);
-                    }),
                   ],
                 ),
               ),
@@ -337,35 +329,6 @@ class _CalendarButton extends StatelessWidget {
         tooltip: 'Pilih tanggal',
         icon: Icon(PhosphorIconsFill.calendarDots, color: c.primary),
         onPressed: () => _pick(context),
-      ),
-    );
-  }
-}
-
-class _MenuButton extends StatelessWidget {
-  const _MenuButton({required this.onReset});
-
-  final VoidCallback onReset;
-
-  @override
-  Widget build(BuildContext context) {
-    final c = context.dekapColors;
-    return Material(
-      color: c.surface,
-      shape: const CircleBorder(),
-      child: PopupMenuButton<String>(
-        tooltip: 'Menu',
-        icon: Icon(PhosphorIconsFill.user, color: c.primary),
-        onSelected: (v) {
-          if (v == 'ds') context.push(Routes.designSystem);
-          if (v == 'reset') onReset();
-        },
-        itemBuilder: (_) => [
-          const PopupMenuItem(value: 'ds', child: Text('Design system')),
-          if (kDebugMode)
-            const PopupMenuItem(
-                value: 'reset', child: Text('Atur ulang onboarding')),
-        ],
       ),
     );
   }

@@ -32,3 +32,8 @@ String formatTanggalPendek(DateTime d) =>
     '${d.day} ${_bulanPendek[d.month - 1]}';
 
 String formatTanggalLengkap(DateTime d) => '${formatHariTanggal(d)} ${d.year}';
+
+String formatUkuran(double? value) => value == null
+    ? ''
+    : (value == value.roundToDouble() ? '${value.round()}' : '$value')
+        .replaceAll('.', ',');

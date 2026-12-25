@@ -1,0 +1,47 @@
+import 'package:dekap/app/routes.dart';
+import 'package:dekap/design_system/design_system.dart';
+import 'package:dekap/features/onboarding/domain/entities/onboarding_profile.dart';
+import 'package:dekap/features/onboarding/presentation/providers/onboarding_providers.dart';
+import 'package:dekap/features/onboarding/presentation/widgets/onboarding_scaffold.dart';
+import 'package:dekap/features/onboarding/presentation/widgets/phase_option.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
+
+class ChoosePhasePage extends ConsumerStatefulWidget {
+  const ChoosePhasePage({super.key});
+
+  @override
+  ConsumerState<ChoosePhasePage> createState() => _ChoosePhasePageState();
+}
+
+class _ChoosePhasePageState extends ConsumerState<ChoosePhasePage> {
+  Phase? _selected;
+
+  @override
+  Widget build(BuildContext context) {
+    final current = ref.watch(savedProfileProvider)?.phase;
+    final selected = _selected;
+    return OnboardingScaffold(
+      title: 'Ganti fase',
+      description: current == null
+          ? null
+          : 'Sekarang kamu di fase ${current.label}. Data fase ini tetap tersimpan di riwayat.',
+      primaryLabel: 'Lanjut',
+      onPrimary: selected == null
+          ? null
+          : () => context.push(Routes.switchPhaseData(selected.name)),
+      children: [
+        for (final phase in Phase.values)
+          if (phase != current) ...[
+            PhaseOption(
+              phase: phase,
+              selected: phase == selected,
+              onTap: () => setState(() => _selected = phase),
+            ),
+            const SizedBox(height: DekapSpace.s3),
+          ],
+      ],
+    );
+  }
+}

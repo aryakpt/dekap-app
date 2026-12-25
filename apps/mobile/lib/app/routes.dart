@@ -9,5 +9,8 @@ abstract final class Routes {
   static const charts = '/charts';
   static const schedule = '/schedule';
   static const profile = '/profile';
+  static const editPhase = '/profile/edit';
+  static const switchPhase = '/profile/phase';
+  static String switchPhaseData(String phase) => '$switchPhase/$phase';
   static const designSystem = '/design-system';
 }

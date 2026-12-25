@@ -178,7 +178,7 @@ Masalah kedua: perjalanan ibu terpecah di banyak aplikasi (kalender haid, aplika
 | F-01 | Akun & sinkronisasi | Daftar via email/nomor HP (OTP), Google, Apple Sign-In. Data tersinkron antar perangkat; mode offline dengan antrean sync. |
 | F-02 | Profil & fase | Satu akun ibu memiliki satu fase aktif + riwayat fase; dapat memiliki >1 profil anak (termasuk kembar). |
 | F-03 | Kalender haid | Input tanggal haid; prediksi siklus berikutnya dari rata-rata 3–6 siklus terakhir (default 28 hari bila data <2 siklus). |
-| F-04 | Prediksi masa subur | Ovulasi = hari ke-(panjang siklus − 14); jendela subur = ovulasi −5 s.d. +1 hari. Label “perkiraan” dan disclaimer bukan alat kontrasepsi. |
+| F-04 | Prediksi masa subur | Ovulasi = hari ke-(panjang siklus − 14); jendela subur = ovulasi −5 hari s.d. hari ovulasi (6 hari). Label “perkiraan” dan disclaimer bukan alat kontrasepsi. |
 | F-05 | Pengingat asam folat | Pengingat harian jam pilihan; tombol “Sudah minum” mencatat kepatuhan; streak mingguan. |
 | F-06 | Log promil | Gejala, suhu basal, hasil test pack/ovulasi, checklist persiapan (konsultasi, cek lab, vaksin), catatan bebas. |
 | F-07 | Kalkulator HPL | HPHT + 280 hari (Naegele) atau dari USG (tanggal USG + usia kehamilan). Usia kehamilan ditampilkan minggu+hari. HPL dapat dikoreksi manual. |
@@ -207,7 +207,7 @@ Masalah kedua: perjalanan ibu terpecah di banyak aplikasi (kalender haid, aplika
 
 **F-04 Prediksi masa subur**
 
-- Given pengguna memiliki ≥2 siklus tercatat dengan rata-rata 30 hari, When membuka kalender, Then ovulasi ditandai di hari ke-16 siklus berjalan dan jendela subur di hari ke-11 s.d. 17.
+- Given pengguna memiliki ≥2 siklus tercatat dengan rata-rata 30 hari, When membuka kalender, Then ovulasi ditandai di hari ke-16 siklus berjalan dan jendela subur di hari ke-11 s.d. 16.
 - Given hanya 1 siklus tercatat, When membuka kalender, Then prediksi memakai siklus 28 hari dan menampilkan label “akurasi meningkat setelah 3 siklus”.
 
 **F-07 Kalkulator HPL**

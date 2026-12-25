@@ -23,7 +23,7 @@ CycleForecast _forecast(List<int> lengths,
 
 void main() {
   group('F-04', () {
-    test('dua siklus rata-rata 30 hari: ovulasi hari 16, subur hari 11–17', () {
+    test('dua siklus rata-rata 30 hari: ovulasi hari 16, subur hari 11–16', () {
       final f = _forecast([29, 31]);
       final start = f.periods.last.start;
       expect(f.averageLength, 30);
@@ -31,11 +31,11 @@ void main() {
         for (var n = 1; n <= 30; n++) n: f.markOf(addDays(start, n - 1))
       };
       expect(marks[10], DayMark.none);
-      for (final n in [11, 12, 13, 14, 15, 17]) {
+      for (final n in [11, 12, 13, 14, 15]) {
         expect(marks[n], DayMark.fertile, reason: 'hari $n');
       }
       expect(marks[16], DayMark.ovulation);
-      expect(marks[18], DayMark.none);
+      expect(marks[17], DayMark.none);
     });
 
     test('satu siklus tercatat memakai panjang siklus dari profil', () {
@@ -76,7 +76,7 @@ void main() {
       final start = f.periods.last.start;
       final now = f.current!;
       expect(now.nextPeriod, DateRange(addDays(start, 26), addDays(start, 36)));
-      expect(now.fertile, DateRange(addDays(start, 6), addDays(start, 22)));
+      expect(now.fertile, DateRange(addDays(start, 6), addDays(start, 21)));
       expect(now.ovulation, isNull);
       expect(f.markOf(addDays(start, 30)), DayMark.predictedPeriod);
       expect(f.markOf(addDays(start, 37)), DayMark.none);
@@ -119,7 +119,7 @@ void main() {
     test('masa subur yang sudah lewat diganti siklus berikutnya', () {
       final f = _forecast([28, 28, 28], todayDay: 20);
       expect(f.upcoming!.cycleStart, addDays(f.periods.last.start, 28));
-      expect(_forecast([28, 28, 28], todayDay: 15).upcoming!.cycleStart,
+      expect(_forecast([28, 28, 28], todayDay: 14).upcoming!.cycleStart,
           f.periods.last.start);
     });
 

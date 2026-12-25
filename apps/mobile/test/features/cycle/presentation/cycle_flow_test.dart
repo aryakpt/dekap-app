@@ -220,7 +220,7 @@ void main() {
       expect(find.text('Perkiraan haid selesai'), findsOneWidget);
       expect(find.text('Ubah catatan haid'), findsOneWidget);
       expect(find.text('12 Des'), findsOneWidget);
-      expect(find.text('16 Des – 22 Des'), findsOneWidget);
+      expect(find.text('16 Des – 21 Des'), findsOneWidget);
       expect(find.text('5 Jan'), findsOneWidget);
 
       await _tap(tester, find.byTooltip('Bulan berikutnya'));

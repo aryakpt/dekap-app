@@ -90,7 +90,7 @@ class FertileWindow {
   final int ovulationDay;
 
   int get startDay => ovulationDay - 5;
-  int get endDay => ovulationDay + 1;
+  int get endDay => ovulationDay;
   DateTime get ovulation => _dayOf(ovulationDay);
   DateTime get start => _dayOf(startDay);
   DateTime get end => _dayOf(endDay);

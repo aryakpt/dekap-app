@@ -16,3 +16,9 @@
 - [x] T1 — Onboarding FE (PRD 5.1 langkah 2–5, F-26): sambutan → disclaimer + consent → pilih fase → data minimum per fase → penjelasan mode prematur → Beranda ringkas. Tersimpan lokal; buka ulang aplikasi langsung ke Beranda.
   - Selesai bila: tombol lanjut terkunci sampai disclaimer & consent data kesehatan dicentang; consent analytics opsional dan terpisah; bayi < 37 minggu masuk layar mode prematur; BB lahir tidak wajar minta konfirmasi tapi tetap bisa disimpan (PRD 6.4); Beranda menampilkan usia kehamilan + HPL atau usia kronologis + koreksi dengan label "Perkiraan, bukan diagnosis".
   - Di luar scope: login, pengingat awal (langkah 6), data USG, data per bayi kembar.
+- [x] T2 — App shell: bottom navigation 5 tab (Beranda, Catat, Grafik, Jadwal, Profil) dengan state per tab terjaga; tab yang belum ada isinya menampilkan empty state. Branch `feat/app-shell-navigation`.
+  - Selesai bila: setelah onboarding, kelima tab tampil dan bisa dipindah tanpa kehilangan posisi scroll; onboarding tidak menampilkan bottom nav; komponen `EmptyState` di design system.
+- [ ] T3 — Profil & Pengaturan: lihat dan ubah data fase, cabut/berikan consent analytics (NFR-S6), pindahkan menu design system & atur ulang onboarding dari Beranda ke Profil.
+- [ ] T4 — Database lokal (Drift/SQLite) untuk log harian. Butuh izin tambah paket `drift`, `sqlite3_flutter_libs`, `path_provider`.
+- [ ] T5 — Kalender haid (F-03) + prediksi masa subur (F-04) di tab Catat/Grafik, memakai T4.
+

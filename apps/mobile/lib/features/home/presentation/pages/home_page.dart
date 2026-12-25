@@ -31,8 +31,8 @@ class HomePage extends ConsumerWidget {
         child: SafeArea(
           bottom: false,
           child: ListView(
-            padding:
-                const EdgeInsets.fromLTRB(0, DekapSpace.s4, 0, DekapSpace.s10),
+            padding: EdgeInsets.fromLTRB(0, DekapSpace.s4, 0,
+                DekapSpace.s10 + MediaQuery.paddingOf(context).bottom),
             children: [
               Padding(
                 padding: const EdgeInsets.symmetric(horizontal: DekapSpace.s5),
@@ -45,7 +45,7 @@ class HomePage extends ConsumerWidget {
                           Text(formatHariTanggal(today),
                               style: DekapType.label
                                   .copyWith(color: c.foregroundMuted)),
-                          Text('Beranda',
+                          Text('Halo, Bunda',
                               style:
                                   DekapType.h1.copyWith(color: c.foreground)),
                         ],

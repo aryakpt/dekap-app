@@ -1,9 +1,12 @@
+import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import 'package:dekap/app/shell/app_shell.dart';
 import 'package:dekap/core/providers/core_providers.dart';
 import 'package:dekap/design_system/preview/design_system_preview.dart';
 import 'package:dekap/features/home/presentation/pages/home_page.dart';
+import 'package:dekap/features/placeholder/presentation/pages/coming_soon_page.dart';
 import 'package:dekap/features/onboarding/presentation/providers/onboarding_providers.dart';
 import 'package:dekap/features/onboarding/presentation/pages/consent_page.dart';
 import 'package:dekap/features/onboarding/presentation/pages/phase_data_page.dart';
@@ -34,7 +37,66 @@ final routerProvider = Provider<GoRouter>((ref) {
       GoRoute(
           path: Routes.premature,
           builder: (_, __) => const PrematureInfoPage()),
-      GoRoute(path: Routes.home, builder: (_, __) => const HomePage()),
+      StatefulShellRoute.indexedStack(
+        builder: (_, __, shell) => AppShell(navigationShell: shell),
+        branches: [
+          StatefulShellBranch(routes: [
+            GoRoute(path: Routes.home, builder: (_, __) => const HomePage()),
+          ]),
+          StatefulShellBranch(routes: [
+            GoRoute(
+              path: Routes.log,
+              builder: (_, __) => ComingSoonPage(
+                title: 'Catat',
+                icon: Icons.edit_note_rounded,
+                tint: (d) => d.clay,
+                emptyTitle: 'Catatan harian',
+                emptyMessage:
+                    'Haid, gejala, gerakan janin, menyusui, dan tidur si kecil akan dicatat di sini.',
+              ),
+            ),
+          ]),
+          StatefulShellBranch(routes: [
+            GoRoute(
+              path: Routes.charts,
+              builder: (_, __) => ComingSoonPage(
+                title: 'Grafik',
+                icon: Icons.show_chart_rounded,
+                tint: (d) => d.sage,
+                emptyTitle: 'Grafik pertumbuhan',
+                emptyMessage:
+                    'Pola siklus dan kurva tumbuh kembang akan muncul setelah ada catatan.',
+              ),
+            ),
+          ]),
+          StatefulShellBranch(routes: [
+            GoRoute(
+              path: Routes.schedule,
+              builder: (_, __) => ComingSoonPage(
+                title: 'Jadwal',
+                icon: Icons.calendar_month_rounded,
+                tint: (d) => d.peach,
+                emptyTitle: 'Jadwal & pengingat',
+                emptyMessage:
+                    'Kontrol kehamilan, imunisasi, dan pengingat lainnya akan tampil di sini.',
+              ),
+            ),
+          ]),
+          StatefulShellBranch(routes: [
+            GoRoute(
+              path: Routes.profile,
+              builder: (_, __) => ComingSoonPage(
+                title: 'Profil',
+                icon: Icons.person_rounded,
+                tint: (d) => d.clay,
+                emptyTitle: 'Profil & pengaturan',
+                emptyMessage:
+                    'Data fase, privasi, dan pengaturan aplikasi akan diatur di sini.',
+              ),
+            ),
+          ]),
+        ],
+      ),
       GoRoute(
         path: Routes.designSystem,
         builder: (_, __) => Consumer(

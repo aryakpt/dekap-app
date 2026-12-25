@@ -3,4 +3,5 @@
 .env.*
 !.env.example
 .idea/
-.vscode/
+.vscode/*
+!.vscode/launch.json

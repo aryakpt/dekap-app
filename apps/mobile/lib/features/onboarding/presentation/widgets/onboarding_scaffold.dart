@@ -4,7 +4,7 @@ import 'package:flutter/material.dart';
 class OnboardingScaffold extends StatelessWidget {
   const OnboardingScaffold({
     super.key,
-    required this.step,
+    this.step,
     this.totalSteps = 4,
     this.hero,
     required this.title,
@@ -14,7 +14,7 @@ class OnboardingScaffold extends StatelessWidget {
     required this.onPrimary,
   });
 
-  final int step;
+  final int? step;
   final int totalSteps;
   final Widget? hero;
   final String title;
@@ -44,7 +44,9 @@ class OnboardingScaffold extends StatelessWidget {
                     ),
                     Expanded(
                         child: Center(
-                            child: StepDots(current: step, total: totalSteps))),
+                            child: step == null
+                                ? null
+                                : StepDots(current: step!, total: totalSteps))),
                     const SizedBox.square(dimension: DekapSize.touchMin),
                   ],
                 ),

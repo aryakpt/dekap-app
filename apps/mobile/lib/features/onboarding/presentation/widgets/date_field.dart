@@ -17,11 +17,14 @@ class DateField extends FormField<DateTime> {
   }) : super(
           builder: (field) {
             Future<void> pick() async {
+              var initial = field.value ?? initialPickerDate ?? lastDate;
+              if (initial.isBefore(firstDate)) initial = firstDate;
+              if (initial.isAfter(lastDate)) initial = lastDate;
               final picked = await showDatePicker(
                 context: field.context,
                 firstDate: firstDate,
                 lastDate: lastDate,
-                initialDate: field.value ?? initialPickerDate ?? lastDate,
+                initialDate: initial,
                 helpText: label,
               );
               if (picked == null) return;

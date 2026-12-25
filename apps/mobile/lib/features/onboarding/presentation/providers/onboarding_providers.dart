@@ -64,14 +64,13 @@ class OnboardingDraftNotifier extends Notifier<OnboardingDraft> {
   void selectPhase(Phase phase) =>
       state = OnboardingDraft(consent: state.consent, phase: phase);
 
-  void setPromil(PromilData data) => state = OnboardingDraft(
-      consent: state.consent, phase: Phase.promil, promil: data);
-
-  void setPregnancy(PregnancyData data) => state = OnboardingDraft(
-      consent: state.consent, phase: Phase.hamil, pregnancy: data);
-
-  void setBaby(BabyData data) => state = OnboardingDraft(
-      consent: state.consent, phase: Phase.melahirkan, baby: data);
+  void setData(PhaseData data) => state = OnboardingDraft(
+        consent: state.consent,
+        phase: data.phase,
+        promil: data is PromilData ? data : null,
+        pregnancy: data is PregnancyData ? data : null,
+        baby: data is BabyData ? data : null,
+      );
 
   Future<void> complete() async {
     final d = state;

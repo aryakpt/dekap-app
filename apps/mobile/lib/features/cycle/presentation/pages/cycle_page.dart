@@ -8,6 +8,7 @@ import 'package:dekap/features/cycle/domain/entities/period.dart';
 import 'package:dekap/features/cycle/presentation/pages/period_form_page.dart';
 import 'package:dekap/features/cycle/presentation/providers/cycle_providers.dart';
 import 'package:dekap/features/cycle/presentation/widgets/cycle_calendar.dart';
+import 'package:dekap/features/cycle/presentation/widgets/cycle_info_row.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -55,16 +56,8 @@ class CyclePage extends ConsumerWidget {
                 order: 1,
                 child: CycleCalendar(
                   forecast: forecast,
-                  onDayTap: (day) {
-                    final logged = forecast.periods
-                        .where((p) =>
-                            p.start == day ||
-                            (p.end != null &&
-                                !day.isBefore(p.start) &&
-                                !day.isAfter(p.end!)))
-                        .firstOrNull;
-                    openForm(PeriodFormArgs(period: logged, start: day));
-                  },
+                  onDayTap: (day) => openForm(PeriodFormArgs(
+                      period: forecast.loggedOn(day), start: day)),
                 ),
               ),
               const SizedBox(height: DekapSpace.s3),
@@ -92,10 +85,6 @@ class CyclePage extends ConsumerWidget {
     );
   }
 }
-
-String formatRentang(DateRange range) => range.start == range.end
-    ? formatTanggalPendek(range.start)
-    : '${formatTanggalPendek(range.start)} – ${formatTanggalPendek(range.end)}';
 
 class _SummaryCard extends StatelessWidget {
   const _SummaryCard({required this.forecast});
@@ -125,11 +114,11 @@ class _SummaryCard extends StatelessWidget {
           ),
           if (now != null && overdue == 0) ...[
             const SizedBox(height: DekapSpace.s4),
-            _Row('Haid berikutnya', formatRentang(now.nextPeriod)),
+            CycleInfoRow('Haid berikutnya', formatRentang(now.nextPeriod)),
             if (upcoming?.fertile case final fertile?)
-              _Row('Masa subur', formatRentang(fertile)),
+              CycleInfoRow('Masa subur', formatRentang(fertile)),
             if (upcoming?.ovulation case final ovulation?)
-              _Row('Ovulasi', formatTanggalPendek(ovulation)),
+              CycleInfoRow('Ovulasi', formatTanggalPendek(ovulation)),
           ],
           if (forecast.needsMoreCycles) ...[
             const SizedBox(height: DekapSpace.s3),
@@ -149,34 +138,6 @@ class _SummaryCard extends StatelessWidget {
         ? 'Perkiraan memakai siklus ${forecast.averageLength} hari dari profilmu.'
         : 'Perkiraan dari rata-rata ${forecast.averageLength} hari '
             '(${forecast.lengths.length} siklus terakhir).';
-  }
-}
-
-class _Row extends StatelessWidget {
-  const _Row(this.label, this.value);
-
-  final String label;
-  final String value;
-
-  @override
-  Widget build(BuildContext context) {
-    final c = context.dekapColors;
-    return Padding(
-      padding: const EdgeInsets.symmetric(vertical: DekapSpace.s1),
-      child: Row(
-        children: [
-          Expanded(
-              child: Text(label,
-                  style: DekapType.bodySm.copyWith(color: c.foregroundMuted))),
-          const SizedBox(width: DekapSpace.s3),
-          Expanded(
-            child: Text(value,
-                textAlign: TextAlign.end,
-                style: DekapType.label.copyWith(color: c.foreground)),
-          ),
-        ],
-      ),
-    );
   }
 }
 

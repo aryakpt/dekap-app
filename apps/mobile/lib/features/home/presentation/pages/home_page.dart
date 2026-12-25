@@ -5,6 +5,7 @@ import 'package:dekap/core/widgets/disclaimer_banner.dart';
 import 'package:dekap/design_system/design_system.dart';
 import 'package:dekap/features/cycle/domain/entities/cycle_forecast.dart';
 import 'package:dekap/features/cycle/presentation/providers/cycle_providers.dart';
+import 'package:dekap/features/cycle/presentation/widgets/cycle_calendar_sheet.dart';
 import 'package:dekap/features/home/presentation/providers/selected_date_provider.dart';
 import 'package:dekap/features/home/presentation/widgets/insight_card.dart';
 import 'package:dekap/features/home/presentation/widgets/phase_hero.dart';
@@ -58,6 +59,7 @@ class HomePage extends ConsumerWidget {
                     _CalendarButton(
                       selected: selected,
                       today: today,
+                      forecast: forecast,
                       onPicked: selection.select,
                     ),
                   ],
@@ -303,22 +305,26 @@ class _CalendarButton extends StatelessWidget {
   const _CalendarButton({
     required this.selected,
     required this.today,
+    required this.forecast,
     required this.onPicked,
   });
 
   final DateTime selected;
   final DateTime today;
+  final CycleForecast? forecast;
   final ValueChanged<DateTime> onPicked;
 
   Future<void> _pick(BuildContext context) async {
-    final picked = await showDatePicker(
-      context: context,
-      initialDate: selected,
-      currentDate: today,
-      firstDate: DateTime(1900),
-      lastDate: DateTime(2100, 12, 31),
-      helpText: 'Pilih tanggal',
-    );
+    final picked = forecast != null
+        ? await showCycleCalendar(context, selected: selected)
+        : await showDatePicker(
+            context: context,
+            initialDate: selected,
+            currentDate: today,
+            firstDate: DateTime(1900),
+            lastDate: DateTime(2100, 12, 31),
+            helpText: 'Pilih tanggal',
+          );
     if (picked != null && context.mounted) onPicked(picked);
   }
 
@@ -329,7 +335,7 @@ class _CalendarButton extends StatelessWidget {
       color: c.surface,
       shape: const CircleBorder(),
       child: IconButton(
-        tooltip: 'Pilih tanggal',
+        tooltip: forecast != null ? 'Kalender siklus' : 'Pilih tanggal',
         icon: Icon(DekapIcons.calendarDotsFill, color: c.primary),
         onPressed: () => _pick(context),
       ),

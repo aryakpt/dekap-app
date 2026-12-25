@@ -171,18 +171,30 @@ class CycleForecast {
     );
   }
 
+  Period? _loggedAt(CycleDay cycle) => cycle.projected
+      ? null
+      : periods.lastWhere((p) => p.start == cycle.cycleStart);
+
+  bool isPeriodEndEstimated(CycleDay cycle) => _loggedAt(cycle)?.end == null;
+
+  DateRange periodOf(CycleDay cycle) =>
+      _span(_loggedAt(cycle) ?? Period(start: cycle.cycleStart));
+
+  Period? loggedOn(DateTime day) =>
+      periods.where((p) => _span(p).contains(day)).firstOrNull;
+
+  DateRange _span(Period p) =>
+      DateRange(p.start, p.end ?? addDays(p.start, typicalPeriodDays - 1));
+
   DayMark markOf(DateTime date) {
     final cycle = dayOf(date);
     if (cycle == null) return DayMark.none;
     final future = date.isAfter(today);
 
-    if (cycle.projected) {
-      if (cycle.day <= typicalPeriodDays) return DayMark.predictedPeriod;
-    } else {
-      final logged = periods.lastWhere((p) => p.start == cycle.cycleStart);
-      if (cycle.day <= (logged.durationDays ?? typicalPeriodDays)) {
-        return future ? DayMark.predictedPeriod : DayMark.period;
-      }
+    if (periodOf(cycle).contains(date)) {
+      return future || cycle.projected
+          ? DayMark.predictedPeriod
+          : DayMark.period;
     }
     if (cycle.ovulation == date) return DayMark.ovulation;
     if (cycle.fertile?.contains(date) ?? false) return DayMark.fertile;

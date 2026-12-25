@@ -204,4 +204,69 @@ void main() {
     await tester.pumpAndSettle();
     expect(tester.takeException(), isNull);
   });
+
+  group('kalender di Beranda', () {
+    testWidgets('mengetuk tanggal menampilkan detail siklusnya',
+        (tester) async {
+      await _pump(tester);
+      await _tap(tester, find.byTooltip('Kalender siklus'));
+      expect(find.text('Hari ke-18 siklus'), findsOneWidget);
+
+      await _tap(tester, _day('10 Desember 2026, Haid'));
+      expect(find.text('Hari ke-3 siklus · Haid'), findsOneWidget);
+      expect(find.text('Haid mulai'), findsOneWidget);
+      expect(find.text('Perkiraan haid selesai'), findsOneWidget);
+      expect(find.text('Ubah catatan haid'), findsOneWidget);
+      expect(find.text('12 Des'), findsOneWidget);
+      expect(find.text('16 Des – 22 Des'), findsOneWidget);
+      expect(find.text('5 Jan'), findsOneWidget);
+
+      await _tap(tester, find.byTooltip('Bulan berikutnya'));
+      await _tap(tester, _day('18 Januari 2027, Ovulasi'));
+      expect(find.text('Hari ke-14 siklus · Ovulasi'), findsOneWidget);
+      expect(find.text('5 Jan – 9 Jan'), findsOneWidget);
+      expect(find.textContaining('Catat haid di tanggal'), findsNothing);
+    });
+
+    testWidgets('tanggal pilihan bisa ditampilkan di Beranda', (tester) async {
+      await _pump(tester);
+      await _tap(tester, find.byTooltip('Kalender siklus'));
+      await _tap(tester, _day('16 Desember 2026, Masa subur'));
+      await _tap(tester, find.text('Tampilkan di Beranda'));
+      expect(find.text('Rabu, 16 Des 2026'), findsOneWidget);
+      expect(find.textContaining('peluang hamil lebih tinggi'), findsOneWidget);
+    });
+
+    testWidgets('haid bisa dicatat atau diubah dari kalender', (tester) async {
+      final (_, periods) =
+          await _pump(tester, periods: {'2026-11-10': '2026-11-14'});
+      await _tap(tester, find.byTooltip('Kalender siklus'));
+      await _tap(tester, _day('25 Desember 2026, hari ini'));
+      await _tap(tester, find.text('Catat haid di tanggal ini'));
+      await _tap(tester, find.text('Simpan'));
+      expect(periods.dates.keys, ['2026-11-10', '2026-12-08', '2026-12-25']);
+
+      await _tap(tester, find.byTooltip('Kalender siklus'));
+      await _tap(tester, _day('8 Desember 2026, Haid'));
+      await _tap(tester, find.text('Ubah catatan haid'));
+      expect(find.text('Hapus catatan'), findsOneWidget);
+    });
+
+    testWidgets('selesai haid yang sudah dicatat tidak disebut perkiraan',
+        (tester) async {
+      await _pump(tester, periods: {'2026-12-08': '2026-12-14'});
+      await _tap(tester, find.byTooltip('Kalender siklus'));
+      await _tap(tester, _day('14 Desember 2026, Haid'));
+      expect(find.text('8 Des – 14 Des'), findsOneWidget);
+      expect(find.text('Perkiraan haid selesai'), findsNothing);
+    });
+
+    testWidgets('layar kecil dan huruf besar tidak overflow', (tester) async {
+      await _pump(tester, size: const Size(960, 1920), textScale: 1.6);
+      await _tap(tester, find.byTooltip('Kalender siklus'));
+      expect(tester.takeException(), isNull);
+      await _tap(tester, find.text('Tampilkan di Beranda'));
+      expect(tester.takeException(), isNull);
+    });
+  });
 }

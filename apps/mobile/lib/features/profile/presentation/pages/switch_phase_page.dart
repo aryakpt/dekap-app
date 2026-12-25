@@ -1,5 +1,6 @@
 import 'package:dekap/app/routes.dart';
 import 'package:dekap/core/providers/core_providers.dart';
+import 'package:dekap/core/widgets/try_save.dart';
 import 'package:dekap/design_system/design_system.dart';
 import 'package:dekap/features/onboarding/domain/entities/onboarding_profile.dart';
 import 'package:dekap/features/onboarding/presentation/providers/onboarding_providers.dart';
@@ -64,8 +65,14 @@ class _SwitchPhasePageState extends ConsumerState<SwitchPhasePage> {
     if (data == null || !mounted) return;
     if (!await _confirm(origin.phase, data) || !mounted) return;
     setState(() => _saving = true);
-    await ref.read(profileActionsProvider).switchTo(data);
-    if (mounted) context.go(Routes.home);
+    final saved = await trySave(
+        context, () => ref.read(profileActionsProvider).switchTo(data));
+    if (!mounted) return;
+    if (!saved) {
+      setState(() => _saving = false);
+      return;
+    }
+    context.go(Routes.home);
   }
 
   Future<bool> _confirm(Phase from, PhaseData data) async {

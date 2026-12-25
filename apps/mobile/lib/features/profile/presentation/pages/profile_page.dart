@@ -1,6 +1,7 @@
 import 'package:dekap/app/routes.dart';
 import 'package:dekap/core/clinical/clinical_dates.dart';
 import 'package:dekap/core/widgets/disclaimer_banner.dart';
+import 'package:dekap/core/widgets/try_save.dart';
 import 'package:dekap/design_system/design_system.dart';
 import 'package:dekap/features/onboarding/domain/entities/onboarding_profile.dart';
 import 'package:dekap/features/onboarding/presentation/providers/onboarding_providers.dart';
@@ -176,7 +177,11 @@ class _PrivacyCard extends ConsumerWidget {
           SwitchListTile(
             key: const Key('profile-analytics'),
             value: consent.analytics,
-            onChanged: ref.read(profileActionsProvider).setAnalytics,
+            onChanged: (allowed) => trySave(
+              context,
+              () => ref.read(profileActionsProvider).setAnalytics(allowed),
+              failureMessage: 'Izin belum berubah.',
+            ),
             title: const Text('Bantu kami memperbaiki aplikasi'),
             subtitle: const Text(
                 'Opsional · Hanya jenis aktivitas, tanpa isi data kesehatan'),
@@ -229,9 +234,13 @@ class _DeveloperCard extends ConsumerWidget {
         ],
       ),
     );
-    if (ok != true) return;
-    await ref.read(savedProfileProvider.notifier).reset();
-    if (context.mounted) context.go(Routes.welcome);
+    if (ok != true || !context.mounted) return;
+    final erased = await trySave(
+      context,
+      ref.read(savedProfileProvider.notifier).reset,
+      failureMessage: 'Data belum terhapus.',
+    );
+    if (erased && context.mounted) context.go(Routes.welcome);
   }
 }
 

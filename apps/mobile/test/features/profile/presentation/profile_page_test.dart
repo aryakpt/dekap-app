@@ -133,4 +133,67 @@ void main() {
     expect(store.read(OnboardingLocalDataSource.storageKey), isNull);
     expect(find.text('Mulai'), findsOneWidget);
   });
+
+  group('gagal menyimpan', () {
+    testWidgets('ubah data: ada pesan, isian tetap, bisa dicoba lagi',
+        (tester) async {
+      final store = await _pumpProfile(tester, _promil);
+      await _tap(tester, find.text('Ubah data'));
+      await tester.enterText(find.widgetWithText(TextFormField, '28'), '31');
+
+      store.failing = true;
+      await _tap(tester, find.text('Simpan'));
+      expect(find.textContaining('belum tersimpan'), findsOneWidget);
+      expect(find.text('Perubahan disimpan'), findsNothing);
+      expect(find.widgetWithText(TextFormField, '31'), findsOneWidget);
+      expect(_saved(store).data, _promil);
+
+      store.failing = false;
+      await _tap(tester, find.text('Simpan'));
+      expect(find.textContaining('belum tersimpan'), findsNothing);
+      expect(find.text('31 hari'), findsOneWidget);
+      expect((_saved(store).data as PromilData).cycleLength, 31);
+    });
+
+    testWidgets('ganti fase: fase lama tetap dan bisa dicoba lagi',
+        (tester) async {
+      final store = await _pumpProfile(tester, _promil);
+      await _tap(tester, find.text('Ganti fase'));
+      await _tap(tester, find.text('Hamil'));
+      await _tap(tester, find.text('Lanjut'));
+
+      store.failing = true;
+      await _tap(tester, find.widgetWithText(FilledButton, 'Ganti fase'));
+      await _tap(tester, find.text('Ya, pindah'));
+      expect(find.textContaining('belum tersimpan'), findsOneWidget);
+      expect(_saved(store).phase, Phase.promil);
+
+      store.failing = false;
+      await _tap(tester, find.widgetWithText(FilledButton, 'Ganti fase'));
+      await _tap(tester, find.text('Ya, pindah'));
+      expect(_saved(store).phase, Phase.hamil);
+      expect(_saved(store).history, hasLength(1));
+    });
+
+    testWidgets('izin analytics: sakelar tidak berubah', (tester) async {
+      final store = await _pumpProfile(tester, _promil);
+      store.failing = true;
+      final toggle = find.byKey(const Key('profile-analytics'));
+      await _tap(tester, toggle);
+      expect(find.textContaining('Izin belum berubah'), findsOneWidget);
+      expect(tester.widget<SwitchListTile>(toggle).value, isFalse);
+      expect(_saved(store).consent.analytics, isFalse);
+    });
+
+    testWidgets('atur ulang: tetap di Profil dan data masih ada',
+        (tester) async {
+      final store = await _pumpProfile(tester, _promil);
+      store.failing = true;
+      await _tap(tester, find.text('Atur ulang onboarding'));
+      await _tap(tester, find.text('Hapus & ulang'));
+      expect(find.textContaining('Data belum terhapus'), findsOneWidget);
+      expect(find.text('Mulai'), findsNothing);
+      expect(_saved(store).data, _promil);
+    });
+  });
 }

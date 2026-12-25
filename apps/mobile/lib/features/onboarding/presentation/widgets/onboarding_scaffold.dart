@@ -28,6 +28,20 @@ class OnboardingScaffold extends StatelessWidget {
     final c = context.dekapColors;
     final canPop = Navigator.of(context).canPop();
     return Scaffold(
+      extendBody: true,
+      bottomNavigationBar: Padding(
+        padding:
+            EdgeInsets.only(bottom: MediaQuery.viewInsetsOf(context).bottom),
+        child: SafeArea(
+          top: false,
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(
+                DekapSpace.s5, DekapSpace.s2, DekapSpace.s5, DekapSpace.s4),
+            child:
+                FilledButton(onPressed: onPrimary, child: Text(primaryLabel)),
+          ),
+        ),
+      ),
       body: DekapBackdrop(
         intensity: 0.7,
         child: SafeArea(
@@ -71,15 +85,6 @@ class OnboardingScaffold extends StatelessWidget {
                     const SizedBox(height: DekapSpace.s6),
                     ...children,
                   ],
-                ),
-              ),
-              Padding(
-                padding: const EdgeInsets.fromLTRB(
-                    DekapSpace.s5, DekapSpace.s2, DekapSpace.s5, DekapSpace.s4),
-                child: SizedBox(
-                  width: double.infinity,
-                  child: FilledButton(
-                      onPressed: onPrimary, child: Text(primaryLabel)),
                 ),
               ),
             ],

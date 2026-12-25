@@ -1,3 +1,4 @@
+import 'package:dekap/core/widgets/try_save.dart';
 import 'package:dekap/design_system/design_system.dart';
 import 'package:dekap/features/onboarding/presentation/providers/onboarding_providers.dart';
 import 'package:dekap/features/onboarding/presentation/widgets/onboarding_scaffold.dart';
@@ -44,8 +45,13 @@ class _EditPhasePageState extends ConsumerState<EditPhasePage> {
     final data = await _form.currentState!.submit();
     if (data == null || !mounted) return;
     setState(() => _saving = true);
-    await ref.read(profileActionsProvider).updateData(data);
+    final saved = await trySave(
+        context, () => ref.read(profileActionsProvider).updateData(data));
     if (!mounted) return;
+    if (!saved) {
+      setState(() => _saving = false);
+      return;
+    }
     ScaffoldMessenger.of(context)
         .showSnackBar(const SnackBar(content: Text('Perubahan disimpan')));
     context.pop();

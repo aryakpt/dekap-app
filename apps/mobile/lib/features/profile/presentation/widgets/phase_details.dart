@@ -8,7 +8,7 @@ List<(String, String)> phaseDetails(PhaseData data) => switch (data) {
           ('Panjang siklus', '${data.cycleLength} hari'),
         ],
       PregnancyData() => [
-          ('HPHT', formatTanggal(data.lmp)),
+          ('Haid terakhir (HPHT)', formatTanggal(data.lmp)),
           ('Perkiraan lahir (HPL)', formatTanggal(data.dueDate)),
         ],
       BabyData() => [
@@ -30,6 +30,6 @@ List<(String, String)> phaseDetails(PhaseData data) => switch (data) {
 
 String phaseSummary(PhaseData data) => switch (data) {
       PromilData() => 'Haid terakhir ${formatTanggal(data.lastPeriodStart)}',
-      PregnancyData() => 'HPL ${formatTanggal(data.dueDate)}',
+      PregnancyData() => 'Perkiraan lahir ${formatTanggal(data.dueDate)}',
       BabyData() => 'Lahir ${formatTanggal(data.birthDate)}',
     };

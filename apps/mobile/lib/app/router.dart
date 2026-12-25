@@ -8,6 +8,12 @@ import 'package:dekap/design_system/preview/design_system_preview.dart';
 import 'package:dekap/features/cycle/presentation/pages/cycle_page.dart';
 import 'package:dekap/features/cycle/presentation/pages/period_form_page.dart';
 import 'package:dekap/features/home/presentation/pages/home_page.dart';
+import 'package:dekap/features/logbook/domain/entities/log_entry.dart';
+import 'package:dekap/features/logbook/presentation/pages/care_targets_page.dart';
+import 'package:dekap/features/logbook/presentation/pages/checklist_page.dart';
+import 'package:dekap/features/logbook/presentation/pages/log_form_page.dart';
+import 'package:dekap/features/logbook/presentation/pages/log_hub_page.dart';
+import 'package:dekap/features/logbook/presentation/pages/log_kind_page.dart';
 import 'package:dekap/features/onboarding/domain/entities/onboarding_profile.dart';
 import 'package:dekap/features/placeholder/presentation/pages/coming_soon_page.dart';
 import 'package:dekap/features/profile/presentation/pages/choose_phase_page.dart';
@@ -21,6 +27,17 @@ import 'package:dekap/features/onboarding/presentation/pages/phase_page.dart';
 import 'package:dekap/features/onboarding/presentation/pages/premature_info_page.dart';
 import 'package:dekap/features/onboarding/presentation/pages/welcome_page.dart';
 import 'package:dekap/app/routes.dart';
+
+LogKind? _logKind(GoRouterState state) =>
+    LogKind.values.asNameMap()[state.pathParameters['kind']];
+
+String? _logGuard(Ref ref, GoRouterState state) {
+  final phase = ref.read(savedProfileProvider)?.phase;
+  return _logKind(state)?.phases.contains(phase) ?? false ? null : Routes.home;
+}
+
+String? _phaseGuard(Ref ref, Phase phase) =>
+    ref.read(savedProfileProvider)?.phase == phase ? null : Routes.home;
 
 final routerProvider = Provider<GoRouter>((ref) {
   return GoRouter(
@@ -57,9 +74,9 @@ final routerProvider = Provider<GoRouter>((ref) {
                 title: 'Grafik',
                 icon: DekapIcons.chartLineUpFill,
                 tint: (d) => d.sage,
-                emptyTitle: 'Grafik pertumbuhan',
+                emptyTitle: 'Grafik belum tersedia',
                 emptyMessage:
-                    'Pola siklus dan kurva tumbuh kembang akan muncul setelah ada catatan.',
+                    'Fitur ini masih kami siapkan. Catatanmu tetap tersimpan dan bisa dilihat di tab Catat.',
               ),
             ),
           ]),
@@ -68,16 +85,10 @@ final routerProvider = Provider<GoRouter>((ref) {
               path: Routes.log,
               builder: (_, __) => Consumer(
                 builder: (_, ref, __) =>
-                    ref.watch(savedProfileProvider)?.phase == Phase.promil
-                        ? const CyclePage()
-                        : ComingSoonPage(
-                            title: 'Catat',
-                            icon: DekapIcons.notePencilFill,
-                            tint: (d) => d.clay,
-                            emptyTitle: 'Catatan harian',
-                            emptyMessage:
-                                'Gerakan janin, menyusui, dan tidur si kecil akan dicatat di sini.',
-                          ),
+                    switch (ref.watch(savedProfileProvider)?.phase) {
+                  Phase.promil => const CyclePage(),
+                  final phase => LogHubPage(phase: phase ?? Phase.hamil),
+                },
               ),
             ),
           ]),
@@ -88,9 +99,9 @@ final routerProvider = Provider<GoRouter>((ref) {
                 title: 'Jadwal',
                 icon: DekapIcons.calendarHeartFill,
                 tint: (d) => d.peach,
-                emptyTitle: 'Jadwal & pengingat',
+                emptyTitle: 'Jadwal belum tersedia',
                 emptyMessage:
-                    'Kontrol kehamilan, imunisasi, dan pengingat lainnya akan tampil di sini.',
+                    'Fitur ini masih kami siapkan. Untuk sekarang, simpan tanggal kontrol dan imunisasi di buku KIA atau kalender HP.',
               ),
             ),
           ]),
@@ -101,6 +112,32 @@ final routerProvider = Provider<GoRouter>((ref) {
             ),
           ]),
         ],
+      ),
+      GoRoute(
+        path: Routes.logKind(':kind'),
+        redirect: (_, state) => _logGuard(ref, state),
+        builder: (_, state) => LogKindPage(kind: _logKind(state)!),
+      ),
+      GoRoute(
+        path: Routes.logForm(':kind'),
+        redirect: (_, state) => _logGuard(ref, state),
+        builder: (_, state) => LogFormPage(
+          kind: _logKind(state)!,
+          editing: switch (state.extra) {
+            final LogEntry e when e.kind == _logKind(state) => e,
+            _ => null,
+          },
+        ),
+      ),
+      GoRoute(
+        path: Routes.checklist,
+        redirect: (_, __) => _phaseGuard(ref, Phase.promil),
+        builder: (_, __) => const ChecklistPage(),
+      ),
+      GoRoute(
+        path: Routes.careTargets,
+        redirect: (_, __) => _phaseGuard(ref, Phase.melahirkan),
+        builder: (_, __) => const CareTargetsPage(),
       ),
       GoRoute(
         path: Routes.periodForm,

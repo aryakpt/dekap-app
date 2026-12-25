@@ -38,7 +38,8 @@ class _CycleCalendarState extends State<CycleCalendar> {
     final days = DateTime(_month.year, _month.month + 1, 0).day;
     return DekapSurfaceCard(
       elevated: widget.elevated,
-      padding: const EdgeInsets.all(DekapSpace.s4),
+      padding: const EdgeInsets.symmetric(
+          horizontal: DekapSpace.s1, vertical: DekapSpace.s4),
       child: Column(
         children: [
           Row(
@@ -59,16 +60,19 @@ class _CycleCalendarState extends State<CycleCalendar> {
             ],
           ),
           const SizedBox(height: DekapSpace.s2),
-          Row(
-            children: [
-              for (final name in hariPendek)
-                Expanded(
-                  child: Text(name,
-                      textAlign: TextAlign.center,
-                      style: DekapType.caption
-                          .copyWith(color: c.foregroundSubtle)),
-                ),
-            ],
+          MediaQuery.withClampedTextScaling(
+            maxScaleFactor: 1.3,
+            child: Row(
+              children: [
+                for (final name in hariPendek)
+                  Expanded(
+                    child: Text(name,
+                        textAlign: TextAlign.center,
+                        style: DekapType.caption
+                            .copyWith(color: c.foregroundSubtle)),
+                  ),
+              ],
+            ),
           ),
           const SizedBox(height: DekapSpace.s1),
           for (var week = 0; week * 7 < leading + days; week++)

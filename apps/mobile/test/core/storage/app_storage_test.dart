@@ -179,6 +179,7 @@ void main() {
     await storage.close();
     final old = await openEncryptedDatabase(dbFile(), keys.key!);
     await old.customStatement('drop table periods');
+    await old.customStatement('drop table logs');
     await old.customStatement('pragma user_version = 1');
     await old.close();
 
@@ -187,6 +188,35 @@ void main() {
     await stores.periods
         .apply(save: const [PeriodRow(startDate: '2026-12-20')]);
     expect(stores.periods.readAll(), hasLength(1));
+  });
+
+  test('database versi 2 naik ke versi 3 tanpa kehilangan catatan haid',
+      () async {
+    await (await storage.open())
+        .periods
+        .apply(save: const [PeriodRow(startDate: '2026-12-20')]);
+    await storage.close();
+    final old = await openEncryptedDatabase(dbFile(), keys.key!);
+    await old.customStatement('drop table logs');
+    await old.customStatement('pragma user_version = 2');
+    await old.close();
+
+    final stores = await storage.open();
+    expect(stores.periods.readAll(), hasLength(1));
+    expect(stores.logs.readAll(), isEmpty);
+  });
+
+  test('catatan harian terenkripsi, bertahan, dan bisa dihapus', () async {
+    const row = LogRow(
+        id: 'a', kind: 'symptom', at: '2026-12-20T01:00:00Z', body: _secret);
+    await (await storage.open()).logs.apply(save: const [row]);
+    expect((await storage.open()).logs.readAll(), [row]);
+    await storage.close();
+    expect(
+        latin1.decode(await dbFile().readAsBytes()), isNot(contains(_secret)));
+
+    await (await storage.open()).logs.apply(delete: ['a']);
+    expect((await storage.open()).logs.readAll(), isEmpty);
   });
 
   test('kunci acak 256-bit', () {

@@ -20,21 +20,23 @@ class WeekStrip extends StatelessWidget {
   Widget build(BuildContext context) {
     final monday = DateTime(
         selected.year, selected.month, selected.day - (selected.weekday - 1));
-    return Row(
-      children: [
-        for (var i = 0; i < 7; i++)
-          Expanded(
-            child: _DayCell(
-              day: DateTime(monday.year, monday.month, monday.day + i),
-              selected: i == selected.weekday - 1,
-              today: today,
-              onSelected: onSelected,
-              dot: highlight
-                  ?.call(DateTime(monday.year, monday.month, monday.day + i)),
-            ),
-          ),
-      ],
-    );
+    return MediaQuery.withClampedTextScaling(
+        maxScaleFactor: 1.3,
+        child: Row(
+          children: [
+            for (var i = 0; i < 7; i++)
+              Expanded(
+                child: _DayCell(
+                  day: DateTime(monday.year, monday.month, monday.day + i),
+                  selected: i == selected.weekday - 1,
+                  today: today,
+                  onSelected: onSelected,
+                  dot: highlight?.call(
+                      DateTime(monday.year, monday.month, monday.day + i)),
+                ),
+              ),
+          ],
+        ));
   }
 }
 

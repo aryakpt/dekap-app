@@ -45,6 +45,10 @@ class _PrematureInfoPageState extends ConsumerState<PrematureInfoPage> {
       today: today,
     )!;
 
+    final correctedFrom = correctedAgeStart(baby.birthDate,
+        gestationalWeeksAtBirth: baby.gestationalWeeks!,
+        gestationalDaysAtBirth: baby.gestationalDays);
+
     return OnboardingScaffold(
       step: 3,
       hero: Align(
@@ -66,7 +70,9 @@ class _PrematureInfoPageState extends ConsumerState<PrematureInfoPage> {
               Expanded(
                 child: _Age(
                     label: 'USIA KOREKSI',
-                    value: corrected.label,
+                    value: today.isBefore(correctedFrom)
+                        ? 'Mulai ${formatTanggal(correctedFrom)}'
+                        : corrected.label,
                     color: c.primary,
                     big: true),
               ),
@@ -95,9 +101,9 @@ class _PrematureInfoPageState extends ConsumerState<PrematureInfoPage> {
         _Explain(
           tint: d.peach,
           icon: Icons.show_chart_rounded,
-          title: 'Kurva Fenton, lalu WHO',
+          title: 'Kurva pertumbuhan khusus',
           body:
-              'Pertumbuhan dicatat di kurva khusus prematur, lalu berlanjut ke kurva WHO saat cukup bulan.',
+              'Dokter menilai pertumbuhan bayi prematur dengan kurva khusus (Fenton), lalu kurva WHO saat cukup bulan. Grafiknya belum ada di Dekap; untuk sekarang, catat beratnya di tab Catat.',
         ),
         _Explain(
           tint: d.sage,

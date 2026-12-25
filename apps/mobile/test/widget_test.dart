@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'support/in_memory_document_store.dart';
+import 'support/in_memory_log_store.dart';
 import 'support/in_memory_period_store.dart';
 
 void main() {
@@ -22,7 +23,8 @@ void main() {
     await tester.pumpWidget(
       ProviderScope(overrides: [
         documentStoreProvider.overrideWithValue(store),
-        periodStoreProvider.overrideWithValue(InMemoryPeriodStore())
+        periodStoreProvider.overrideWithValue(InMemoryPeriodStore()),
+        logStoreProvider.overrideWithValue(InMemoryLogStore())
       ], child: const DekapApp()),
     );
     await tester.pumpAndSettle();

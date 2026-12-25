@@ -8,6 +8,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../../../support/in_memory_document_store.dart';
+import '../../../support/in_memory_log_store.dart';
 import '../../../support/in_memory_period_store.dart';
 
 final today = DateTime(2026, 12, 23);
@@ -23,6 +24,7 @@ Future<InMemoryDocumentStore> _pumpApp(WidgetTester tester,
       overrides: [
         documentStoreProvider.overrideWithValue(store),
         periodStoreProvider.overrideWithValue(InMemoryPeriodStore()),
+        logStoreProvider.overrideWithValue(InMemoryLogStore()),
         todayProvider.overrideWithValue(today),
       ],
       child: const DekapApp(),
@@ -87,7 +89,7 @@ void main() {
     expect(find.text('Beranda'), findsOneWidget);
     expect(find.text('MINGGU'), findsOneWidget);
     expect(find.text('8'), findsOneWidget);
-    expect(find.textContaining('HPL '), findsOneWidget);
+    expect(find.textContaining('Perkiraan lahir '), findsOneWidget);
     await tester.scrollUntilVisible(
       find.textContaining('Perkiraan, bukan diagnosis'),
       300,

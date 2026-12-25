@@ -1,4 +1,6 @@
+import 'package:dekap/app/routes.dart';
 import 'package:dekap/design_system/design_system.dart';
+import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 class ComingSoonPage extends StatelessWidget {
@@ -43,6 +45,9 @@ class ComingSoonPage extends StatelessWidget {
                       tint: tint(context.dekapDecor),
                       title: emptyTitle,
                       message: emptyMessage,
+                      action: OutlinedButton(
+                          onPressed: () => context.go(Routes.log),
+                          child: const Text('Buka tab Catat')),
                     ),
                   ),
                 ),

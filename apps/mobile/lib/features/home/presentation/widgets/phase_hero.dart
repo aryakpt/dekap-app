@@ -97,6 +97,7 @@ class _HeroLayout extends StatelessWidget {
           duration: DekapMotion.duration(context, DekapDuration.base),
           child: Container(
             key: ValueKey(chip),
+            margin: const EdgeInsets.symmetric(horizontal: DekapSpace.s5),
             padding: const EdgeInsets.symmetric(
                 horizontal: DekapSpace.s4, vertical: DekapSpace.s2),
             decoration: BoxDecoration(
@@ -195,7 +196,7 @@ class _PregnancyHero extends StatelessWidget {
         tint: tint,
         overline: 'MINGGU',
         caption: 'Sebelum hari pertama\nhaid terakhir',
-        chip: 'HPL $dueDate',
+        chip: 'Perkiraan lahir $dueDate',
       );
     }
     if (elapsed > maxPregnancyDays) {
@@ -203,7 +204,7 @@ class _PregnancyHero extends StatelessWidget {
         tint: tint,
         overline: 'MINGGU',
         caption: 'Sudah melewati\nperkiraan lahir',
-        chip: 'HPL $dueDate',
+        chip: 'Perkiraan lahir $dueDate',
       );
     }
     final age = gestationalAge(data.lmp, today: date);
@@ -216,12 +217,12 @@ class _PregnancyHero extends StatelessWidget {
       metric: '${age.weeks}',
       caption: age.days == 0
           ? 'Trimester $trimester'
-          : '+${age.days} hari · Trimester $trimester',
+          : 'lebih ${age.days} hari · Trimester $trimester',
       chip: daysLeft <= 0
-          ? 'HPL $dueDate'
+          ? 'Perkiraan lahir $dueDate'
           : isToday
-              ? 'HPL $dueDate · $daysLeft hari lagi'
-              : '$daysLeft hari sebelum HPL $dueDate',
+              ? 'Perkiraan lahir $dueDate · $daysLeft hari lagi'
+              : '$daysLeft hari sebelum perkiraan lahir $dueDate',
     );
   }
 }
@@ -252,6 +253,11 @@ class _BabyHero extends StatelessWidget {
             gestationalDaysAtBirth: data.gestationalDays,
             today: date,
           );
+    final correctedFrom = data.gestationalWeeks == null
+        ? null
+        : correctedAgeStart(data.birthDate,
+            gestationalWeeksAtBirth: data.gestationalWeeks!,
+            gestationalDaysAtBirth: data.gestationalDays);
     return _HeroLayout(
       progress: daysBetween(data.birthDate, date) / 365,
       tint: tint,
@@ -259,7 +265,9 @@ class _BabyHero extends StatelessWidget {
       metric: '${chrono.weeks}',
       caption: chrono.days == 0 ? 'minggu' : 'minggu ${chrono.days} hari',
       chip: corrected != null
-          ? 'Usia koreksi ${corrected.label}'
+          ? date.isBefore(correctedFrom!)
+              ? 'Usia koreksi dihitung mulai ${formatTanggal(correctedFrom)}'
+              : 'Usia koreksi ${corrected.label}'
           : 'Lahir ${formatTanggal(data.birthDate)} · ${formatGram(data.weightGram)}',
     );
   }

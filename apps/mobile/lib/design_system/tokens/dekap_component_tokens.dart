@@ -41,8 +41,9 @@ extension DekapComponentColors on DekapColors {
 }
 
 abstract final class DekapComponentSize {
-  static const double buttonRadius = DekapRadius.pill;
+  static const double buttonRadius = DekapRadius.button;
   static const double buttonPaddingX = DekapSpace.s5;
+  static const double buttonPaddingY = DekapSpace.s2;
   static const double buttonGap = DekapSpace.s2;
   static const double buttonHeightMd = DekapSize.controlMd;
   static const double buttonHeightLg = DekapSize.controlLg;

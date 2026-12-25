@@ -1,6 +1,7 @@
 import 'package:dekap/app/routes.dart';
 import 'package:dekap/core/providers/core_providers.dart';
 import 'package:dekap/core/widgets/try_save.dart';
+import 'package:dekap/core/widgets/unsaved_guard.dart';
 import 'package:dekap/design_system/design_system.dart';
 import 'package:dekap/features/onboarding/domain/entities/onboarding_profile.dart';
 import 'package:dekap/features/onboarding/presentation/providers/onboarding_providers.dart';
@@ -26,6 +27,7 @@ class _SwitchPhasePageState extends ConsumerState<SwitchPhasePage> {
   final _form = GlobalKey<PhaseDataFormState>();
   late final OnboardingProfile? _origin = ref.read(savedProfileProvider);
   bool _saving = false;
+  bool _dirty = false;
 
   @override
   Widget build(BuildContext context) {
@@ -39,25 +41,28 @@ class _SwitchPhasePageState extends ConsumerState<SwitchPhasePage> {
       );
     }
     final style = PhaseStyle.of(context, widget.target);
-    return OnboardingScaffold(
-      hero: Align(
-        alignment: Alignment.centerLeft,
-        child: IconBubble(
-            icon: style.icon, tint: style.tint, size: 72, halo: true),
-      ),
-      title: style.formTitle,
-      description: style.formDescription,
-      primaryLabel: 'Ganti fase',
-      onPrimary: _saving ? null : () => _submit(origin),
-      children: [
-        PhaseDataForm(
-          key: _form,
-          phase: widget.target,
-          suggestion: suggestPhaseData(origin, widget.target,
-              today: ref.watch(todayProvider)),
-        ),
-      ],
-    );
+    return UnsavedGuard(
+        dirty: _dirty,
+        child: OnboardingScaffold(
+          hero: Align(
+            alignment: Alignment.centerLeft,
+            child: IconBubble(
+                icon: style.icon, tint: style.tint, size: 72, halo: true),
+          ),
+          title: style.formTitle,
+          description: style.formDescription,
+          primaryLabel: 'Ganti fase',
+          onPrimary: _saving ? null : () => _submit(origin),
+          children: [
+            PhaseDataForm(
+              key: _form,
+              onChanged: () => setState(() => _dirty = true),
+              phase: widget.target,
+              suggestion: suggestPhaseData(origin, widget.target,
+                  today: ref.watch(todayProvider)),
+            ),
+          ],
+        ));
   }
 
   Future<void> _submit(OnboardingProfile origin) async {

@@ -117,6 +117,7 @@ abstract final class DekapRadius {
   static const double card = xl2;
   static const double sheet = xl3;
   static const double pill = full;
+  static const double button = xl2;
   static const double badge = full;
   static const double chip = full;
 }
@@ -140,6 +141,7 @@ abstract final class DekapSize {
   static const double fab = 56;
   static const double avatarSm = 32;
   static const double avatarMd = 40;
+  static const double contentMax = 600;
 }
 
 abstract final class DekapOpacity {

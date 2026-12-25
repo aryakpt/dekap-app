@@ -16,7 +16,7 @@ class PhasePage extends ConsumerWidget {
     final selected = ref.watch(onboardingDraftProvider.select((d) => d.phase));
     return OnboardingScaffold(
       step: 1,
-      title: 'Saat ini Ibu sedang…',
+      title: 'Saat ini kamu sedang…',
       description:
           'Fase bisa berubah kapan saja; catatan sebelumnya tetap tersimpan.',
       primaryLabel: 'Lanjut',

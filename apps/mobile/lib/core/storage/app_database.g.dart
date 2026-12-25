@@ -387,16 +387,280 @@ class PeriodsCompanion extends UpdateCompanion<PeriodRow> {
   }
 }
 
+class $LogsTable extends Logs with TableInfo<$LogsTable, LogRow> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $LogsTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<String> id = GeneratedColumn<String>(
+      'id', aliasedName, false,
+      type: DriftSqlType.string, requiredDuringInsert: true);
+  static const VerificationMeta _kindMeta = const VerificationMeta('kind');
+  @override
+  late final GeneratedColumn<String> kind = GeneratedColumn<String>(
+      'kind', aliasedName, false,
+      type: DriftSqlType.string, requiredDuringInsert: true);
+  static const VerificationMeta _atMeta = const VerificationMeta('at');
+  @override
+  late final GeneratedColumn<String> at = GeneratedColumn<String>(
+      'at', aliasedName, false,
+      type: DriftSqlType.string, requiredDuringInsert: true);
+  static const VerificationMeta _bodyMeta = const VerificationMeta('body');
+  @override
+  late final GeneratedColumn<String> body = GeneratedColumn<String>(
+      'body', aliasedName, false,
+      type: DriftSqlType.string, requiredDuringInsert: true);
+  @override
+  List<GeneratedColumn> get $columns => [id, kind, at, body];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'logs';
+  @override
+  VerificationContext validateIntegrity(Insertable<LogRow> instance,
+      {bool isInserting = false}) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    } else if (isInserting) {
+      context.missing(_idMeta);
+    }
+    if (data.containsKey('kind')) {
+      context.handle(
+          _kindMeta, kind.isAcceptableOrUnknown(data['kind']!, _kindMeta));
+    } else if (isInserting) {
+      context.missing(_kindMeta);
+    }
+    if (data.containsKey('at')) {
+      context.handle(_atMeta, at.isAcceptableOrUnknown(data['at']!, _atMeta));
+    } else if (isInserting) {
+      context.missing(_atMeta);
+    }
+    if (data.containsKey('body')) {
+      context.handle(
+          _bodyMeta, body.isAcceptableOrUnknown(data['body']!, _bodyMeta));
+    } else if (isInserting) {
+      context.missing(_bodyMeta);
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  LogRow map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return LogRow(
+      id: attachedDatabase.typeMapping
+          .read(DriftSqlType.string, data['${effectivePrefix}id'])!,
+      kind: attachedDatabase.typeMapping
+          .read(DriftSqlType.string, data['${effectivePrefix}kind'])!,
+      at: attachedDatabase.typeMapping
+          .read(DriftSqlType.string, data['${effectivePrefix}at'])!,
+      body: attachedDatabase.typeMapping
+          .read(DriftSqlType.string, data['${effectivePrefix}body'])!,
+    );
+  }
+
+  @override
+  $LogsTable createAlias(String alias) {
+    return $LogsTable(attachedDatabase, alias);
+  }
+}
+
+class LogRow extends DataClass implements Insertable<LogRow> {
+  final String id;
+  final String kind;
+  final String at;
+  final String body;
+  const LogRow(
+      {required this.id,
+      required this.kind,
+      required this.at,
+      required this.body});
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<String>(id);
+    map['kind'] = Variable<String>(kind);
+    map['at'] = Variable<String>(at);
+    map['body'] = Variable<String>(body);
+    return map;
+  }
+
+  LogsCompanion toCompanion(bool nullToAbsent) {
+    return LogsCompanion(
+      id: Value(id),
+      kind: Value(kind),
+      at: Value(at),
+      body: Value(body),
+    );
+  }
+
+  factory LogRow.fromJson(Map<String, dynamic> json,
+      {ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return LogRow(
+      id: serializer.fromJson<String>(json['id']),
+      kind: serializer.fromJson<String>(json['kind']),
+      at: serializer.fromJson<String>(json['at']),
+      body: serializer.fromJson<String>(json['body']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<String>(id),
+      'kind': serializer.toJson<String>(kind),
+      'at': serializer.toJson<String>(at),
+      'body': serializer.toJson<String>(body),
+    };
+  }
+
+  LogRow copyWith({String? id, String? kind, String? at, String? body}) =>
+      LogRow(
+        id: id ?? this.id,
+        kind: kind ?? this.kind,
+        at: at ?? this.at,
+        body: body ?? this.body,
+      );
+  LogRow copyWithCompanion(LogsCompanion data) {
+    return LogRow(
+      id: data.id.present ? data.id.value : this.id,
+      kind: data.kind.present ? data.kind.value : this.kind,
+      at: data.at.present ? data.at.value : this.at,
+      body: data.body.present ? data.body.value : this.body,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('LogRow(')
+          ..write('id: $id, ')
+          ..write('kind: $kind, ')
+          ..write('at: $at, ')
+          ..write('body: $body')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(id, kind, at, body);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is LogRow &&
+          other.id == this.id &&
+          other.kind == this.kind &&
+          other.at == this.at &&
+          other.body == this.body);
+}
+
+class LogsCompanion extends UpdateCompanion<LogRow> {
+  final Value<String> id;
+  final Value<String> kind;
+  final Value<String> at;
+  final Value<String> body;
+  final Value<int> rowid;
+  const LogsCompanion({
+    this.id = const Value.absent(),
+    this.kind = const Value.absent(),
+    this.at = const Value.absent(),
+    this.body = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  LogsCompanion.insert({
+    required String id,
+    required String kind,
+    required String at,
+    required String body,
+    this.rowid = const Value.absent(),
+  })  : id = Value(id),
+        kind = Value(kind),
+        at = Value(at),
+        body = Value(body);
+  static Insertable<LogRow> custom({
+    Expression<String>? id,
+    Expression<String>? kind,
+    Expression<String>? at,
+    Expression<String>? body,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (kind != null) 'kind': kind,
+      if (at != null) 'at': at,
+      if (body != null) 'body': body,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  LogsCompanion copyWith(
+      {Value<String>? id,
+      Value<String>? kind,
+      Value<String>? at,
+      Value<String>? body,
+      Value<int>? rowid}) {
+    return LogsCompanion(
+      id: id ?? this.id,
+      kind: kind ?? this.kind,
+      at: at ?? this.at,
+      body: body ?? this.body,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<String>(id.value);
+    }
+    if (kind.present) {
+      map['kind'] = Variable<String>(kind.value);
+    }
+    if (at.present) {
+      map['at'] = Variable<String>(at.value);
+    }
+    if (body.present) {
+      map['body'] = Variable<String>(body.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('LogsCompanion(')
+          ..write('id: $id, ')
+          ..write('kind: $kind, ')
+          ..write('at: $at, ')
+          ..write('body: $body, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
 abstract class _$AppDatabase extends GeneratedDatabase {
   _$AppDatabase(QueryExecutor e) : super(e);
   $AppDatabaseManager get managers => $AppDatabaseManager(this);
   late final $DocumentsTable documents = $DocumentsTable(this);
   late final $PeriodsTable periods = $PeriodsTable(this);
+  late final $LogsTable logs = $LogsTable(this);
   @override
   Iterable<TableInfo<Table, Object?>> get allTables =>
       allSchemaEntities.whereType<TableInfo<Table, Object?>>();
   @override
-  List<DatabaseSchemaEntity> get allSchemaEntities => [documents, periods];
+  List<DatabaseSchemaEntity> get allSchemaEntities =>
+      [documents, periods, logs];
 }
 
 typedef $$DocumentsTableCreateCompanionBuilder = DocumentsCompanion Function({
@@ -647,6 +911,158 @@ typedef $$PeriodsTableProcessedTableManager = ProcessedTableManager<
     (PeriodRow, BaseReferences<_$AppDatabase, $PeriodsTable, PeriodRow>),
     PeriodRow,
     PrefetchHooks Function()>;
+typedef $$LogsTableCreateCompanionBuilder = LogsCompanion Function({
+  required String id,
+  required String kind,
+  required String at,
+  required String body,
+  Value<int> rowid,
+});
+typedef $$LogsTableUpdateCompanionBuilder = LogsCompanion Function({
+  Value<String> id,
+  Value<String> kind,
+  Value<String> at,
+  Value<String> body,
+  Value<int> rowid,
+});
+
+class $$LogsTableFilterComposer extends Composer<_$AppDatabase, $LogsTable> {
+  $$LogsTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get id => $composableBuilder(
+      column: $table.id, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get kind => $composableBuilder(
+      column: $table.kind, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get at => $composableBuilder(
+      column: $table.at, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get body => $composableBuilder(
+      column: $table.body, builder: (column) => ColumnFilters(column));
+}
+
+class $$LogsTableOrderingComposer extends Composer<_$AppDatabase, $LogsTable> {
+  $$LogsTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get id => $composableBuilder(
+      column: $table.id, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get kind => $composableBuilder(
+      column: $table.kind, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get at => $composableBuilder(
+      column: $table.at, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get body => $composableBuilder(
+      column: $table.body, builder: (column) => ColumnOrderings(column));
+}
+
+class $$LogsTableAnnotationComposer
+    extends Composer<_$AppDatabase, $LogsTable> {
+  $$LogsTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<String> get kind =>
+      $composableBuilder(column: $table.kind, builder: (column) => column);
+
+  GeneratedColumn<String> get at =>
+      $composableBuilder(column: $table.at, builder: (column) => column);
+
+  GeneratedColumn<String> get body =>
+      $composableBuilder(column: $table.body, builder: (column) => column);
+}
+
+class $$LogsTableTableManager extends RootTableManager<
+    _$AppDatabase,
+    $LogsTable,
+    LogRow,
+    $$LogsTableFilterComposer,
+    $$LogsTableOrderingComposer,
+    $$LogsTableAnnotationComposer,
+    $$LogsTableCreateCompanionBuilder,
+    $$LogsTableUpdateCompanionBuilder,
+    (LogRow, BaseReferences<_$AppDatabase, $LogsTable, LogRow>),
+    LogRow,
+    PrefetchHooks Function()> {
+  $$LogsTableTableManager(_$AppDatabase db, $LogsTable table)
+      : super(TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$LogsTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$LogsTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$LogsTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback: ({
+            Value<String> id = const Value.absent(),
+            Value<String> kind = const Value.absent(),
+            Value<String> at = const Value.absent(),
+            Value<String> body = const Value.absent(),
+            Value<int> rowid = const Value.absent(),
+          }) =>
+              LogsCompanion(
+            id: id,
+            kind: kind,
+            at: at,
+            body: body,
+            rowid: rowid,
+          ),
+          createCompanionCallback: ({
+            required String id,
+            required String kind,
+            required String at,
+            required String body,
+            Value<int> rowid = const Value.absent(),
+          }) =>
+              LogsCompanion.insert(
+            id: id,
+            kind: kind,
+            at: at,
+            body: body,
+            rowid: rowid,
+          ),
+          withReferenceMapper: (p0) => p0
+              .map((e) => (
+                    e.readTable<$LogsTable, LogRow>(table),
+                    BaseReferences<_$AppDatabase, $LogsTable, LogRow>(
+                        db, table, e)
+                  ))
+              .toList(),
+          prefetchHooksCallback: null,
+        ));
+}
+
+typedef $$LogsTableProcessedTableManager = ProcessedTableManager<
+    _$AppDatabase,
+    $LogsTable,
+    LogRow,
+    $$LogsTableFilterComposer,
+    $$LogsTableOrderingComposer,
+    $$LogsTableAnnotationComposer,
+    $$LogsTableCreateCompanionBuilder,
+    $$LogsTableUpdateCompanionBuilder,
+    (LogRow, BaseReferences<_$AppDatabase, $LogsTable, LogRow>),
+    LogRow,
+    PrefetchHooks Function()>;
 
 class $AppDatabaseManager {
   final _$AppDatabase _db;
@@ -655,4 +1071,5 @@ class $AppDatabaseManager {
       $$DocumentsTableTableManager(_db, _db.documents);
   $$PeriodsTableTableManager get periods =>
       $$PeriodsTableTableManager(_db, _db.periods);
+  $$LogsTableTableManager get logs => $$LogsTableTableManager(_db, _db.logs);
 }

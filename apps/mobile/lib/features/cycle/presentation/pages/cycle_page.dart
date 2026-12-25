@@ -9,6 +9,8 @@ import 'package:dekap/features/cycle/presentation/pages/period_form_page.dart';
 import 'package:dekap/features/cycle/presentation/providers/cycle_providers.dart';
 import 'package:dekap/features/cycle/presentation/widgets/cycle_calendar.dart';
 import 'package:dekap/features/cycle/presentation/widgets/cycle_info_row.dart';
+import 'package:dekap/features/logbook/presentation/widgets/log_hub.dart';
+import 'package:dekap/features/onboarding/domain/entities/onboarding_profile.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -37,9 +39,9 @@ class CyclePage extends ConsumerWidget {
           bottom: false,
           child: ListView(
             padding: EdgeInsets.fromLTRB(
-                DekapSpace.s5,
+                DekapLayout.gutter(context),
                 DekapSpace.s4,
-                DekapSpace.s5,
+                DekapLayout.gutter(context),
                 DekapSpace.s10 + MediaQuery.paddingOf(context).bottom),
             children: [
               Text('Catat', style: DekapType.h1.copyWith(color: c.foreground)),
@@ -71,6 +73,11 @@ class CyclePage extends ConsumerWidget {
               ],
               gap,
               const DisclaimerBanner(text: disclaimer),
+              const SizedBox(height: DekapSpace.s8),
+              Text('Catatan lain',
+                  style: DekapType.h3.copyWith(color: c.foreground)),
+              const SizedBox(height: DekapSpace.s3),
+              const LogHub(phase: Phase.promil),
               const SizedBox(height: DekapSpace.s8),
               Text('Riwayat haid',
                   style: DekapType.h3.copyWith(color: c.foreground)),

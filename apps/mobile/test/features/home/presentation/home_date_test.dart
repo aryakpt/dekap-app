@@ -8,6 +8,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../../../support/in_memory_document_store.dart';
+import '../../../support/in_memory_log_store.dart';
 import '../../../support/in_memory_period_store.dart';
 
 final _consent =
@@ -25,6 +26,7 @@ Future<void> _pump(WidgetTester tester, OnboardingProfile profile) async {
       overrides: [
         documentStoreProvider.overrideWithValue(store),
         periodStoreProvider.overrideWithValue(InMemoryPeriodStore()),
+        logStoreProvider.overrideWithValue(InMemoryLogStore()),
         todayProvider.overrideWithValue(DateTime(2026, 12, 25)),
       ],
       child: const DekapApp(),
@@ -45,22 +47,24 @@ void main() {
   testWidgets('hari lampau dan mendatang di strip mengubah PhaseHero',
       (tester) async {
     await _pump(tester, _hamil(DateTime(2026, 10, 1)));
-    expect(find.text('+1 hari · Trimester 1'), findsOneWidget);
+    expect(find.text('lebih 1 hari · Trimester 1'), findsOneWidget);
     expect(find.text('Kembali ke hari ini'), findsNothing);
 
     await _tapDay(tester, '21');
     expect(find.text('Senin, 21 Des 2026'), findsOneWidget);
     expect(find.text('11'), findsOneWidget);
-    expect(find.text('+4 hari · Trimester 1'), findsOneWidget);
-    expect(find.text('199 hari sebelum HPL 8 Juli 2027'), findsOneWidget);
+    expect(find.text('lebih 4 hari · Trimester 1'), findsOneWidget);
+    expect(find.text('199 hari sebelum perkiraan lahir 8 Juli 2027'),
+        findsOneWidget);
 
     await _tapDay(tester, '27');
-    expect(find.text('+3 hari · Trimester 1'), findsOneWidget);
+    expect(find.text('lebih 3 hari · Trimester 1'), findsOneWidget);
 
     await tester.tap(find.text('Kembali ke hari ini'));
     await tester.pumpAndSettle();
     expect(find.text('Jumat, 25 Des 2026'), findsOneWidget);
-    expect(find.text('HPL 8 Juli 2027 · 195 hari lagi'), findsOneWidget);
+    expect(find.text('Perkiraan lahir 8 Juli 2027 · 195 hari lagi'),
+        findsOneWidget);
   });
 
   testWidgets('pergantian tanggal dianimasikan', (tester) async {
@@ -69,9 +73,9 @@ void main() {
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 50));
     expect(tester.hasRunningAnimations, isTrue);
-    expect(find.text('+1 hari · Trimester 1'), findsOneWidget);
+    expect(find.text('lebih 1 hari · Trimester 1'), findsOneWidget);
     await tester.pumpAndSettle();
-    expect(find.text('+1 hari · Trimester 1'), findsNothing);
+    expect(find.text('lebih 1 hari · Trimester 1'), findsNothing);
   });
 
   testWidgets('animasi dilewati bila reduced-motion aktif', (tester) async {
@@ -83,8 +87,8 @@ void main() {
     await tester.pump();
     await tester.pump();
     expect(tester.hasRunningAnimations, isFalse);
-    expect(find.text('+4 hari · Trimester 1'), findsOneWidget);
-    expect(find.text('+1 hari · Trimester 1'), findsNothing);
+    expect(find.text('lebih 4 hari · Trimester 1'), findsOneWidget);
+    expect(find.text('lebih 1 hari · Trimester 1'), findsNothing);
   });
 
   testWidgets('tanggal dari kalender memindahkan strip dan PhaseHero',

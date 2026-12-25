@@ -5,11 +5,31 @@ import 'package:dekap/core/providers/core_providers.dart';
 import 'package:dekap/design_system/design_system.dart';
 import 'package:dekap/app/router.dart';
 
-class DekapApp extends ConsumerWidget {
+class DekapApp extends ConsumerStatefulWidget {
   const DekapApp({super.key});
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<DekapApp> createState() => _DekapAppState();
+}
+
+class _DekapAppState extends ConsumerState<DekapApp> {
+  late final _lifecycle =
+      AppLifecycleListener(onResume: () => ref.invalidate(todayProvider));
+
+  @override
+  void initState() {
+    super.initState();
+    _lifecycle;
+  }
+
+  @override
+  void dispose() {
+    _lifecycle.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
     return MaterialApp.router(
       title: 'Dekap',
       debugShowCheckedModeBanner: false,

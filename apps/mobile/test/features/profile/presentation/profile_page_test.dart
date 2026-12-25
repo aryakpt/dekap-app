@@ -8,11 +8,12 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../../../support/in_memory_document_store.dart';
+import '../../../support/in_memory_log_store.dart';
 import '../../../support/in_memory_period_store.dart';
 
 Future<InMemoryDocumentStore> _pumpProfile(
     WidgetTester tester, PhaseData data) async {
-  tester.view.physicalSize = const Size(1080, 3600);
+  tester.view.physicalSize = const Size(1080, 4200);
   tester.view.devicePixelRatio = 3;
   addTearDown(tester.view.reset);
   final profile = OnboardingProfile.withData(
@@ -27,6 +28,7 @@ Future<InMemoryDocumentStore> _pumpProfile(
       overrides: [
         documentStoreProvider.overrideWithValue(store),
         periodStoreProvider.overrideWithValue(InMemoryPeriodStore()),
+        logStoreProvider.overrideWithValue(InMemoryLogStore()),
         todayProvider.overrideWithValue(DateTime(2026, 12, 25)),
       ],
       child: const DekapApp(),

@@ -57,6 +57,7 @@ class _BootstrapState extends State<Bootstrap> {
         overrides: [
           documentStoreProvider.overrideWithValue(stores.documents),
           periodStoreProvider.overrideWithValue(stores.periods),
+          logStoreProvider.overrideWithValue(stores.logs),
         ],
         child: const DekapApp(),
       );

@@ -16,12 +16,14 @@ class PhaseDataForm extends ConsumerStatefulWidget {
       required this.phase,
       this.initial,
       this.suggestion = const PhaseSuggestion(),
-      this.lastPeriodFromLog = false});
+      this.lastPeriodFromLog = false,
+      this.onChanged});
 
   final Phase phase;
   final PhaseData? initial;
   final PhaseSuggestion suggestion;
   final bool lastPeriodFromLog;
+  final VoidCallback? onChanged;
 
   @override
   ConsumerState<PhaseDataForm> createState() => PhaseDataFormState();
@@ -118,6 +120,7 @@ class PhaseDataFormState extends ConsumerState<PhaseDataForm> {
       padding: const EdgeInsets.all(DekapSpace.s5),
       child: Form(
         key: _formKey,
+        onChanged: widget.onChanged,
         child: Column(
           children: switch (widget.phase) {
             Phase.promil => _promilFields(today),
@@ -168,7 +171,7 @@ class PhaseDataFormState extends ConsumerState<PhaseDataForm> {
           key: const Key('date-field'),
           label: 'Hari pertama haid terakhir (HPHT)',
           helper:
-              'Lupa tanggal pastinya? Isi perkiraan; nanti bisa dikoreksi dengan data USG.',
+              'Lupa tanggal pastinya? Isi perkiraan; nanti bisa diubah di tab Profil.',
           firstDate: today.subtract(const Duration(days: maxLmpWeeksAgo * 7)),
           lastDate: today,
           initialPickerDate: today.subtract(const Duration(days: 8 * 7)),
@@ -197,13 +200,16 @@ class PhaseDataFormState extends ConsumerState<PhaseDataForm> {
           ],
           selected: {_babyCount},
           showSelectedIcon: false,
-          onSelectionChanged: (s) => setState(() => _babyCount = s.first),
+          onSelectionChanged: (s) {
+            setState(() => _babyCount = s.first);
+            widget.onChanged?.call();
+          },
         ),
       ),
       if (_babyCount > 1) ...[
         const SizedBox(height: DekapSpace.s2),
         Text(
-          'Isi data bayi pertama dulu. Data kembarannya bisa dilengkapi di profil anak.',
+          'Isi data bayi pertama. Catatan harian nanti dipisah untuk setiap bayi.',
           style: DekapType.bodySm.copyWith(color: c.foregroundMuted),
         ),
       ],
@@ -253,7 +259,7 @@ class PhaseDataFormState extends ConsumerState<PhaseDataForm> {
       if (widget.suggestion.pregnancyLmp != null) ...[
         const SizedBox(height: DekapSpace.s2),
         Text(
-          'Usia kehamilan dihitung dari HPHT setelah tanggal lahir dipilih. Ubah bila catatan dokter berbeda.',
+          'Usia kehamilan dihitung dari haid terakhir setelah tanggal lahir dipilih. Ubah bila catatan dokter berbeda.',
           style: DekapType.bodySm.copyWith(color: c.foregroundMuted),
         ),
       ],
@@ -261,13 +267,16 @@ class PhaseDataFormState extends ConsumerState<PhaseDataForm> {
         contentPadding: EdgeInsets.zero,
         controlAffinity: ListTileControlAffinity.leading,
         value: _gaUnknown,
-        onChanged: (v) => setState(() {
-          _gaUnknown = v ?? false;
-          if (_gaUnknown) {
-            _gaWeeks.clear();
-            _gaDays.clear();
-          }
-        }),
+        onChanged: (v) {
+          setState(() {
+            _gaUnknown = v ?? false;
+            if (_gaUnknown) {
+              _gaWeeks.clear();
+              _gaDays.clear();
+            }
+          });
+          widget.onChanged?.call();
+        },
         title: const Text('Saya tidak tahu usia kehamilan saat lahir'),
       ),
       const SizedBox(height: DekapSpace.s2),

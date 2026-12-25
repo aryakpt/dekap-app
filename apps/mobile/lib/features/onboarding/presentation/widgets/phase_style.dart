@@ -20,9 +20,10 @@ class PhaseStyle {
           formTitle: 'Ceritakan siklusmu',
           formDescription: 'Dipakai untuk memperkirakan masa subur.'),
       Phase.hamil => PhaseStyle(Icons.pregnant_woman_rounded, d.peach,
-          'Memantau usia kehamilan dan HPL',
+          'Memantau usia kehamilan dan perkiraan lahir',
           formTitle: 'Kapan haid terakhirmu?',
-          formDescription: 'Dipakai untuk menghitung usia kehamilan dan HPL.'),
+          formDescription:
+              'Dipakai untuk menghitung usia kehamilan dan perkiraan lahir.'),
       Phase.melahirkan => PhaseStyle(Icons.child_care_rounded, d.sage,
           'Termasuk bayi prematur, kembar, atau adopsi',
           formTitle: 'Kenalkan si kecil',

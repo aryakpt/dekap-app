@@ -4,10 +4,13 @@ import 'package:dekap/core/storage/storage_exception.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../support/in_memory_document_store.dart';
+import '../support/in_memory_log_store.dart';
 import '../support/in_memory_period_store.dart';
 
 LocalStores _stores() => LocalStores(
-    documents: InMemoryDocumentStore(), periods: InMemoryPeriodStore());
+    documents: InMemoryDocumentStore(),
+    periods: InMemoryPeriodStore(),
+    logs: InMemoryLogStore());
 
 const _error = StorageException(StorageFailure.keyMissing);
 

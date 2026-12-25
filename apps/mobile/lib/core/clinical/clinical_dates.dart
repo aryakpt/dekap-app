@@ -57,6 +57,13 @@ WeeksDays? correctedAge(
   return WeeksDays.fromDays(days < 0 ? 0 : days);
 }
 
+/// Usia koreksi baru bertambah setelah tanggal ini.
+DateTime correctedAgeStart(DateTime birthDate,
+        {required int gestationalWeeksAtBirth,
+        int gestationalDaysAtBirth = 0}) =>
+    addDays(birthDate,
+        pregnancyDays - (gestationalWeeksAtBirth * 7 + gestationalDaysAtBirth));
+
 const _bulan = [
   'Januari',
   'Februari',
@@ -83,7 +90,7 @@ class FertileWindow {
   final int ovulationDay;
 
   int get startDay => ovulationDay - 5;
-  int get endDay => ovulationDay + 1;
+  int get endDay => ovulationDay;
   DateTime get ovulation => _dayOf(ovulationDay);
   DateTime get start => _dayOf(startDay);
   DateTime get end => _dayOf(endDay);

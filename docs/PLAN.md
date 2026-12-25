@@ -28,6 +28,19 @@
   - Selesai bila: profil tersimpan di database terenkripsi; data lama di SharedPreferences dipindahkan lalu dihapus; kunci salah/hilang menampilkan layar gagal tanpa menghapus data diam-diam; backup otomatis Android mati.
   - Di luar scope: tabel haid dan log harian (T5), pengecualian backup iCloud (butuh Xcode).
 - [x] T5 — Kalender haid (F-03) + prediksi masa subur (F-04) di tab Catat untuk fase promil. Branch `feat/period-calendar`.
-  - Selesai bila: haid bisa dicatat, diubah, dan dihapus; rata-rata memakai 3–6 siklus terakhir (kurang dari 2 siklus memakai panjang siklus di profil, bawaan 28 hari); masa subur ovulasi −5 s.d. +1 hari; siklus tidak teratur (selisih > 7 hari) tampil sebagai rentang dengan anjuran konsultasi setelah 3 bulan; ada label bukan alat kontrasepsi; Beranda memakai perhitungan yang sama.
+  - Selesai bila: haid bisa dicatat, diubah, dan dihapus; rata-rata memakai 3–6 siklus terakhir (kurang dari 2 siklus memakai panjang siklus di profil, bawaan 28 hari); masa subur 6 hari (5 hari sebelum ovulasi sampai hari ovulasi); siklus tidak teratur (selisih > 7 hari) tampil sebagai rentang dengan anjuran konsultasi setelah 3 bulan; ada label bukan alat kontrasepsi; Beranda memakai perhitungan yang sama.
   - Di luar scope: grafik siklus di tab Grafik, log promil (F-06), pengingat, haid setelah melahirkan.
 - [x] T5b — Kalender siklus interaktif di Beranda (fase promil): tombol kalender membuka kalender bertanda; mengetuk tanggal menampilkan haid dan perkiraan selesainya, masa subur, ovulasi, dan haid berikutnya. Branch `feat/home-cycle-calendar`.
+- [x] T6 — Catatan harian semua fase di tab Catat dan Beranda. Branch `feat/daily-logs`.
+  - Isi: gerakan janin (F-09), kontraksi (F-10), menyusui dan botol (F-12), pumping (F-13), stok ASIP (F-14), popok (F-15), KMC (F-22), target susu (F-23), log promil (F-06), suplemen harian (bagian catatan F-05 dan F-11), ukuran bayi (data untuk F-16 dan F-20).
+  - Selesai bila: semua contoh Given/When/Then PRD 4.3 untuk F-09, F-14 (FIFO), F-22, dan F-23 (sisa target) lulus test; timer tetap benar setelah aplikasi ditutup; gagal simpan tidak menghilangkan timer atau membuat catatan ganda; catatan bayi kembar terpisah per bayi; semua layar muat di 320dp dengan huruf 2x.
+  - Belum termasuk: notifikasi (F-05, F-11, F-14, F-23), tombol panggil kontak darurat (F-09), target gerakan janin yang bisa diatur.
+  - [VALIDASI MEDIS]: batas 10 gerakan/2 jam, pola 5-1-1, batas simpan ASIP segar dan cair, warna tinja yang perlu diperiksa, isi daftar persiapan hamil, dan peringatan kontraksi sebelum 37 minggu (tanda "Perlu perhatian" muncul bila ada 2 kontraksi berjarak paling lama 1 jam dalam 24 jam terakhir).
+- [ ] T7 — HPL dari USG, koreksi manual, dan riwayat perubahan (F-07); batas usia koreksi 24 bulan (F-19).
+- [ ] T8 — Kehamilan berakhir, mode Pemulihan, Kenangan, batalkan ganti fase 7 hari, selesai menyusui (F-24, PRD 6.1–6.2).
+- [ ] T9 — Profil per bayi kembar (F-02, PRD 6.3).
+- [ ] T10 — Jadwal dan pengingat (F-05, F-11, F-14, F-18, F-23). Butuh izin paket notifikasi.
+- [ ] T11 — Kurva WHO dan Fenton (F-16, F-20). Butuh kejelasan lisensi data.
+- [ ] T12 — Info janin mingguan dan milestone (F-08, F-17, F-21). Butuh sumber isi dari tenaga medis.
+- [ ] T13 — Ekspor PDF (F-25). Butuh izin paket PDF.
+- [ ] T14 — Hapus semua data di HP (bagian lokal F-27).

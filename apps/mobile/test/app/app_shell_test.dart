@@ -10,6 +10,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../support/in_memory_document_store.dart';
+import '../support/in_memory_log_store.dart';
 import '../support/in_memory_period_store.dart';
 
 Future<void> _pumpOnboarded(WidgetTester tester) async {
@@ -29,6 +30,7 @@ Future<void> _pumpOnboarded(WidgetTester tester) async {
       overrides: [
         documentStoreProvider.overrideWithValue(store),
         periodStoreProvider.overrideWithValue(InMemoryPeriodStore()),
+        logStoreProvider.overrideWithValue(InMemoryLogStore()),
         todayProvider.overrideWithValue(DateTime(2026, 12, 25)),
       ],
       child: const DekapApp(),
@@ -58,7 +60,7 @@ void main() {
 
     await tester.tap(find.byTooltip('Grafik'));
     await tester.pumpAndSettle();
-    expect(find.text('Grafik pertumbuhan'), findsOneWidget);
+    expect(find.text('Grafik belum tersedia'), findsOneWidget);
 
     await tester.tap(find.byTooltip('Beranda'));
     await tester.pumpAndSettle();
@@ -77,7 +79,8 @@ void main() {
     final button = tester.getRect(find.byTooltip('Catat'));
     await tester.tapAt(button.topCenter + const Offset(0, 8));
     await tester.pumpAndSettle();
-    expect(find.text('Catatan harian'), findsOneWidget);
+    expect(find.text('Kontraksi'), findsOneWidget);
+    expect(find.text('Belum ada catatan'), findsWidgets);
   });
 
   testWidgets('bottom navigation muat di layar 320dp dengan teks besar',
@@ -115,7 +118,8 @@ void main() {
     await tester.pumpWidget(
       ProviderScope(overrides: [
         documentStoreProvider.overrideWithValue(store),
-        periodStoreProvider.overrideWithValue(InMemoryPeriodStore())
+        periodStoreProvider.overrideWithValue(InMemoryPeriodStore()),
+        logStoreProvider.overrideWithValue(InMemoryLogStore())
       ], child: const DekapApp()),
     );
     await tester.pumpAndSettle();

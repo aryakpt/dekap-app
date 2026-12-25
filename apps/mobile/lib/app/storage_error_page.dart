@@ -38,6 +38,7 @@ class _StorageErrorPageState extends State<StorageErrorPage> {
               onPressed: () => Navigator.pop(context, false),
               child: const Text('Batal')),
           FilledButton(
+              style: DekapButtonStyles.destructive(context),
               onPressed: () => Navigator.pop(context, true),
               child: const Text('Hapus & mulai ulang')),
         ],

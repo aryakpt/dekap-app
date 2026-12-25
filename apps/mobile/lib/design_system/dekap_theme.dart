@@ -1,3 +1,5 @@
+import 'dart:math';
+
 import 'package:material_ui/material_ui.dart';
 
 import 'package:dekap/design_system/tokens/dekap_colors.dart';
@@ -72,8 +74,9 @@ abstract final class DekapTheme {
       borderRadius:
           BorderRadius.all(Radius.circular(DekapComponentSize.buttonRadius)),
     );
-    const buttonPadding =
-        EdgeInsets.symmetric(horizontal: DekapComponentSize.buttonPaddingX);
+    const buttonPadding = EdgeInsets.symmetric(
+        horizontal: DekapComponentSize.buttonPaddingX,
+        vertical: DekapComponentSize.buttonPaddingY);
     const buttonMinSize =
         Size(DekapSize.touchMin, DekapComponentSize.buttonHeightMd);
     final focusRing = BorderSide(
@@ -124,7 +127,8 @@ abstract final class DekapTheme {
       ),
       outlinedButtonTheme: OutlinedButtonThemeData(
         style: ButtonStyle(
-          minimumSize: const WidgetStatePropertyAll(buttonMinSize),
+          minimumSize: const WidgetStatePropertyAll(
+              Size(DekapSize.touchMin, DekapComponentSize.buttonHeightLg)),
           padding: const WidgetStatePropertyAll(buttonPadding),
           shape: const WidgetStatePropertyAll(controlShape),
           textStyle: const WidgetStatePropertyAll(DekapType.bodyStrong),
@@ -466,6 +470,17 @@ abstract final class DekapTheme {
 }
 
 abstract final class DekapButtonStyles {
+  /// Tombol teks yang rata kiri dengan teks di atasnya.
+  static const inline = ButtonStyle(
+    padding: WidgetStatePropertyAll(
+        EdgeInsets.symmetric(vertical: DekapComponentSize.buttonPaddingY)),
+    backgroundColor: WidgetStatePropertyAll(Colors.transparent),
+    alignment: Alignment.centerLeft,
+  );
+
+  static ButtonStyle destructiveText(BuildContext context) => ButtonStyle(
+      foregroundColor: WidgetStatePropertyAll(context.dekapColors.error));
+
   static ButtonStyle destructive(BuildContext context) {
     final c = context.dekapColors;
     return ButtonStyle(
@@ -484,6 +499,12 @@ abstract final class DekapButtonStyles {
       ),
     );
   }
+}
+
+abstract final class DekapLayout {
+  /// Jarak tepi yang menjaga isi tetap mudah dibaca di layar lebar.
+  static double gutter(BuildContext context, {double min = DekapSpace.s5}) =>
+      max(min, (MediaQuery.sizeOf(context).width - DekapSize.contentMax) / 2);
 }
 
 abstract final class DekapMotion {

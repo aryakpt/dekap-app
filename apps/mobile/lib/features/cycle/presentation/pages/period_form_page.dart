@@ -2,6 +2,7 @@ import 'package:dekap/core/clinical/clinical_dates.dart';
 import 'package:dekap/core/providers/core_providers.dart';
 import 'package:dekap/core/widgets/disclaimer_banner.dart';
 import 'package:dekap/core/widgets/try_save.dart';
+import 'package:dekap/core/widgets/unsaved_guard.dart';
 import 'package:dekap/design_system/design_system.dart';
 import 'package:dekap/features/cycle/domain/entities/period.dart';
 import 'package:dekap/features/cycle/domain/validators/period_validators.dart';
@@ -36,6 +37,7 @@ class _PeriodFormPageState extends ConsumerState<PeriodFormPage> {
   late DateTime? _end = _editing?.end;
   late bool _finished = _end != null;
   bool _saving = false;
+  bool _dirty = false;
 
   int? get _duration => !_finished || _start == null || _end == null
       ? null
@@ -49,70 +51,77 @@ class _PeriodFormPageState extends ConsumerState<PeriodFormPage> {
     final others = [...forecast.periods]..remove(_editing);
     final firstDate = DateTime(today.year - 5, today.month, today.day);
 
-    return OnboardingScaffold(
-      title: _editing == null ? 'Catat haid' : 'Ubah catatan haid',
-      description:
-          'Dipakai untuk memperkirakan haid dan masa subur berikutnya.',
-      primaryLabel: 'Simpan',
-      onPrimary: _saving ? null : _save,
-      children: [
-        DekapSurfaceCard(
-          child: Form(
-            key: _form,
-            child: Column(
-              children: [
-                DateField(
-                  key: const Key('period-start'),
-                  label: 'Hari pertama haid',
-                  firstDate: firstDate,
-                  lastDate: today,
-                  initialValue: _start,
-                  validator: (d) =>
-                      validatePeriodStart(d, others: others, today: today),
-                  onChanged: (d) => setState(() => _start = d),
+    return UnsavedGuard(
+        dirty: _dirty,
+        child: OnboardingScaffold(
+          title: _editing == null ? 'Catat haid' : 'Ubah catatan haid',
+          description:
+              'Dipakai untuk memperkirakan haid dan masa subur berikutnya.',
+          primaryLabel: 'Simpan',
+          onPrimary: _saving ? null : _save,
+          children: [
+            DekapSurfaceCard(
+              child: Form(
+                key: _form,
+                onChanged: () => setState(() => _dirty = true),
+                child: Column(
+                  children: [
+                    DateField(
+                      key: const Key('period-start'),
+                      label: 'Hari pertama haid',
+                      firstDate: firstDate,
+                      lastDate: today,
+                      initialValue: _start,
+                      validator: (d) =>
+                          validatePeriodStart(d, others: others, today: today),
+                      onChanged: (d) => setState(() => _start = d),
+                    ),
+                    const SizedBox(height: DekapSpace.s2),
+                    SwitchListTile(
+                      key: const Key('period-finished'),
+                      contentPadding: EdgeInsets.zero,
+                      title: const Text('Haid sudah selesai'),
+                      value: _finished,
+                      onChanged: (v) => setState(() {
+                        _finished = v;
+                        _dirty = true;
+                      }),
+                    ),
+                    if (_finished) ...[
+                      const SizedBox(height: DekapSpace.s2),
+                      DateField(
+                        key: const Key('period-end'),
+                        label: 'Hari terakhir haid',
+                        firstDate: firstDate,
+                        lastDate: today,
+                        initialPickerDate: _start == null
+                            ? null
+                            : addDays(_start!, forecast.typicalPeriodDays - 1),
+                        initialValue: _end,
+                        validator: (d) => validatePeriodEnd(_start, d,
+                            others: others, today: today),
+                        onChanged: (d) => setState(() => _end = d),
+                      ),
+                    ],
+                  ],
                 ),
-                const SizedBox(height: DekapSpace.s2),
-                SwitchListTile(
-                  key: const Key('period-finished'),
-                  contentPadding: EdgeInsets.zero,
-                  title: const Text('Haid sudah selesai'),
-                  value: _finished,
-                  onChanged: (v) => setState(() => _finished = v),
-                ),
-                if (_finished) ...[
-                  const SizedBox(height: DekapSpace.s2),
-                  DateField(
-                    key: const Key('period-end'),
-                    label: 'Hari terakhir haid',
-                    firstDate: firstDate,
-                    lastDate: today,
-                    initialPickerDate: _start == null
-                        ? null
-                        : addDays(_start!, forecast.typicalPeriodDays - 1),
-                    initialValue: _end,
-                    validator: (d) => validatePeriodEnd(_start, d,
-                        others: others, today: today),
-                    onChanged: (d) => setState(() => _end = d),
-                  ),
-                ],
-              ],
+              ),
             ),
-          ),
-        ),
-        if ((_duration ?? 0) > longPeriodDays) ...[
-          const SizedBox(height: DekapSpace.s4),
-          const DisclaimerBanner(
-              text:
-                  'Haid lebih dari $longPeriodDays hari sebaiknya dibicarakan dengan bidan atau dokter.'),
-        ],
-        if (_editing != null && others.isNotEmpty) ...[
-          const SizedBox(height: DekapSpace.s4),
-          TextButton(
-              onPressed: _saving ? null : _delete,
-              child: const Text('Hapus catatan')),
-        ],
-      ],
-    );
+            if ((_duration ?? 0) > longPeriodDays) ...[
+              const SizedBox(height: DekapSpace.s4),
+              const DisclaimerBanner(
+                  text:
+                      'Haid lebih dari $longPeriodDays hari sebaiknya dibicarakan dengan bidan atau dokter.'),
+            ],
+            if (_editing != null && others.isNotEmpty) ...[
+              const SizedBox(height: DekapSpace.s4),
+              TextButton(
+                  style: DekapButtonStyles.destructiveText(context),
+                  onPressed: _saving ? null : _delete,
+                  child: const Text('Hapus catatan')),
+            ],
+          ],
+        ));
   }
 
   Future<void> _save() async {
@@ -138,6 +147,7 @@ class _PeriodFormPageState extends ConsumerState<PeriodFormPage> {
               onPressed: () => Navigator.pop(context, false),
               child: const Text('Batal')),
           FilledButton(
+              style: DekapButtonStyles.destructive(context),
               onPressed: () => Navigator.pop(context, true),
               child: const Text('Hapus')),
         ],

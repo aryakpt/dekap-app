@@ -6,6 +6,7 @@ import 'package:dekap/core/storage/database_key_store.dart';
 import 'package:dekap/core/storage/document_store.dart';
 import 'package:dekap/core/storage/encrypted_database.dart';
 import 'package:dekap/core/storage/local_stores.dart';
+import 'package:dekap/core/storage/log_store.dart';
 import 'package:dekap/core/storage/period_store.dart';
 import 'package:dekap/core/storage/storage_exception.dart';
 import 'package:path_provider/path_provider.dart';
@@ -35,6 +36,7 @@ class AppStorage {
       final stores = LocalStores(
         documents: await DriftDocumentStore.load(db),
         periods: await DriftPeriodStore.load(db),
+        logs: await DriftLogStore.load(db),
       );
       _db = db;
       return stores;

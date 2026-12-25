@@ -1,4 +1,5 @@
 import 'package:dekap/app/routes.dart';
+import 'package:dekap/core/widgets/emergency_call.dart';
 import 'package:dekap/design_system/design_system.dart';
 import 'package:dekap/features/onboarding/presentation/providers/onboarding_providers.dart';
 import 'package:dekap/features/onboarding/presentation/widgets/onboarding_scaffold.dart';
@@ -56,30 +57,6 @@ class _ConsentPageState extends ConsumerState<ConsentPage> {
                 'Dekap adalah alat pencatatan dan edukasi, bukan pengganti diagnosis, saran, atau perawatan dari tenaga kesehatan.',
                 style: DekapType.body.copyWith(color: d.clay.foreground),
               ),
-              const SizedBox(height: DekapSpace.s4),
-              Container(
-                padding: const EdgeInsets.symmetric(
-                    horizontal: DekapSpace.s3, vertical: DekapSpace.s2),
-                decoration: BoxDecoration(
-                  color: c.surface,
-                  borderRadius:
-                      const BorderRadius.all(Radius.circular(DekapRadius.pill)),
-                ),
-                child: Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Icon(Icons.call_rounded,
-                        size: DekapSize.iconSm, color: c.error),
-                    const SizedBox(width: DekapSpace.s2),
-                    Flexible(
-                      child: Text(
-                        'Darurat? Hubungi 119 atau faskes terdekat',
-                        style: DekapType.label.copyWith(color: c.foreground),
-                      ),
-                    ),
-                  ],
-                ),
-              ),
             ],
           ),
         ),
@@ -94,7 +71,8 @@ class _ConsentPageState extends ConsumerState<ConsentPage> {
                 controlAffinity: ListTileControlAffinity.leading,
                 value: _disclaimer,
                 onChanged: (v) => setState(() => _disclaimer = v ?? false),
-                title: const Text('Saya memahami disclaimer medis'),
+                title: const Text(
+                    'Saya mengerti bahwa Dekap tidak menggantikan dokter atau bidan'),
                 subtitle: const Text('Wajib'),
               ),
               Divider(
@@ -126,6 +104,8 @@ class _ConsentPageState extends ConsumerState<ConsentPage> {
                 'Opsional · Hanya jenis aktivitas, tanpa isi data kesehatan'),
           ),
         ),
+        const SizedBox(height: DekapSpace.s4),
+        const EmergencyCard(),
       ],
     );
   }

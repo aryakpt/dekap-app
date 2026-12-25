@@ -2,6 +2,7 @@ import 'package:dekap/app/routes.dart';
 import 'package:dekap/core/providers/core_providers.dart';
 import 'package:dekap/core/utils/formatters.dart';
 import 'package:dekap/core/widgets/disclaimer_banner.dart';
+import 'package:dekap/core/widgets/emergency_call.dart';
 import 'package:dekap/design_system/design_system.dart';
 import 'package:dekap/features/cycle/domain/entities/cycle_forecast.dart';
 import 'package:dekap/features/cycle/presentation/providers/cycle_providers.dart';
@@ -11,6 +12,11 @@ import 'package:dekap/features/home/presentation/widgets/insight_card.dart';
 import 'package:dekap/features/home/presentation/widgets/phase_hero.dart';
 import 'package:dekap/features/home/presentation/widgets/quick_action_tile.dart';
 import 'package:dekap/features/home/presentation/widgets/week_strip.dart';
+import 'package:dekap/features/logbook/domain/entities/log_entry.dart';
+import 'package:dekap/features/logbook/domain/usecases/care_attention.dart';
+import 'package:dekap/features/logbook/presentation/providers/logbook_providers.dart';
+import 'package:dekap/features/logbook/presentation/widgets/clock_builder.dart';
+import 'package:dekap/features/logbook/presentation/widgets/log_style.dart';
 import 'package:dekap/features/onboarding/domain/entities/onboarding_profile.dart';
 import 'package:dekap/features/onboarding/presentation/providers/onboarding_providers.dart';
 import 'package:material_ui/material_ui.dart';
@@ -36,7 +42,10 @@ class HomePage extends ConsumerWidget {
         child: SafeArea(
           bottom: false,
           child: ListView(
-            padding: EdgeInsets.fromLTRB(0, DekapSpace.s4, 0,
+            padding: EdgeInsets.fromLTRB(
+                DekapLayout.gutter(context, min: 0),
+                DekapSpace.s4,
+                DekapLayout.gutter(context, min: 0),
                 DekapSpace.s10 + MediaQuery.paddingOf(context).bottom),
             children: [
               Padding(
@@ -50,7 +59,7 @@ class HomePage extends ConsumerWidget {
                           Text(formatTanggalLengkap(selected),
                               style: DekapType.label
                                   .copyWith(color: c.foregroundMuted)),
-                          Text('Halo, Bunda',
+                          Text('Halo, apa kabar?',
                               style:
                                   DekapType.h1.copyWith(color: c.foreground)),
                         ],
@@ -109,7 +118,7 @@ class HomePage extends ConsumerWidget {
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
                       for (final (i, card)
-                          in _insights(context, profile.phase).indexed) ...[
+                          in _insights(context, profile).indexed) ...[
                         if (i > 0) const SizedBox(width: DekapSpace.s3),
                         FadeSlideIn(order: i + 2, child: card),
                       ],
@@ -122,13 +131,21 @@ class HomePage extends ConsumerWidget {
               const SizedBox(height: DekapSpace.s3),
               Padding(
                 padding: const EdgeInsets.symmetric(horizontal: DekapSpace.s5),
-                child:
-                    _TwoColumn(children: _quickActions(context, profile.phase)),
+                child: ClockBuilder(
+                    builder: (context, now) => _TwoColumn(
+                        children:
+                            _quickActions(context, ref, profile.phase, now))),
               ),
               const SizedBox(height: DekapSpace.s6),
               const Padding(
                 padding: EdgeInsets.symmetric(horizontal: DekapSpace.s5),
-                child: DisclaimerBanner(),
+                child: Column(
+                  children: [
+                    EmergencyCard(),
+                    SizedBox(height: DekapSpace.s4),
+                    DisclaimerBanner(),
+                  ],
+                ),
               ),
             ],
           ),
@@ -148,9 +165,9 @@ class HomePage extends ConsumerWidget {
         };
   }
 
-  List<Widget> _insights(BuildContext context, Phase phase) {
+  List<Widget> _insights(BuildContext context, OnboardingProfile profile) {
     final d = context.dekapDecor;
-    return switch (phase) {
+    return switch (profile.phase) {
       Phase.promil => [
           InsightCard(
               tint: d.peach,
@@ -186,6 +203,13 @@ class HomePage extends ConsumerWidget {
               body: 'Bawa setiap kali kontrol agar catatan lengkap.'),
         ],
       Phase.melahirkan => [
+          if (profile.baby!.isPremature)
+            InsightCard(
+                tint: d.clay,
+                icon: Icons.cake_rounded,
+                title: 'Apa itu usia koreksi?',
+                body: 'Usia yang dihitung dari perkiraan lahir, bukan dari '
+                    'tanggal lahir. Dipakai untuk menilai perkembangan.'),
           InsightCard(
               tint: d.sage,
               icon: Icons.favorite_rounded,
@@ -197,7 +221,7 @@ class HomePage extends ConsumerWidget {
               icon: Icons.vaccines_rounded,
               title: 'Imunisasi',
               body:
-                  'Ikuti jadwal IDAI; bayi prematur memakai usia kronologis.'),
+                  'Ikuti jadwal dokter anak. Bayi prematur memakai usia sejak lahir.'),
           InsightCard(
               tint: d.clay,
               icon: Icons.self_improvement_rounded,
@@ -207,8 +231,14 @@ class HomePage extends ConsumerWidget {
     };
   }
 
-  List<Widget> _quickActions(BuildContext context, Phase phase) {
+  List<Widget> _quickActions(
+      BuildContext context, WidgetRef ref, Phase phase, DateTime now) {
     final d = context.dekapDecor;
+    VoidCallback open(LogKind kind) =>
+        () => context.push(Routes.logKind(kind.name));
+    bool attention(LogKind kind) =>
+        needsCare(kind, ref.watch(kindLogsProvider(kind)),
+            now: now, weeks: ref.watch(gestationalWeeksProvider));
     return switch (phase) {
       Phase.promil => [
           QuickActionTile(
@@ -219,39 +249,60 @@ class HomePage extends ConsumerWidget {
           QuickActionTile(
               tint: d.peach,
               icon: Icons.thermostat_rounded,
-              label: 'Suhu basal'),
+              label: 'Suhu basal',
+              onTap: open(LogKind.temperature)),
           QuickActionTile(
               tint: d.sage,
               icon: Icons.medication_rounded,
-              label: 'Asam folat'),
+              label: 'Asam folat',
+              onTap: open(LogKind.supplement)),
           QuickActionTile(
-              tint: d.clay, icon: Icons.mood_rounded, label: 'Gejala'),
+              tint: d.clay,
+              icon: Icons.mood_rounded,
+              label: 'Gejala',
+              onTap: open(LogKind.symptom)),
         ],
       Phase.hamil => [
           QuickActionTile(
               tint: d.peach,
               icon: Icons.touch_app_rounded,
-              label: 'Gerakan janin'),
+              label: 'Gerakan janin',
+              attention: attention(LogKind.kick),
+              onTap: open(LogKind.kick)),
           QuickActionTile(
-              tint: d.clay, icon: Icons.timer_rounded, label: 'Kontraksi'),
+              tint: d.clay,
+              icon: Icons.timer_rounded,
+              label: 'Kontraksi',
+              attention: attention(LogKind.contraction),
+              onTap: open(LogKind.contraction)),
           QuickActionTile(
-              tint: d.sage, icon: Icons.medication_rounded, label: 'Vitamin'),
-          QuickActionTile(
-              tint: d.peach, icon: Icons.event_rounded, label: 'Kontrol'),
+              tint: d.sage,
+              icon: Icons.medication_rounded,
+              label: 'Vitamin',
+              onTap: open(LogKind.supplement)),
         ],
       Phase.melahirkan => [
           QuickActionTile(
               tint: d.clay,
-              icon: Icons.child_friendly_rounded,
-              label: 'Menyusui'),
+              icon: logIcon(LogKind.nursing),
+              label: 'Menyusui',
+              onTap: open(LogKind.nursing)),
           QuickActionTile(
-              tint: d.sage, icon: Icons.favorite_rounded, label: 'KMC'),
+              tint: d.sage,
+              icon: Icons.favorite_rounded,
+              label: 'Metode kanguru',
+              onTap: open(LogKind.kmc)),
           QuickActionTile(
               tint: d.peach,
               icon: Icons.baby_changing_station_rounded,
-              label: 'Popok'),
+              label: 'Popok',
+              attention: attention(LogKind.diaper),
+              onTap: open(LogKind.diaper)),
           QuickActionTile(
-              tint: d.sage, icon: Icons.monitor_weight_rounded, label: 'Berat'),
+              tint: d.sage,
+              icon: Icons.monitor_weight_rounded,
+              label: 'Berat',
+              onTap: open(LogKind.growth)),
         ],
     };
   }
@@ -273,11 +324,10 @@ class _TwoColumn extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 Expanded(child: children[i]),
-                const SizedBox(width: DekapSpace.s3),
-                Expanded(
-                    child: i + 1 < children.length
-                        ? children[i + 1]
-                        : const SizedBox()),
+                if (i + 1 < children.length) ...[
+                  const SizedBox(width: DekapSpace.s3),
+                  Expanded(child: children[i + 1]),
+                ],
               ],
             ),
           ),

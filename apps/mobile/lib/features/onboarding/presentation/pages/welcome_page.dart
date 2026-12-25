@@ -19,8 +19,9 @@ class WelcomePage extends StatelessWidget {
                 constraints: BoxConstraints(minHeight: constraints.maxHeight),
                 child: IntrinsicHeight(
                   child: Padding(
-                    padding: const EdgeInsets.fromLTRB(DekapSpace.s5,
-                        DekapSpace.s4, DekapSpace.s5, DekapSpace.s4),
+                    padding: EdgeInsets.symmetric(
+                        horizontal: DekapLayout.gutter(context),
+                        vertical: DekapSpace.s4),
                     child: Column(
                       children: [
                         Align(

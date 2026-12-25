@@ -8,6 +8,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../../../support/in_memory_document_store.dart';
+import '../../../support/in_memory_log_store.dart';
 import '../../../support/in_memory_period_store.dart';
 
 final _promil =
@@ -17,7 +18,7 @@ Future<(InMemoryDocumentStore, InMemoryPeriodStore)> _pump(WidgetTester tester,
     {PhaseData? data,
     Map<String, String?> periods = const {},
     double textScale = 1,
-    Size size = const Size(1080, 4800)}) async {
+    Size size = const Size(1080, 7200)}) async {
   tester.view.physicalSize = size;
   tester.view.devicePixelRatio = 3;
   tester.platformDispatcher.textScaleFactorTestValue = textScale;
@@ -35,6 +36,7 @@ Future<(InMemoryDocumentStore, InMemoryPeriodStore)> _pump(WidgetTester tester,
     overrides: [
       documentStoreProvider.overrideWithValue(documents),
       periodStoreProvider.overrideWithValue(store),
+      logStoreProvider.overrideWithValue(InMemoryLogStore()),
       todayProvider.overrideWithValue(DateTime(2026, 12, 25)),
     ],
     child: const DekapApp(),
@@ -190,7 +192,7 @@ void main() {
     await _pump(tester, data: PregnancyData(lmp: DateTime(2026, 10, 1)));
     await _tap(tester, find.byTooltip('Catat'));
     expect(find.text('Catat haid'), findsNothing);
-    expect(find.text('Catatan harian'), findsOneWidget);
+    expect(find.text('Kontraksi'), findsOneWidget);
   });
 
   testWidgets('layar kecil dan huruf besar tidak overflow', (tester) async {
@@ -218,7 +220,7 @@ void main() {
       expect(find.text('Perkiraan haid selesai'), findsOneWidget);
       expect(find.text('Ubah catatan haid'), findsOneWidget);
       expect(find.text('12 Des'), findsOneWidget);
-      expect(find.text('16 Des – 22 Des'), findsOneWidget);
+      expect(find.text('16 Des – 21 Des'), findsOneWidget);
       expect(find.text('5 Jan'), findsOneWidget);
 
       await _tap(tester, find.byTooltip('Bulan berikutnya'));

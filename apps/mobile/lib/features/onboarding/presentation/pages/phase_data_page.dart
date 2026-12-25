@@ -1,5 +1,6 @@
 import 'package:dekap/app/routes.dart';
 import 'package:dekap/core/widgets/try_save.dart';
+import 'package:dekap/core/widgets/unsaved_guard.dart';
 import 'package:dekap/design_system/design_system.dart';
 import 'package:dekap/features/onboarding/domain/entities/onboarding_profile.dart';
 import 'package:dekap/features/onboarding/presentation/providers/onboarding_providers.dart';
@@ -20,6 +21,7 @@ class PhaseDataPage extends ConsumerStatefulWidget {
 class _PhaseDataPageState extends ConsumerState<PhaseDataPage> {
   final _form = GlobalKey<PhaseDataFormState>();
   bool _saving = false;
+  bool _dirty = false;
 
   @override
   Widget build(BuildContext context) {
@@ -36,19 +38,26 @@ class _PhaseDataPageState extends ConsumerState<PhaseDataPage> {
     }
 
     final style = PhaseStyle.of(context, phase);
-    return OnboardingScaffold(
-      step: 2,
-      hero: Align(
-        alignment: Alignment.centerLeft,
-        child: IconBubble(
-            icon: style.icon, tint: style.tint, size: 72, halo: true),
-      ),
-      title: style.formTitle,
-      description: style.formDescription,
-      primaryLabel: 'Simpan & lanjut',
-      onPrimary: _saving ? null : _submit,
-      children: [PhaseDataForm(key: _form, phase: phase)],
-    );
+    return UnsavedGuard(
+        dirty: _dirty,
+        child: OnboardingScaffold(
+          step: 2,
+          hero: Align(
+            alignment: Alignment.centerLeft,
+            child: IconBubble(
+                icon: style.icon, tint: style.tint, size: 72, halo: true),
+          ),
+          title: style.formTitle,
+          description: style.formDescription,
+          primaryLabel: 'Simpan & lanjut',
+          onPrimary: _saving ? null : _submit,
+          children: [
+            PhaseDataForm(
+                key: _form,
+                phase: phase,
+                onChanged: () => setState(() => _dirty = true))
+          ],
+        ));
   }
 
   Future<void> _submit() async {

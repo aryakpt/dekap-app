@@ -26,6 +26,7 @@ class OnboardingScaffold extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final c = context.dekapColors;
+    final gutter = DekapLayout.gutter(context);
     final canPop = Navigator.of(context).canPop();
     return Scaffold(
       extendBody: true,
@@ -35,8 +36,8 @@ class OnboardingScaffold extends StatelessWidget {
         child: SafeArea(
           top: false,
           child: Padding(
-            padding: const EdgeInsets.fromLTRB(
-                DekapSpace.s5, DekapSpace.s2, DekapSpace.s5, DekapSpace.s4),
+            padding: EdgeInsets.fromLTRB(
+                gutter, DekapSpace.s2, gutter, DekapSpace.s4),
             child:
                 FilledButton(onPressed: onPrimary, child: Text(primaryLabel)),
           ),
@@ -67,8 +68,8 @@ class OnboardingScaffold extends StatelessWidget {
               ),
               Expanded(
                 child: ListView(
-                  padding: const EdgeInsets.fromLTRB(DekapSpace.s5,
-                      DekapSpace.s6, DekapSpace.s5, DekapSpace.s6),
+                  padding: EdgeInsets.symmetric(
+                      horizontal: gutter, vertical: DekapSpace.s6),
                   children: [
                     if (hero != null) ...[
                       hero!,

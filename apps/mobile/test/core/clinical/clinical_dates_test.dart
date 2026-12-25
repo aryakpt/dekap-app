@@ -43,13 +43,13 @@ void main() {
   });
 
   group('Siklus & masa subur (F-04)', () {
-    test('siklus 30 hari: ovulasi hari ke-16, jendela subur hari ke-11 s.d. 17',
+    test('siklus 30 hari: ovulasi hari ke-16, jendela subur hari ke-11 s.d. 16',
         () {
       final start = DateTime(2026, 12, 1);
       final w = fertileWindow(start, cycleLength: 30);
       expect(w.ovulationDay, 16);
       expect(w.startDay, 11);
-      expect(w.endDay, 17);
+      expect(w.endDay, 16);
       expect(w.ovulation, DateTime(2026, 12, 16));
     });
   });

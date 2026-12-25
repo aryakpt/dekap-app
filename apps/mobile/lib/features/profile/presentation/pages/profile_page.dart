@@ -1,9 +1,11 @@
 import 'package:dekap/app/routes.dart';
 import 'package:dekap/core/clinical/clinical_dates.dart';
 import 'package:dekap/core/widgets/disclaimer_banner.dart';
+import 'package:dekap/core/widgets/emergency_call.dart';
 import 'package:dekap/core/widgets/try_save.dart';
 import 'package:dekap/design_system/design_system.dart';
 import 'package:dekap/features/cycle/presentation/providers/cycle_providers.dart';
+import 'package:dekap/features/logbook/presentation/providers/logbook_providers.dart';
 import 'package:dekap/features/onboarding/domain/entities/onboarding_profile.dart';
 import 'package:dekap/features/onboarding/presentation/providers/onboarding_providers.dart';
 import 'package:dekap/features/onboarding/presentation/widgets/phase_style.dart';
@@ -32,9 +34,9 @@ class ProfilePage extends ConsumerWidget {
           bottom: false,
           child: ListView(
             padding: EdgeInsets.fromLTRB(
-                DekapSpace.s5,
+                DekapLayout.gutter(context),
                 DekapSpace.s4,
-                DekapSpace.s5,
+                DekapLayout.gutter(context),
                 DekapSpace.s10 + MediaQuery.paddingOf(context).bottom),
             children: [
               Text('Profil', style: DekapType.h1.copyWith(color: c.foreground)),
@@ -46,6 +48,8 @@ class ProfilePage extends ConsumerWidget {
                 gap,
                 _HistoryCard(records: profile.history.reversed.toList()),
               ],
+              section,
+              const EmergencyCard(),
               section,
               const _SectionTitle('Privasi'),
               gap,
@@ -224,12 +228,13 @@ class _DeveloperCard extends ConsumerWidget {
       builder: (context) => AlertDialog(
         title: const Text('Atur ulang onboarding?'),
         content: const Text(
-            'Data fase, catatan haid, dan riwayat di HP ini akan dihapus dan tidak bisa dikembalikan.'),
+            'Data fase, catatan haid, catatan harian, dan riwayat di HP ini akan dihapus dan tidak bisa dikembalikan.'),
         actions: [
           TextButton(
               onPressed: () => Navigator.pop(context, false),
               child: const Text('Batal')),
           FilledButton(
+              style: DekapButtonStyles.destructive(context),
               onPressed: () => Navigator.pop(context, true),
               child: const Text('Hapus & ulang')),
         ],
@@ -239,6 +244,7 @@ class _DeveloperCard extends ConsumerWidget {
     final erased = await trySave(
       context,
       () async {
+        await ref.read(logbookProvider.notifier).clear();
         await ref.read(loggedPeriodsProvider.notifier).clear();
         await ref.read(savedProfileProvider.notifier).reset();
       },

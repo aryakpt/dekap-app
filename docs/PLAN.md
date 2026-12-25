@@ -24,6 +24,8 @@
 - [x] T3 — Profil & Pengaturan: lihat dan ubah data fase, ganti fase (F-24), cabut/berikan consent analytics (NFR-S6), pindahkan menu design system & atur ulang onboarding dari Beranda ke Profil. Branch `feat/profile-settings`.
   - Selesai bila: data fase aktif bisa diubah dengan validasi yang sama seperti onboarding; ganti fase butuh konfirmasi dan mengarsipkan data lama ke Riwayat; promil → hamil memakai haid terakhir sebagai HPHT, hamil → melahirkan menghitung usia kehamilan saat lahir.
   - Di luar scope: alur "Kehamilan berakhir" (Pemulihan), "Selesai menyusui", ekspor PDF.
-- [ ] T4 — Database lokal (Drift/SQLite) untuk log harian. Butuh izin tambah paket `drift`, `sqlite3_flutter_libs`, `path_provider`.
+- [x] T4 — Fondasi database lokal terenkripsi (NFR-S2): `drift` + `sqlite3` dengan SQLite3MultipleCiphers (AES-256, format SQLCipher 4), kunci di Keychain/Keystore lewat `flutter_secure_storage`.
+  - Selesai bila: profil tersimpan di database terenkripsi; data lama di SharedPreferences dipindahkan lalu dihapus; kunci salah/hilang menampilkan layar gagal tanpa menghapus data diam-diam; backup otomatis Android mati.
+  - Di luar scope: tabel haid dan log harian (T5), pengecualian backup iCloud (butuh Xcode).
 - [ ] T5 — Kalender haid (F-03) + prediksi masa subur (F-04) di tab Catat/Grafik, memakai T4.
 

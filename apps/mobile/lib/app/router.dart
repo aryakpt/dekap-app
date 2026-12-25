@@ -6,7 +6,12 @@ import 'package:dekap/app/shell/app_shell.dart';
 import 'package:dekap/core/providers/core_providers.dart';
 import 'package:dekap/design_system/preview/design_system_preview.dart';
 import 'package:dekap/features/home/presentation/pages/home_page.dart';
+import 'package:dekap/features/onboarding/domain/entities/onboarding_profile.dart';
 import 'package:dekap/features/placeholder/presentation/pages/coming_soon_page.dart';
+import 'package:dekap/features/profile/presentation/pages/choose_phase_page.dart';
+import 'package:dekap/features/profile/presentation/pages/edit_phase_page.dart';
+import 'package:dekap/features/profile/presentation/pages/profile_page.dart';
+import 'package:dekap/features/profile/presentation/pages/switch_phase_page.dart';
 import 'package:dekap/features/onboarding/presentation/providers/onboarding_providers.dart';
 import 'package:dekap/features/onboarding/presentation/pages/consent_page.dart';
 import 'package:dekap/features/onboarding/presentation/pages/phase_data_page.dart';
@@ -85,17 +90,24 @@ final routerProvider = Provider<GoRouter>((ref) {
           StatefulShellBranch(routes: [
             GoRoute(
               path: Routes.profile,
-              builder: (_, __) => ComingSoonPage(
-                title: 'Profil',
-                icon: PhosphorIconsFill.user,
-                tint: (d) => d.clay,
-                emptyTitle: 'Profil & pengaturan',
-                emptyMessage:
-                    'Data fase, privasi, dan pengaturan aplikasi akan diatur di sini.',
-              ),
+              builder: (_, __) => const ProfilePage(),
             ),
           ]),
         ],
+      ),
+      GoRoute(
+          path: Routes.editPhase, builder: (_, __) => const EditPhasePage()),
+      GoRoute(
+          path: Routes.switchPhase,
+          builder: (_, __) => const ChoosePhasePage()),
+      GoRoute(
+        path: Routes.switchPhaseData(':phase'),
+        redirect: (_, state) =>
+            Phase.values.asNameMap().containsKey(state.pathParameters['phase'])
+                ? null
+                : Routes.switchPhase,
+        builder: (_, state) => SwitchPhasePage(
+            target: Phase.values.byName(state.pathParameters['phase']!)),
       ),
       GoRoute(
         path: Routes.designSystem,

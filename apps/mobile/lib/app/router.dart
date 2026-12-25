@@ -5,6 +5,8 @@ import 'package:go_router/go_router.dart';
 import 'package:dekap/app/shell/app_shell.dart';
 import 'package:dekap/core/providers/core_providers.dart';
 import 'package:dekap/design_system/preview/design_system_preview.dart';
+import 'package:dekap/features/cycle/presentation/pages/cycle_page.dart';
+import 'package:dekap/features/cycle/presentation/pages/period_form_page.dart';
 import 'package:dekap/features/home/presentation/pages/home_page.dart';
 import 'package:dekap/features/onboarding/domain/entities/onboarding_profile.dart';
 import 'package:dekap/features/placeholder/presentation/pages/coming_soon_page.dart';
@@ -64,13 +66,18 @@ final routerProvider = Provider<GoRouter>((ref) {
           StatefulShellBranch(routes: [
             GoRoute(
               path: Routes.log,
-              builder: (_, __) => ComingSoonPage(
-                title: 'Catat',
-                icon: DekapIcons.notePencilFill,
-                tint: (d) => d.clay,
-                emptyTitle: 'Catatan harian',
-                emptyMessage:
-                    'Haid, gejala, gerakan janin, menyusui, dan tidur si kecil akan dicatat di sini.',
+              builder: (_, __) => Consumer(
+                builder: (_, ref, __) =>
+                    ref.watch(savedProfileProvider)?.phase == Phase.promil
+                        ? const CyclePage()
+                        : ComingSoonPage(
+                            title: 'Catat',
+                            icon: DekapIcons.notePencilFill,
+                            tint: (d) => d.clay,
+                            emptyTitle: 'Catatan harian',
+                            emptyMessage:
+                                'Gerakan janin, menyusui, dan tidur si kecil akan dicatat di sini.',
+                          ),
               ),
             ),
           ]),
@@ -94,6 +101,15 @@ final routerProvider = Provider<GoRouter>((ref) {
             ),
           ]),
         ],
+      ),
+      GoRoute(
+        path: Routes.periodForm,
+        redirect: (_, __) =>
+            ref.read(savedProfileProvider)?.phase == Phase.promil
+                ? null
+                : Routes.home,
+        builder: (_, state) => PeriodFormPage(
+            args: state.extra as PeriodFormArgs? ?? const PeriodFormArgs()),
       ),
       GoRoute(
           path: Routes.editPhase, builder: (_, __) => const EditPhasePage()),

@@ -10,6 +10,20 @@ String formatGram(int gram) {
 
 const hariPendek = ['Sen', 'Sel', 'Rab', 'Kam', 'Jum', 'Sab', 'Min'];
 const _hari = ['Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu', 'Minggu'];
+const _bulanPanjang = [
+  'Januari',
+  'Februari',
+  'Maret',
+  'April',
+  'Mei',
+  'Juni',
+  'Juli',
+  'Agustus',
+  'September',
+  'Oktober',
+  'November',
+  'Desember',
+];
 const _bulanPendek = [
   'Jan',
   'Feb',
@@ -24,6 +38,8 @@ const _bulanPendek = [
   'Nov',
   'Des'
 ];
+
+String formatBulan(DateTime d) => '${_bulanPanjang[d.month - 1]} ${d.year}';
 
 String formatHariTanggal(DateTime d) =>
     '${_hari[d.weekday - 1]}, ${d.day} ${_bulanPendek[d.month - 1]}';

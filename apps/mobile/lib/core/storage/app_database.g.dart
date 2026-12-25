@@ -193,15 +193,210 @@ class DocumentsCompanion extends UpdateCompanion<DocumentRow> {
   }
 }
 
+class $PeriodsTable extends Periods with TableInfo<$PeriodsTable, PeriodRow> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $PeriodsTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _startDateMeta =
+      const VerificationMeta('startDate');
+  @override
+  late final GeneratedColumn<String> startDate = GeneratedColumn<String>(
+      'start_date', aliasedName, false,
+      type: DriftSqlType.string, requiredDuringInsert: true);
+  static const VerificationMeta _endDateMeta =
+      const VerificationMeta('endDate');
+  @override
+  late final GeneratedColumn<String> endDate = GeneratedColumn<String>(
+      'end_date', aliasedName, true,
+      type: DriftSqlType.string, requiredDuringInsert: false);
+  @override
+  List<GeneratedColumn> get $columns => [startDate, endDate];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'periods';
+  @override
+  VerificationContext validateIntegrity(Insertable<PeriodRow> instance,
+      {bool isInserting = false}) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('start_date')) {
+      context.handle(_startDateMeta,
+          startDate.isAcceptableOrUnknown(data['start_date']!, _startDateMeta));
+    } else if (isInserting) {
+      context.missing(_startDateMeta);
+    }
+    if (data.containsKey('end_date')) {
+      context.handle(_endDateMeta,
+          endDate.isAcceptableOrUnknown(data['end_date']!, _endDateMeta));
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {startDate};
+  @override
+  PeriodRow map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return PeriodRow(
+      startDate: attachedDatabase.typeMapping
+          .read(DriftSqlType.string, data['${effectivePrefix}start_date'])!,
+      endDate: attachedDatabase.typeMapping
+          .read(DriftSqlType.string, data['${effectivePrefix}end_date']),
+    );
+  }
+
+  @override
+  $PeriodsTable createAlias(String alias) {
+    return $PeriodsTable(attachedDatabase, alias);
+  }
+}
+
+class PeriodRow extends DataClass implements Insertable<PeriodRow> {
+  final String startDate;
+  final String? endDate;
+  const PeriodRow({required this.startDate, this.endDate});
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['start_date'] = Variable<String>(startDate);
+    if (!nullToAbsent || endDate != null) {
+      map['end_date'] = Variable<String>(endDate);
+    }
+    return map;
+  }
+
+  PeriodsCompanion toCompanion(bool nullToAbsent) {
+    return PeriodsCompanion(
+      startDate: Value(startDate),
+      endDate: endDate == null && nullToAbsent
+          ? const Value.absent()
+          : Value(endDate),
+    );
+  }
+
+  factory PeriodRow.fromJson(Map<String, dynamic> json,
+      {ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return PeriodRow(
+      startDate: serializer.fromJson<String>(json['startDate']),
+      endDate: serializer.fromJson<String?>(json['endDate']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'startDate': serializer.toJson<String>(startDate),
+      'endDate': serializer.toJson<String?>(endDate),
+    };
+  }
+
+  PeriodRow copyWith(
+          {String? startDate, Value<String?> endDate = const Value.absent()}) =>
+      PeriodRow(
+        startDate: startDate ?? this.startDate,
+        endDate: endDate.present ? endDate.value : this.endDate,
+      );
+  PeriodRow copyWithCompanion(PeriodsCompanion data) {
+    return PeriodRow(
+      startDate: data.startDate.present ? data.startDate.value : this.startDate,
+      endDate: data.endDate.present ? data.endDate.value : this.endDate,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('PeriodRow(')
+          ..write('startDate: $startDate, ')
+          ..write('endDate: $endDate')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(startDate, endDate);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is PeriodRow &&
+          other.startDate == this.startDate &&
+          other.endDate == this.endDate);
+}
+
+class PeriodsCompanion extends UpdateCompanion<PeriodRow> {
+  final Value<String> startDate;
+  final Value<String?> endDate;
+  final Value<int> rowid;
+  const PeriodsCompanion({
+    this.startDate = const Value.absent(),
+    this.endDate = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  PeriodsCompanion.insert({
+    required String startDate,
+    this.endDate = const Value.absent(),
+    this.rowid = const Value.absent(),
+  }) : startDate = Value(startDate);
+  static Insertable<PeriodRow> custom({
+    Expression<String>? startDate,
+    Expression<String>? endDate,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (startDate != null) 'start_date': startDate,
+      if (endDate != null) 'end_date': endDate,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  PeriodsCompanion copyWith(
+      {Value<String>? startDate, Value<String?>? endDate, Value<int>? rowid}) {
+    return PeriodsCompanion(
+      startDate: startDate ?? this.startDate,
+      endDate: endDate ?? this.endDate,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (startDate.present) {
+      map['start_date'] = Variable<String>(startDate.value);
+    }
+    if (endDate.present) {
+      map['end_date'] = Variable<String>(endDate.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('PeriodsCompanion(')
+          ..write('startDate: $startDate, ')
+          ..write('endDate: $endDate, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
 abstract class _$AppDatabase extends GeneratedDatabase {
   _$AppDatabase(QueryExecutor e) : super(e);
   $AppDatabaseManager get managers => $AppDatabaseManager(this);
   late final $DocumentsTable documents = $DocumentsTable(this);
+  late final $PeriodsTable periods = $PeriodsTable(this);
   @override
   Iterable<TableInfo<Table, Object?>> get allTables =>
       allSchemaEntities.whereType<TableInfo<Table, Object?>>();
   @override
-  List<DatabaseSchemaEntity> get allSchemaEntities => [documents];
+  List<DatabaseSchemaEntity> get allSchemaEntities => [documents, periods];
 }
 
 typedef $$DocumentsTableCreateCompanionBuilder = DocumentsCompanion Function({
@@ -328,10 +523,136 @@ typedef $$DocumentsTableProcessedTableManager = ProcessedTableManager<
     (DocumentRow, BaseReferences<_$AppDatabase, $DocumentsTable, DocumentRow>),
     DocumentRow,
     PrefetchHooks Function()>;
+typedef $$PeriodsTableCreateCompanionBuilder = PeriodsCompanion Function({
+  required String startDate,
+  Value<String?> endDate,
+  Value<int> rowid,
+});
+typedef $$PeriodsTableUpdateCompanionBuilder = PeriodsCompanion Function({
+  Value<String> startDate,
+  Value<String?> endDate,
+  Value<int> rowid,
+});
+
+class $$PeriodsTableFilterComposer
+    extends Composer<_$AppDatabase, $PeriodsTable> {
+  $$PeriodsTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get startDate => $composableBuilder(
+      column: $table.startDate, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get endDate => $composableBuilder(
+      column: $table.endDate, builder: (column) => ColumnFilters(column));
+}
+
+class $$PeriodsTableOrderingComposer
+    extends Composer<_$AppDatabase, $PeriodsTable> {
+  $$PeriodsTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get startDate => $composableBuilder(
+      column: $table.startDate, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get endDate => $composableBuilder(
+      column: $table.endDate, builder: (column) => ColumnOrderings(column));
+}
+
+class $$PeriodsTableAnnotationComposer
+    extends Composer<_$AppDatabase, $PeriodsTable> {
+  $$PeriodsTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get startDate =>
+      $composableBuilder(column: $table.startDate, builder: (column) => column);
+
+  GeneratedColumn<String> get endDate =>
+      $composableBuilder(column: $table.endDate, builder: (column) => column);
+}
+
+class $$PeriodsTableTableManager extends RootTableManager<
+    _$AppDatabase,
+    $PeriodsTable,
+    PeriodRow,
+    $$PeriodsTableFilterComposer,
+    $$PeriodsTableOrderingComposer,
+    $$PeriodsTableAnnotationComposer,
+    $$PeriodsTableCreateCompanionBuilder,
+    $$PeriodsTableUpdateCompanionBuilder,
+    (PeriodRow, BaseReferences<_$AppDatabase, $PeriodsTable, PeriodRow>),
+    PeriodRow,
+    PrefetchHooks Function()> {
+  $$PeriodsTableTableManager(_$AppDatabase db, $PeriodsTable table)
+      : super(TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$PeriodsTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$PeriodsTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$PeriodsTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback: ({
+            Value<String> startDate = const Value.absent(),
+            Value<String?> endDate = const Value.absent(),
+            Value<int> rowid = const Value.absent(),
+          }) =>
+              PeriodsCompanion(
+            startDate: startDate,
+            endDate: endDate,
+            rowid: rowid,
+          ),
+          createCompanionCallback: ({
+            required String startDate,
+            Value<String?> endDate = const Value.absent(),
+            Value<int> rowid = const Value.absent(),
+          }) =>
+              PeriodsCompanion.insert(
+            startDate: startDate,
+            endDate: endDate,
+            rowid: rowid,
+          ),
+          withReferenceMapper: (p0) => p0
+              .map((e) => (
+                    e.readTable<$PeriodsTable, PeriodRow>(table),
+                    BaseReferences<_$AppDatabase, $PeriodsTable, PeriodRow>(
+                        db, table, e)
+                  ))
+              .toList(),
+          prefetchHooksCallback: null,
+        ));
+}
+
+typedef $$PeriodsTableProcessedTableManager = ProcessedTableManager<
+    _$AppDatabase,
+    $PeriodsTable,
+    PeriodRow,
+    $$PeriodsTableFilterComposer,
+    $$PeriodsTableOrderingComposer,
+    $$PeriodsTableAnnotationComposer,
+    $$PeriodsTableCreateCompanionBuilder,
+    $$PeriodsTableUpdateCompanionBuilder,
+    (PeriodRow, BaseReferences<_$AppDatabase, $PeriodsTable, PeriodRow>),
+    PeriodRow,
+    PrefetchHooks Function()>;
 
 class $AppDatabaseManager {
   final _$AppDatabase _db;
   $AppDatabaseManager(this._db);
   $$DocumentsTableTableManager get documents =>
       $$DocumentsTableTableManager(_db, _db.documents);
+  $$PeriodsTableTableManager get periods =>
+      $$PeriodsTableTableManager(_db, _db.periods);
 }

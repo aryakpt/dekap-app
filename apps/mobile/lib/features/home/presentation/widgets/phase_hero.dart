@@ -1,6 +1,7 @@
 import 'package:dekap/core/clinical/clinical_dates.dart';
 import 'package:dekap/core/utils/formatters.dart';
 import 'package:dekap/design_system/design_system.dart';
+import 'package:dekap/features/cycle/domain/entities/cycle_forecast.dart';
 import 'package:dekap/features/onboarding/domain/entities/onboarding_profile.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -8,17 +9,19 @@ class PhaseHero extends StatelessWidget {
   const PhaseHero(
       {super.key,
       required this.profile,
+      required this.forecast,
       required this.date,
       required this.today});
 
   final OnboardingProfile profile;
+  final CycleForecast? forecast;
   final DateTime date;
   final DateTime today;
 
   @override
   Widget build(BuildContext context) {
     return switch (profile.phase) {
-      Phase.promil => _PromilHero(data: profile.promil!, date: date),
+      Phase.promil => _PromilHero(forecast: forecast!, date: date),
       Phase.hamil => _PregnancyHero(
           data: profile.pregnancy!, date: date, isToday: date == today),
       Phase.melahirkan => _BabyHero(data: profile.baby!, date: date),
@@ -66,22 +69,26 @@ class _HeroLayout extends StatelessWidget {
           markers: markers,
           child: AnimatedSwitcher(
             duration: DekapMotion.duration(context, DekapDuration.base),
-            child: Column(
+            child: FittedBox(
               key: ValueKey((metric, caption)),
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Text(overline,
-                    style:
-                        DekapType.overline.copyWith(color: c.foregroundSubtle)),
-                const SizedBox(height: DekapSpace.s1),
-                Text(metric,
-                    textAlign: TextAlign.center,
-                    style: DekapType.metricXl.copyWith(color: c.foreground)),
-                const SizedBox(height: DekapSpace.s1),
-                Text(caption,
-                    textAlign: TextAlign.center,
-                    style: DekapType.bodySm.copyWith(color: c.foregroundMuted)),
-              ],
+              fit: BoxFit.scaleDown,
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Text(overline,
+                      style: DekapType.overline
+                          .copyWith(color: c.foregroundSubtle)),
+                  const SizedBox(height: DekapSpace.s1),
+                  Text(metric,
+                      textAlign: TextAlign.center,
+                      style: DekapType.metricXl.copyWith(color: c.foreground)),
+                  const SizedBox(height: DekapSpace.s1),
+                  Text(caption,
+                      textAlign: TextAlign.center,
+                      style:
+                          DekapType.bodySm.copyWith(color: c.foregroundMuted)),
+                ],
+              ),
             ),
           ),
         ),
@@ -108,48 +115,65 @@ class _HeroLayout extends StatelessWidget {
 }
 
 class _PromilHero extends StatelessWidget {
-  const _PromilHero({required this.data, required this.date});
+  const _PromilHero({required this.forecast, required this.date});
 
-  final PromilData data;
+  final CycleForecast forecast;
   final DateTime date;
 
   @override
   Widget build(BuildContext context) {
     final d = context.dekapDecor;
-    final len = data.cycleLength;
-    if (daysBetween(data.lastPeriodStart, date) < 0) {
+    final cycle = forecast.dayOf(date);
+    if (cycle == null) {
+      final before = date.isBefore(forecast.periods.first.start);
       return _HeroLayout.empty(
         tint: d.clay,
         overline: 'HARI KE',
-        caption: 'Sebelum haid terakhir\nyang kamu catat',
-        chip: 'Haid terakhir ${formatTanggal(data.lastPeriodStart)}',
+        caption: before
+            ? 'Sebelum haid pertama\nyang kamu catat'
+            : 'Belum bisa\ndiperkirakan',
+        chip: before
+            ? 'Haid pertama ${formatTanggal(forecast.periods.first.start)}'
+            : 'Haid terakhir ${formatTanggal(forecast.periods.last.start)}',
       );
     }
-    final day = cycleDay(data.lastPeriodStart, cycleLength: len, today: date);
-    final window = fertileWindow(
-        currentCycleStart(data.lastPeriodStart, cycleLength: len, today: date),
-        cycleLength: len);
-    final inWindow = day >= window.startDay && day <= window.endDay;
-    final upcoming = day < window.startDay;
-    final chip = inWindow
-        ? 'Masa subur · peluang hamil lebih tinggi'
-        : upcoming
-            ? 'Masa subur ${formatTanggalPendek(window.start)}–${formatTanggalPendek(window.end)}'
-            : 'Haid berikutnya sekitar ${formatTanggalPendek(DateTime(window.cycleStart.year, window.cycleStart.month, window.cycleStart.day + len))}';
+    final len = cycle.longest;
+    final fertile = cycle.fertile;
     return _HeroLayout(
-      progress: day / len,
+      progress: cycle.day / len,
       tint: d.clay,
       overline: 'HARI KE',
-      metric: '$day',
-      caption: 'dari siklus $len hari',
-      chip: chip,
+      metric: '${cycle.day}',
+      caption: cycle.shortest == len
+          ? 'dari siklus $len hari'
+          : 'dari siklus ${cycle.shortest}–$len hari',
+      chip: _chip(cycle, fertile),
       markers: [
-        RingMarker(
-            start: (window.startDay - 1) / len,
-            end: window.endDay / len,
-            color: d.peach.background),
+        if (fertile != null)
+          RingMarker(
+              start: daysBetween(cycle.cycleStart, fertile.start) / len,
+              end: (daysBetween(cycle.cycleStart, fertile.end) + 1) / len,
+              color: d.peach.background),
       ],
     );
+  }
+
+  String _chip(CycleDay cycle, DateRange? fertile) {
+    if (cycle.overdueDays > 0) {
+      return 'Haid terlambat ${cycle.overdueDays} hari dari perkiraan';
+    }
+    if (fertile != null) {
+      if (fertile.contains(date)) {
+        return 'Masa subur · peluang hamil lebih tinggi';
+      }
+      if (date.isBefore(fertile.start)) {
+        return 'Masa subur ${formatTanggalPendek(fertile.start)}–${formatTanggalPendek(fertile.end)}';
+      }
+    }
+    final next = cycle.nextPeriod;
+    return next.start == next.end
+        ? 'Haid berikutnya sekitar ${formatTanggalPendek(next.start)}'
+        : 'Haid berikutnya ${formatTanggalPendek(next.start)}–${formatTanggalPendek(next.end)}';
   }
 }
 

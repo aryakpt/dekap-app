@@ -29,6 +29,9 @@ int daysBetween(DateTime from, DateTime to) =>
         .difference(DateTime.utc(from.year, from.month, from.day))
         .inDays;
 
+DateTime addDays(DateTime date, int days) =>
+    DateTime(date.year, date.month, date.day + days);
+
 DateTime dueDateFromLmp(DateTime lmp) =>
     DateTime(lmp.year, lmp.month, lmp.day + pregnancyDays);
 
@@ -92,14 +95,3 @@ class FertileWindow {
 FertileWindow fertileWindow(DateTime cycleStart, {required int cycleLength}) =>
     FertileWindow(
         cycleStart: cycleStart, ovulationDay: cycleLength - lutealPhaseDays);
-
-int cycleDay(DateTime lastPeriodStart,
-        {required int cycleLength, required DateTime today}) =>
-    daysBetween(lastPeriodStart, today) % cycleLength + 1;
-
-DateTime currentCycleStart(DateTime lastPeriodStart,
-    {required int cycleLength, required DateTime today}) {
-  final cycles = daysBetween(lastPeriodStart, today) ~/ cycleLength;
-  return DateTime(lastPeriodStart.year, lastPeriodStart.month,
-      lastPeriodStart.day + cycles * cycleLength);
-}

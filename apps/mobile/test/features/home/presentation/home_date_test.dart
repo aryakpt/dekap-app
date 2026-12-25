@@ -8,6 +8,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../../../support/in_memory_document_store.dart';
+import '../../../support/in_memory_period_store.dart';
 
 final _consent =
     Consent(acceptedAt: DateTime.utc(2026, 12, 1), analytics: false);
@@ -23,6 +24,7 @@ Future<void> _pump(WidgetTester tester, OnboardingProfile profile) async {
     ProviderScope(
       overrides: [
         documentStoreProvider.overrideWithValue(store),
+        periodStoreProvider.overrideWithValue(InMemoryPeriodStore()),
         todayProvider.overrideWithValue(DateTime(2026, 12, 25)),
       ],
       child: const DekapApp(),
@@ -135,7 +137,7 @@ void main() {
     await _tapDay(tester, '24');
     expect(find.text('2'), findsOneWidget);
     await _tapDay(tester, '22');
-    expect(find.textContaining('Sebelum haid terakhir'), findsOneWidget);
+    expect(find.textContaining('Sebelum haid pertama'), findsOneWidget);
   });
 
   testWidgets('bayi: sebelum tanggal lahir menampilkan keterangan',

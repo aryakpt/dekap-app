@@ -1,6 +1,7 @@
 import 'dart:convert';
 import 'dart:io';
 
+import 'package:dekap/core/storage/app_database.dart';
 import 'package:dekap/core/storage/app_storage.dart';
 import 'package:dekap/core/storage/database_key_store.dart';
 import 'package:dekap/core/storage/encrypted_database.dart';
@@ -47,15 +48,15 @@ void main() {
   });
 
   test('data bertahan setelah aplikasi dibuka ulang', () async {
-    await (await storage.open()).write(_docKey, {'catatan': _secret});
-    final reopened = await storage.open();
+    await (await storage.open()).documents.write(_docKey, {'catatan': _secret});
+    final reopened = (await storage.open()).documents;
     expect(reopened.read(_docKey), {'catatan': _secret});
     await reopened.delete(_docKey);
-    expect((await storage.open()).read(_docKey), isNull);
+    expect((await storage.open()).documents.read(_docKey), isNull);
   });
 
   test('file di disk terenkripsi', () async {
-    await (await storage.open()).write(_docKey, {'catatan': _secret});
+    await (await storage.open()).documents.write(_docKey, {'catatan': _secret});
     await storage.close();
 
     for (final file in dir.listSync().whereType<File>()) {
@@ -68,7 +69,7 @@ void main() {
   });
 
   test('kunci salah ditolak dan data tidak berubah', () async {
-    await (await storage.open()).write(_docKey, {'catatan': _secret});
+    await (await storage.open()).documents.write(_docKey, {'catatan': _secret});
     await storage.close();
     final before = await dbFile().readAsBytes();
     final right = keys.key;
@@ -79,11 +80,12 @@ void main() {
     expect(await dbFile().readAsBytes(), before);
 
     keys.key = right;
-    expect((await storage.open()).read(_docKey), {'catatan': _secret});
+    expect(
+        (await storage.open()).documents.read(_docKey), {'catatan': _secret});
   });
 
   test('kunci hilang tidak membuat kunci baru atau menghapus data', () async {
-    await (await storage.open()).write(_docKey, {'catatan': _secret});
+    await (await storage.open()).documents.write(_docKey, {'catatan': _secret});
     await storage.close();
     final before = await dbFile().readAsBytes();
 
@@ -103,19 +105,21 @@ void main() {
       _docKey: jsonEncode({'catatan': _secret}),
       'lain': 'tetap',
     });
-    expect((await storage.open()).read(_docKey), {'catatan': _secret});
+    expect(
+        (await storage.open()).documents.read(_docKey), {'catatan': _secret});
     final prefs = await SharedPreferences.getInstance();
     expect(prefs.getString(_docKey), isNull);
     expect(prefs.getString('lain'), 'tetap');
-    expect((await storage.open()).read(_docKey), {'catatan': _secret});
+    expect(
+        (await storage.open()).documents.read(_docKey), {'catatan': _secret});
   });
 
   test('salinan lama tidak menimpa data yang sudah ada di database', () async {
-    await (await storage.open()).write(_docKey, {'catatan': 'baru'});
+    await (await storage.open()).documents.write(_docKey, {'catatan': 'baru'});
     SharedPreferences.setMockInitialValues({
       _docKey: jsonEncode({'catatan': 'lama'}),
     });
-    expect((await storage.open()).read(_docKey), {'catatan': 'baru'});
+    expect((await storage.open()).documents.read(_docKey), {'catatan': 'baru'});
     expect((await SharedPreferences.getInstance()).getString(_docKey), isNull);
   });
 
@@ -127,16 +131,16 @@ void main() {
   });
 
   test('hapus semua membersihkan database, kunci, dan data lama', () async {
-    await (await storage.open()).write(_docKey, {'catatan': _secret});
+    await (await storage.open()).documents.write(_docKey, {'catatan': _secret});
     SharedPreferences.setMockInitialValues({_docKey: '{rusak'});
     await storage.eraseEverything();
     expect(dir.listSync(), isEmpty);
     expect(keys.key, isNull);
-    expect((await storage.open()).read(_docKey), isNull);
+    expect((await storage.open()).documents.read(_docKey), isNull);
   });
 
   test('gagal menulis tidak membocorkan isi data', () async {
-    final store = await storage.open();
+    final store = (await storage.open()).documents;
     await store.write(_docKey, {'catatan': 'awal'});
     await storage.close();
     try {
@@ -147,6 +151,42 @@ void main() {
       expect('$e', isNot(contains(_secret)));
     }
     expect(store.read(_docKey), {'catatan': 'awal'});
+  });
+
+  test('catatan haid tersimpan terenkripsi dan bertahan', () async {
+    final periods = (await storage.open()).periods;
+    await periods.apply(save: const [
+      PeriodRow(startDate: '2026-11-20', endDate: '2026-11-25'),
+      PeriodRow(startDate: '2026-12-20'),
+    ]);
+    await periods.apply(
+        save: const [PeriodRow(startDate: '2026-12-18')],
+        delete: ['2026-12-20']);
+
+    final reopened = (await storage.open()).periods;
+    expect(reopened.readAll().map((r) => (r.startDate, r.endDate)),
+        [('2026-11-20', '2026-11-25'), ('2026-12-18', null)]);
+    await storage.close();
+    expect(latin1.decode(await dbFile().readAsBytes()),
+        isNot(contains('2026-11-20')));
+
+    await (await storage.open()).periods.clear();
+    expect((await storage.open()).periods.readAll(), isEmpty);
+  });
+
+  test('database versi 1 naik ke versi 2 tanpa kehilangan profil', () async {
+    await (await storage.open()).documents.write(_docKey, {'catatan': _secret});
+    await storage.close();
+    final old = await openEncryptedDatabase(dbFile(), keys.key!);
+    await old.customStatement('drop table periods');
+    await old.customStatement('pragma user_version = 1');
+    await old.close();
+
+    final stores = await storage.open();
+    expect(stores.documents.read(_docKey), {'catatan': _secret});
+    await stores.periods
+        .apply(save: const [PeriodRow(startDate: '2026-12-20')]);
+    expect(stores.periods.readAll(), hasLength(1));
   });
 
   test('kunci acak 256-bit', () {

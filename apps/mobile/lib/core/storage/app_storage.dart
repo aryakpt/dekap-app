@@ -5,6 +5,8 @@ import 'package:dekap/core/storage/app_database.dart';
 import 'package:dekap/core/storage/database_key_store.dart';
 import 'package:dekap/core/storage/document_store.dart';
 import 'package:dekap/core/storage/encrypted_database.dart';
+import 'package:dekap/core/storage/local_stores.dart';
+import 'package:dekap/core/storage/period_store.dart';
 import 'package:dekap/core/storage/storage_exception.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -24,15 +26,18 @@ class AppStorage {
 
   AppDatabase? _db;
 
-  Future<DocumentStore> open() async {
+  Future<LocalStores> open() async {
     await close();
     final file = await _file();
     final db = await openEncryptedDatabase(file, await _key(file));
     try {
       await _migrateLegacy(db);
-      final store = await DriftDocumentStore.load(db);
+      final stores = LocalStores(
+        documents: await DriftDocumentStore.load(db),
+        periods: await DriftPeriodStore.load(db),
+      );
       _db = db;
-      return store;
+      return stores;
     } on StorageException {
       await db.close();
       rethrow;

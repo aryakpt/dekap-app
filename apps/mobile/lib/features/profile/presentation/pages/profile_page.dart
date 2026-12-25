@@ -3,6 +3,7 @@ import 'package:dekap/core/clinical/clinical_dates.dart';
 import 'package:dekap/core/widgets/disclaimer_banner.dart';
 import 'package:dekap/core/widgets/try_save.dart';
 import 'package:dekap/design_system/design_system.dart';
+import 'package:dekap/features/cycle/presentation/providers/cycle_providers.dart';
 import 'package:dekap/features/onboarding/domain/entities/onboarding_profile.dart';
 import 'package:dekap/features/onboarding/presentation/providers/onboarding_providers.dart';
 import 'package:dekap/features/onboarding/presentation/widgets/phase_style.dart';
@@ -223,7 +224,7 @@ class _DeveloperCard extends ConsumerWidget {
       builder: (context) => AlertDialog(
         title: const Text('Atur ulang onboarding?'),
         content: const Text(
-            'Data fase dan riwayat di HP ini akan dihapus dan tidak bisa dikembalikan.'),
+            'Data fase, catatan haid, dan riwayat di HP ini akan dihapus dan tidak bisa dikembalikan.'),
         actions: [
           TextButton(
               onPressed: () => Navigator.pop(context, false),
@@ -237,7 +238,10 @@ class _DeveloperCard extends ConsumerWidget {
     if (ok != true || !context.mounted) return;
     final erased = await trySave(
       context,
-      ref.read(savedProfileProvider.notifier).reset,
+      () async {
+        await ref.read(loggedPeriodsProvider.notifier).clear();
+        await ref.read(savedProfileProvider.notifier).reset();
+      },
       failureMessage: 'Data belum terhapus.',
     );
     if (erased && context.mounted) context.go(Routes.welcome);

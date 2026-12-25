@@ -1,5 +1,6 @@
 import 'package:dekap/core/widgets/try_save.dart';
 import 'package:dekap/design_system/design_system.dart';
+import 'package:dekap/features/cycle/presentation/providers/cycle_providers.dart';
 import 'package:dekap/features/onboarding/presentation/providers/onboarding_providers.dart';
 import 'package:dekap/features/onboarding/presentation/widgets/onboarding_scaffold.dart';
 import 'package:dekap/features/onboarding/presentation/widgets/phase_data_form.dart';
@@ -36,7 +37,12 @@ class _EditPhasePageState extends ConsumerState<EditPhasePage> {
       primaryLabel: 'Simpan',
       onPrimary: _saving ? null : _submit,
       children: [
-        PhaseDataForm(key: _form, phase: profile.phase, initial: profile.data),
+        PhaseDataForm(
+          key: _form,
+          phase: profile.phase,
+          initial: profile.data,
+          lastPeriodFromLog: ref.watch(loggedPeriodsProvider).isNotEmpty,
+        ),
       ],
     );
   }

@@ -1,15 +1,20 @@
 import 'package:dekap/app/bootstrap.dart';
+import 'package:dekap/core/storage/local_stores.dart';
 import 'package:dekap/core/storage/storage_exception.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../support/in_memory_document_store.dart';
+import '../support/in_memory_period_store.dart';
+
+LocalStores _stores() => LocalStores(
+    documents: InMemoryDocumentStore(), periods: InMemoryPeriodStore());
 
 const _error = StorageException(StorageFailure.keyMissing);
 
 void main() {
   testWidgets('penyimpanan terbuka langsung masuk aplikasi', (tester) async {
-    await tester.pumpWidget(Bootstrap(
-        open: () async => InMemoryDocumentStore(), erase: () async {}));
+    await tester
+        .pumpWidget(Bootstrap(open: () async => _stores(), erase: () async {}));
     await tester.pumpAndSettle();
     expect(find.text('Mulai'), findsOneWidget);
   });
@@ -18,7 +23,7 @@ void main() {
     var attempts = 0;
     var erased = false;
     await tester.pumpWidget(Bootstrap(
-      open: () async => ++attempts < 2 ? throw _error : InMemoryDocumentStore(),
+      open: () async => ++attempts < 2 ? throw _error : _stores(),
       erase: () async => erased = true,
     ));
     await tester.pumpAndSettle();
@@ -34,7 +39,7 @@ void main() {
   testWidgets('data hanya dihapus setelah dikonfirmasi', (tester) async {
     var erased = false;
     await tester.pumpWidget(Bootstrap(
-      open: () async => erased ? InMemoryDocumentStore() : throw _error,
+      open: () async => erased ? _stores() : throw _error,
       erase: () async => erased = true,
     ));
     await tester.pumpAndSettle();

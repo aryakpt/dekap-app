@@ -1,8 +1,10 @@
-import 'package:dekap/core/clinical/clinical_dates.dart';
+import 'package:dekap/app/routes.dart';
 import 'package:dekap/core/providers/core_providers.dart';
 import 'package:dekap/core/utils/formatters.dart';
 import 'package:dekap/core/widgets/disclaimer_banner.dart';
 import 'package:dekap/design_system/design_system.dart';
+import 'package:dekap/features/cycle/domain/entities/cycle_forecast.dart';
+import 'package:dekap/features/cycle/presentation/providers/cycle_providers.dart';
 import 'package:dekap/features/home/presentation/providers/selected_date_provider.dart';
 import 'package:dekap/features/home/presentation/widgets/insight_card.dart';
 import 'package:dekap/features/home/presentation/widgets/phase_hero.dart';
@@ -12,6 +14,7 @@ import 'package:dekap/features/onboarding/domain/entities/onboarding_profile.dar
 import 'package:dekap/features/onboarding/presentation/providers/onboarding_providers.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 
 class HomePage extends ConsumerWidget {
   const HomePage({super.key});
@@ -21,6 +24,7 @@ class HomePage extends ConsumerWidget {
     final profile = ref.watch(savedProfileProvider);
     final today = ref.watch(todayProvider);
     final selected = ref.watch(selectedDateProvider);
+    final forecast = ref.watch(cycleForecastProvider);
     final selection = ref.read(selectedDateProvider.notifier);
     final c = context.dekapColors;
     if (profile == null) return const Scaffold();
@@ -66,7 +70,7 @@ class HomePage extends ConsumerWidget {
                   selected: selected,
                   today: today,
                   onSelected: selection.select,
-                  highlight: _weekHighlight(context, profile),
+                  highlight: _weekHighlight(context, forecast),
                 ),
               ),
               ConstrainedBox(
@@ -88,7 +92,10 @@ class HomePage extends ConsumerWidget {
               ),
               FadeSlideIn(
                   child: PhaseHero(
-                      profile: profile, date: selected, today: today)),
+                      profile: profile,
+                      forecast: forecast,
+                      date: selected,
+                      today: today)),
               const SizedBox(height: DekapSpace.s8),
               const _SectionTitle('Untukmu hari ini'),
               const SizedBox(height: DekapSpace.s3),
@@ -129,20 +136,14 @@ class HomePage extends ConsumerWidget {
   }
 
   Color? Function(DateTime)? _weekHighlight(
-      BuildContext context, OnboardingProfile profile) {
-    final data = profile.promil;
-    if (data == null) return null;
+      BuildContext context, CycleForecast? forecast) {
+    if (forecast == null) return null;
     final d = context.dekapDecor;
-    return (day) {
-      final n = cycleDay(data.lastPeriodStart,
-          cycleLength: data.cycleLength, today: day);
-      final w =
-          fertileWindow(data.lastPeriodStart, cycleLength: data.cycleLength);
-      if (daysBetween(data.lastPeriodStart, day) < 0) return null;
-      if (n <= 5) return d.clay.accent;
-      if (n >= w.startDay && n <= w.endDay) return d.peach.accent;
-      return null;
-    };
+    return (day) => switch (forecast.markOf(day)) {
+          DayMark.none => null,
+          DayMark.period || DayMark.predictedPeriod => d.clay.accent,
+          DayMark.fertile || DayMark.ovulation => d.peach.accent,
+        };
   }
 
   List<Widget> _insights(BuildContext context, Phase phase) {
@@ -209,7 +210,10 @@ class HomePage extends ConsumerWidget {
     return switch (phase) {
       Phase.promil => [
           QuickActionTile(
-              tint: d.clay, icon: Icons.water_drop_rounded, label: 'Haid'),
+              tint: d.clay,
+              icon: Icons.water_drop_rounded,
+              label: 'Haid',
+              onTap: () => context.push(Routes.periodForm)),
           QuickActionTile(
               tint: d.peach,
               icon: Icons.thermostat_rounded,

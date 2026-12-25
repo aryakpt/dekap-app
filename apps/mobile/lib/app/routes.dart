@@ -6,6 +6,7 @@ abstract final class Routes {
   static const premature = '/onboarding/premature';
   static const home = '/home';
   static const log = '/log';
+  static const periodForm = '/log/period';
   static const charts = '/charts';
   static const schedule = '/schedule';
   static const profile = '/profile';

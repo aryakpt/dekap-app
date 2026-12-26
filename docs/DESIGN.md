@@ -29,6 +29,12 @@ Alasan di balik tampilan Dekap. Nilai pastinya (warna, ukuran, jarak) hanya ada 
 | Satu info besar di Beranda, sisanya daftar | Menunjukkan mana yang paling penting untuk fase itu. |
 | Cincin fokus gelap (terang di mode gelap) | Terlihat di atas halaman, kartu, dan di sekeliling tombol. |
 
+## Pemulihan dan Kenangan
+
+- Kartu polos tanpa ilustrasi di Beranda. Tidak ada wajah tersenyum, bayi, atau perayaan.
+- Tidak mengajak hamil lagi. Pengguna sendiri yang memilih ganti fase.
+- Kenangan hanya tampil sebagai menu di Privasi, tidak di Riwayat.
+
 ## Aturan isi
 
 - Pakai "kamu", kalimat pendek, dan huruf biasa. Tidak ada label yang semuanya huruf besar.

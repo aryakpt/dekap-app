@@ -63,6 +63,7 @@ class _BootstrapState extends State<Bootstrap> {
     final stores = _stores;
     if (_splashDone && stores != null) {
       return ProviderScope(
+        key: const ValueKey('app'),
         overrides: [
           documentStoreProvider.overrideWithValue(stores.documents),
           periodStoreProvider.overrideWithValue(stores.periods),
@@ -73,6 +74,7 @@ class _BootstrapState extends State<Bootstrap> {
     }
     final failure = _splashDone ? _failure : null;
     return MaterialApp(
+      key: const ValueKey('boot'),
       debugShowCheckedModeBanner: false,
       theme: DekapTheme.light,
       darkTheme: DekapTheme.dark,

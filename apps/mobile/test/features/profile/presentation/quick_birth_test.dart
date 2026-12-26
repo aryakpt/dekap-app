@@ -2,12 +2,15 @@ import 'package:dekap/app/app.dart';
 import 'package:dekap/app/router.dart';
 import 'package:dekap/app/routes.dart';
 import 'package:dekap/core/providers/core_providers.dart';
+import 'package:dekap/features/home/presentation/widgets/tinted_card.dart';
 import 'package:dekap/features/logbook/domain/entities/active_timer.dart';
 import 'package:dekap/features/logbook/domain/entities/log_entry.dart';
 import 'package:dekap/features/logbook/presentation/providers/logbook_providers.dart';
 import 'package:dekap/features/onboarding/data/datasources/onboarding_local_datasource.dart';
 import 'package:dekap/features/onboarding/data/models/onboarding_profile_model.dart';
 import 'package:dekap/features/onboarding/domain/entities/onboarding_profile.dart';
+import 'package:dekap/features/onboarding/domain/usecases/home_prompts.dart';
+import 'package:dekap/features/profile/presentation/providers/profile_providers.dart';
 import 'package:dekap/features/schedule/domain/entities/reminder_settings.dart';
 import 'package:dekap/features/schedule/presentation/providers/schedule_providers.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -148,6 +151,63 @@ void main() {
     await app.tapText('Ya, kembali');
     expect(app.saved.phase, Phase.hamil);
   });
+
+  testWidgets('HPL lewat 7 hari: Beranda bertanya', (tester) async {
+    final app = await _pump(tester, _weeks(40, 6));
+    expect(find.text('Apakah bayi sudah lahir?'), findsNothing);
+    expect(find.text('Bayi sudah lahir'), findsOneWidget);
+    await app.container.read(profileActionsProvider).updateData(_weeks(41));
+    await tester.pumpAndSettle();
+    expect(find.text('Apakah bayi sudah lahir?'), findsOneWidget);
+    expect(find.textContaining('sudah lewat 7 hari'), findsOneWidget);
+    await app.tapText('Ubah perkiraan lahir');
+    expect(find.text('Ubah data'), findsOneWidget);
+    await app.tap(find.byTooltip('Kembali'));
+    await app.tapText('Bayi sudah lahir');
+    await app.tapText('Simpan');
+    await app.tapText('Ya, simpan');
+    expect(app.saved.phase, Phase.melahirkan);
+    expect(find.text('Apakah bayi sudah lahir?'), findsNothing);
+  });
+
+  testWidgets('Beranda mengajak mengisi berat lahir sampai terisi',
+      (tester) async {
+    final app = await _pump(tester, _weeks(39));
+    await app.tapText('Bayi sudah lahir');
+    await app.tapText('Simpan');
+    await app.tapText('Ya, simpan');
+    await app.tapText('Isi berat lahir');
+    await tester.enterText(find.byKey(const Key('weight')), '3100');
+    await app.tapText('Simpan');
+    expect(find.text('Halo, apa kabar?'), findsOneWidget);
+    expect(find.text('Isi berat lahir'), findsNothing);
+  });
+
+  test('ajakan berat lahir: hanya yang kosong, sampai 28 hari', () {
+    final data = BabyData.of(
+        birthDate: DateTime(2026, 12, 1),
+        babies: const [Baby(number: 1, weightGram: 2400), Baby(number: 2)]);
+    expect(babiesMissingWeight(data, DateTime(2026, 12, 29)),
+        [const Baby(number: 2)]);
+    expect(babiesMissingWeight(data, DateTime(2026, 12, 30)), isEmpty);
+  });
+
+  for (final (name, data) in [
+    ('HPL lewat', _weeks(42)),
+    (
+      'berat lahir kembar',
+      BabyData.of(birthDate: _today, gestationalWeeks: 38, babies: const [
+        Baby(number: 1, name: 'Bintang Kecil Pertama'),
+        Baby(number: 2, name: 'Mentari Kecil Kedua')
+      ])
+    ),
+  ]) {
+    testWidgets('kartu $name muat di 320dp dengan huruf 2x', (tester) async {
+      await _pump(tester, data, size: const Size(960, 9000), textScale: 2);
+      expect(find.byType(TintedCard), findsOneWidget);
+      expect(tester.takeException(), isNull);
+    });
+  }
 
   testWidgets('berat lahir bisa dilengkapi nanti di Profil', (tester) async {
     final app = await _pump(tester, _weeks(39));

@@ -15,8 +15,9 @@ import '../../../support/in_memory_period_store.dart';
 final _consent =
     Consent(acceptedAt: DateTime.utc(2026, 12, 1), analytics: false);
 
-Future<void> _pump(WidgetTester tester, OnboardingProfile profile) async {
-  tester.view.physicalSize = const Size(1080, 2400);
+Future<void> _pump(WidgetTester tester, OnboardingProfile profile,
+    {double height = 2400}) async {
+  tester.view.physicalSize = Size(1080, height);
   tester.view.devicePixelRatio = 3;
   addTearDown(tester.view.reset);
   final store = InMemoryDocumentStore({
@@ -119,13 +120,13 @@ void main() {
   });
 
   testWidgets('hamil: tepat 44 minggu masih dihitung', (tester) async {
-    await _pump(tester, _hamil(DateTime(2026, 2, 22)));
+    await _pump(tester, _hamil(DateTime(2026, 2, 22)), height: 3600);
     await _tapDay(tester, '27');
     expect(find.text('44'), findsOneWidget);
   });
 
   testWidgets('hamil: lewat 44 minggu menampilkan keterangan', (tester) async {
-    await _pump(tester, _hamil(DateTime(2026, 2, 21)));
+    await _pump(tester, _hamil(DateTime(2026, 2, 21)), height: 3600);
     await _tapDay(tester, '27');
     expect(find.textContaining('Sudah melewati'), findsOneWidget);
   });

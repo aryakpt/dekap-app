@@ -11,6 +11,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 class _FakeKeyStore implements DatabaseKeyStore {
   String? key;
+  bool failDelete = false;
 
   @override
   Future<String?> read() async => key;
@@ -19,7 +20,10 @@ class _FakeKeyStore implements DatabaseKeyStore {
   Future<String> create() async => key = generateDatabaseKey();
 
   @override
-  Future<void> delete() async => key = null;
+  Future<void> delete() async {
+    if (failDelete) throw const StorageException(StorageFailure.keyUnavailable);
+    key = null;
+  }
 }
 
 const _docKey = 'onboarding_profile_v1';
@@ -136,6 +140,39 @@ void main() {
     await storage.eraseEverything();
     expect(dir.listSync(), isEmpty);
     expect(keys.key, isNull);
+    expect((await storage.open()).documents.read(_docKey), isNull);
+  });
+
+  test('kunci gagal dihapus: file tetap dihapus dan bisa dicoba lagi',
+      () async {
+    await (await storage.open()).documents.write(_docKey, {'catatan': _secret});
+    keys.failDelete = true;
+    await expectLater(
+        storage.eraseEverything(), _fails(StorageFailure.eraseFailed));
+    expect(dir.listSync(), isEmpty);
+    expect((await storage.open()).documents.read(_docKey), isNull);
+
+    keys.failDelete = false;
+    await storage.eraseEverything();
+    expect(dir.listSync(), isEmpty);
+    expect(keys.key, isNull);
+  });
+
+  test('file gagal dihapus: kunci sudah hilang dan bisa dicoba lagi', () async {
+    await (await storage.open()).documents.write(_docKey, {'catatan': _secret});
+    await Process.run('chmod', ['500', dir.path]);
+    try {
+      await expectLater(
+          storage.eraseEverything(), _fails(StorageFailure.eraseFailed));
+    } finally {
+      await Process.run('chmod', ['700', dir.path]);
+    }
+    expect(keys.key, isNull);
+    expect(dbFile().existsSync(), isTrue);
+    await expectLater(storage.open(), _fails(StorageFailure.keyMissing));
+
+    await storage.eraseEverything();
+    expect(dir.listSync(), isEmpty);
     expect((await storage.open()).documents.read(_docKey), isNull);
   });
 

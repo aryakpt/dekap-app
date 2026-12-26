@@ -54,18 +54,42 @@ class AppStorage {
     _db = null;
   }
 
+  /// Tiap langkah tetap dijalankan walau langkah lain gagal. File utama dihapus
+  /// terakhir supaya penghapusan yang terputus terdeteksi saat dibuka lagi.
   Future<void> eraseEverything() async {
-    await close();
+    var failed = false;
+    for (final step in [close, _eraseLegacy, _eraseKey, _eraseFiles]) {
+      try {
+        await step();
+      } catch (_) {
+        failed = true;
+      }
+    }
+    if (failed) throw const StorageException(StorageFailure.eraseFailed);
+  }
+
+  Future<void> _eraseLegacy() async {
+    final prefs = await SharedPreferences.getInstance();
+    for (final key in legacyKeys) {
+      if (!await prefs.remove(key)) {
+        throw const StorageException(StorageFailure.eraseFailed);
+      }
+    }
+  }
+
+  Future<void> _eraseKey() async {
+    await keyStore.delete();
+    if (await keyStore.read() != null) {
+      throw const StorageException(StorageFailure.eraseFailed);
+    }
+  }
+
+  Future<void> _eraseFiles() async {
     final path = (await _file()).path;
-    for (final suffix in ['', '-wal', '-shm', '-journal']) {
+    for (final suffix in ['-wal', '-shm', '-journal', '']) {
       final file = File('$path$suffix');
       if (await file.exists()) await file.delete();
     }
-    final prefs = await SharedPreferences.getInstance();
-    for (final key in legacyKeys) {
-      await prefs.remove(key);
-    }
-    await keyStore.delete();
   }
 
   Future<File> _file() async {

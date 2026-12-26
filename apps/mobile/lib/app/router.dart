@@ -15,6 +15,7 @@ import 'package:dekap/features/logbook/presentation/pages/log_hub_page.dart';
 import 'package:dekap/features/logbook/presentation/pages/log_kind_page.dart';
 import 'package:dekap/features/onboarding/domain/entities/onboarding_profile.dart';
 import 'package:dekap/features/profile/presentation/pages/choose_phase_page.dart';
+import 'package:dekap/features/profile/presentation/pages/delete_data_page.dart';
 import 'package:dekap/features/profile/presentation/pages/edit_phase_page.dart';
 import 'package:dekap/features/profile/presentation/pages/profile_page.dart';
 import 'package:dekap/features/profile/presentation/pages/switch_phase_page.dart';
@@ -122,6 +123,8 @@ final routerProvider = Provider<GoRouter>((ref) {
       ),
       GoRoute(
           path: Routes.editPhase, builder: (_, __) => const EditPhasePage()),
+      GoRoute(
+          path: Routes.deleteData, builder: (_, __) => const DeleteDataPage()),
       GoRoute(
           path: Routes.switchPhase,
           builder: (_, __) => const ChoosePhasePage()),

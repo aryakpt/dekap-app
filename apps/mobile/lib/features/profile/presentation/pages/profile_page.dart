@@ -265,6 +265,14 @@ class _PrivacyCard extends StatelessWidget {
             trailing: Icon(DekapIcons.shieldCheckFill,
                 color: context.dekapColors.success),
           ),
+          FocusRing(
+              child: ListTile(
+            title: Text('Hapus semua data',
+                style: TextStyle(color: context.dekapColors.error)),
+            subtitle: const Text('Hapus permanen dari HP ini'),
+            trailing: const Icon(DekapIcons.caretRight),
+            onTap: () => context.push(Routes.deleteData),
+          )),
         ],
       );
 }

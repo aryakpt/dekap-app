@@ -1,4 +1,5 @@
 import 'package:dekap/core/storage/storage_exception.dart';
+import 'package:dekap/core/widgets/confirm_action.dart';
 import 'package:dekap/design_system/design_system.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -27,28 +28,20 @@ class _StorageErrorPageState extends State<StorageErrorPage> {
   }
 
   Future<void> _confirmErase() async {
-    final ok = await showDialog<bool>(
-      context: context,
-      builder: (context) => AlertDialog(
-        title: const Text('Hapus semua data?'),
-        content: const Text(
-            'Semua data Dekap di HP ini akan dihapus dan tidak bisa dikembalikan.'),
-        actions: [
-          TextButton(
-              onPressed: () => Navigator.pop(context, false),
-              child: const Text('Batal')),
-          FilledButton(
-              style: DekapButtonStyles.destructive(context),
-              onPressed: () => Navigator.pop(context, true),
-              child: const Text('Hapus & mulai ulang')),
-        ],
-      ),
+    final ok = await confirmAction(
+      context,
+      title: 'Hapus semua data?',
+      body: 'Semua data Dekap di HP ini akan dihapus dan tidak bisa '
+          'dikembalikan.',
+      confirm: 'Hapus & mulai ulang',
+      destructive: true,
     );
-    if (ok == true) await _run(widget.onErase);
+    if (ok) await _run(widget.onErase);
   }
 
   @override
   Widget build(BuildContext context) {
+    final eraseFailed = widget.failure == StorageFailure.eraseFailed;
     return Scaffold(
       body: SafeArea(
         child: Center(
@@ -56,23 +49,35 @@ class _StorageErrorPageState extends State<StorageErrorPage> {
             child: EmptyState(
               icon: DekapIcons.shieldCheckFill,
               tint: context.dekapDecor.coral,
-              title: 'Data belum bisa dibuka',
-              message:
-                  'Datamu tersimpan terenkripsi, tetapi Dekap belum bisa membukanya. '
-                  'Coba lagi dulu. Kalau tetap gagal, kamu bisa mulai dari awal.\n\n'
-                  'Kode: ${widget.failure.name}',
-              action: Column(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  FilledButton(
-                      onPressed: _busy ? null : () => _run(widget.onRetry),
-                      child: const Text('Coba lagi')),
-                  const SizedBox(height: DekapSpace.stackSm),
-                  TextButton(
-                      onPressed: _busy ? null : _confirmErase,
-                      child: const Text('Hapus data dan mulai ulang')),
-                ],
-              ),
+              title: eraseFailed
+                  ? 'Data belum terhapus semua'
+                  : 'Data belum bisa dibuka',
+              message: eraseFailed
+                  ? 'Sebagian datamu mungkin masih ada di HP ini. Coba hapus '
+                      'lagi. Kalau tetap gagal, tutup Dekap, buka lagi, lalu '
+                      'ulangi.\n\n'
+                      'Kode: ${widget.failure.name}'
+                  : 'Datamu tersimpan terenkripsi, tetapi Dekap belum bisa membukanya. '
+                      'Coba lagi dulu. Kalau tetap gagal, kamu bisa mulai dari awal.\n\n'
+                      'Kode: ${widget.failure.name}',
+              action: eraseFailed
+                  ? FilledButton(
+                      style: DekapButtonStyles.destructive(context),
+                      onPressed: _busy ? null : () => _run(widget.onErase),
+                      child: const Text('Coba hapus lagi'))
+                  : Column(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        FilledButton(
+                            onPressed:
+                                _busy ? null : () => _run(widget.onRetry),
+                            child: const Text('Coba lagi')),
+                        const SizedBox(height: DekapSpace.stackSm),
+                        TextButton(
+                            onPressed: _busy ? null : _confirmErase,
+                            child: const Text('Hapus data dan mulai ulang')),
+                      ],
+                    ),
             ),
           ),
         ),

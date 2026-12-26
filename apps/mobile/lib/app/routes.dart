@@ -13,6 +13,7 @@ abstract final class Routes {
   static const careTargets = '/log/targets';
   static const profile = '/profile';
   static const editPhase = '/profile/edit';
+  static const deleteData = '/profile/delete';
   static const switchPhase = '/profile/phase';
   static String switchPhaseData(String phase) => '$switchPhase/$phase';
   static const designSystem = '/design-system';

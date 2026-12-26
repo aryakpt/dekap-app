@@ -73,8 +73,10 @@
   - Batasan: paling banyak 60 notifikasi terpasang sekaligus. Suplemen dipasang 30 hari dan target minum 7 hari ke depan, diperpanjang setiap kali aplikasi dibuka.
   - Belum termasuk: ringkasan pengingat yang berubah saat ganti fase, pengingat haid, pengingat perah ASI.
   - [VALIDASI MEDIS]: jadwal imunisasi, teks imunisasi kejar dan bayi prematur, serta jarak waktu pengingat.
-- [ ] T11 — Kurva WHO dan Fenton (F-16, F-20). Butuh izin tertulis untuk pemakaian komersial. Tampilkan lagi tab Grafik.
+- [ ] T11 — Kurva WHO dan Fenton (F-16, F-20). Butuh izin tertulis untuk pemakaian komersial; draf suratnya di [GROWTH_CHART_PERMISSION.md](GROWTH_CHART_PERMISSION.md). Tampilkan lagi tab Grafik.
 - [ ] T12 — Info janin mingguan dan milestone (F-08, F-17, F-21). Butuh sumber isi dari tenaga medis.
+- [ ] T15 — Pemeriksaan medis sebelum rilis. Semua butir [VALIDASI MEDIS] dikumpulkan di [MEDICAL_REVIEW.md](MEDICAL_REVIEW.md).
+  - Selesai bila: setiap bagian sudah diperiksa tenaga medis, koreksinya diterapkan di aplikasi, dan sumber yang belum terverifikasi sudah diganti atau dipastikan.
 - [x] T13 — Ekspor PDF (F-25). Branch `feat/pdf-export`.
   - Selesai bila: PDF bisa dibuat dari Profil, Kenangan, dan layar hapus data; fase, bayi, rentang, dan isi bisa dipilih; berisi identitas, usia sejak lahir dan usia koreksi, ringkasan per hari, rincian, grafik berat, dan disclaimer di setiap halaman; 30 hari jadi ≤10 detik dan ≤5 MB.
   - Privasi: PDF dibuat di HP dan tidak terkunci, jadi peringatannya tampil sebelum dibagikan. Nama file tidak memuat nama bayi. Salinan sementara untuk menu berbagi dihapus saat aplikasi dibuka lagi, sebelum PDF berikutnya, dan saat hapus semua data. Kenangan tidak muncul di daftar fase, dan catatan pribadinya tidak ikut kecuali dicentang.

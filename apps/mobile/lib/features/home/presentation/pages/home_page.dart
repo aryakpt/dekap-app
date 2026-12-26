@@ -310,17 +310,43 @@ class HomePage extends ConsumerWidget {
       {required bool nicu}) {
     VoidCallback open(LogKind kind) =>
         () => context.push(Routes.logKind(kind.name));
-    bool attention(LogKind kind) =>
+    String? attention(LogKind kind) =>
         needsCare(kind, ref.watch(kindLogsProvider(kind)),
-            now: now,
-            weeks: ref.watch(gestationalWeeksProvider),
-            birthDate: ref.watch(babyBirthDateProvider));
+                now: now,
+                weeks: ref.watch(gestationalWeeksProvider),
+                birthDate: ref.watch(babyBirthDateProvider))
+            ? 'Perlu perhatian'
+            : null;
     String latest(LogKind kind) {
       if (ref.watch(timersProvider).containsKey(kind)) return 'Sedang berjalan';
       final logs = ref.watch(kindLogsProvider(kind));
       if (logs.isEmpty) return 'Belum ada catatan';
       final ago = formatLalu(logs.first.at, now);
       return ago[0].toUpperCase() + ago.substring(1);
+    }
+
+    QuickActionTile diaper() {
+      final worrying = ref.watch(stoolAttentionProvider);
+      return QuickActionTile(
+          tint: logTint(context, LogKind.diaper),
+          art: logArt(LogKind.diaper),
+          label: 'Popok',
+          attention: worrying.isEmpty
+              ? null
+              : ref.watch(babiesProvider).length == 1
+                  ? 'Perlu perhatian'
+                  : '${babyNames(worrying)} perlu perhatian',
+          detail: latest(LogKind.diaper),
+          onTap: () {
+            final selected = ref.read(selectedBabyProvider);
+            if (worrying.isNotEmpty &&
+                worrying.every((b) => b.number != selected)) {
+              ref
+                  .read(selectedBabyProvider.notifier)
+                  .select(worrying.first.number);
+            }
+            context.push(Routes.logKind(LogKind.diaper.name));
+          });
     }
 
     return switch (phase) {
@@ -377,6 +403,7 @@ class HomePage extends ConsumerWidget {
               onTap: open(LogKind.supplement)),
         ],
       Phase.melahirkan when nicu => [
+          if (ref.watch(stoolAttentionProvider).isNotEmpty) diaper(),
           for (final kind in const [
             LogKind.pumping,
             LogKind.milkBag,
@@ -416,13 +443,7 @@ class HomePage extends ConsumerWidget {
               label: 'Metode kanguru',
               detail: latest(LogKind.kmc),
               onTap: open(LogKind.kmc)),
-          QuickActionTile(
-              tint: logTint(context, LogKind.diaper),
-              art: logArt(LogKind.diaper),
-              label: 'Popok',
-              attention: attention(LogKind.diaper),
-              detail: latest(LogKind.diaper),
-              onTap: open(LogKind.diaper)),
+          diaper(),
           QuickActionTile(
               tint: logTint(context, LogKind.growth),
               art: logArt(LogKind.growth),
@@ -481,7 +502,7 @@ class _QuickRow extends StatelessWidget {
   List<QuickActionTile> get _ordered => [
         for (final first in const [true, false])
           for (final tile in children)
-            if (tile.attention == first) tile,
+            if ((tile.attention != null) == first) tile,
       ];
 
   @override

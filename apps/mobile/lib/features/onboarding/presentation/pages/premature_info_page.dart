@@ -54,7 +54,7 @@ class _PrematureInfoPageState extends ConsumerState<PrematureInfoPage> {
       hero: Align(
         alignment: Alignment.centerLeft,
         child: IconBubble(
-            icon: Icons.child_care_rounded, tint: d.sage, size: 72, halo: true),
+            icon: Icons.child_care_rounded, tint: d.sage, size: 56, halo: true),
       ),
       title: 'Si kecil tumbuh sesuai waktunya',
       description:
@@ -66,6 +66,7 @@ class _PrematureInfoPageState extends ConsumerState<PrematureInfoPage> {
         DekapSurfaceCard(
           padding: const EdgeInsets.all(DekapSpace.s5),
           child: Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Expanded(
                 child: _Age(
@@ -73,12 +74,12 @@ class _PrematureInfoPageState extends ConsumerState<PrematureInfoPage> {
                     value: today.isBefore(correctedFrom)
                         ? 'Mulai ${formatTanggal(correctedFrom)}'
                         : corrected.label,
-                    color: c.primary,
-                    big: true),
+                    color: c.primary),
               ),
               Container(
                   width: DekapBorderWidth.thin,
                   height: DekapSpace.s12,
+                  margin: const EdgeInsets.only(left: DekapSpace.s3),
                   color: c.border),
               const SizedBox(width: DekapSpace.s4),
               Expanded(
@@ -124,16 +125,11 @@ class _PrematureInfoPageState extends ConsumerState<PrematureInfoPage> {
 }
 
 class _Age extends StatelessWidget {
-  const _Age(
-      {required this.label,
-      required this.value,
-      required this.color,
-      this.big = false});
+  const _Age({required this.label, required this.value, required this.color});
 
   final String label;
   final String value;
   final Color color;
-  final bool big;
 
   @override
   Widget build(BuildContext context) {
@@ -144,9 +140,7 @@ class _Age extends StatelessWidget {
         Text(label,
             style: DekapType.overline.copyWith(color: c.foregroundSubtle)),
         const SizedBox(height: DekapSpace.s1),
-        Text(value,
-            style:
-                (big ? DekapType.h3 : DekapType.title).copyWith(color: color)),
+        Text(value, style: DekapType.bodyStrong.copyWith(color: color)),
       ],
     );
   }
@@ -172,14 +166,14 @@ class _Explain extends StatelessWidget {
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          IconBubble(icon: icon, tint: tint, size: 44),
+          IconBubble(icon: icon, tint: tint, size: 40),
           const SizedBox(width: DekapSpace.s4),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(title,
-                    style: DekapType.bodyStrong.copyWith(color: c.foreground)),
+                    style: DekapType.label.copyWith(color: c.foreground)),
                 const SizedBox(height: DekapSpace.s1),
                 Text(body,
                     style: DekapType.bodySm.copyWith(color: c.foregroundMuted)),

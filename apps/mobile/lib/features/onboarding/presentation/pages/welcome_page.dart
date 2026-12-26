@@ -78,15 +78,14 @@ class WelcomePage extends StatelessWidget {
                         Text(
                           'Catatan dari program hamil sampai si kecil tumbuh',
                           textAlign: TextAlign.center,
-                          style:
-                              DekapType.display.copyWith(color: c.foreground),
+                          style: DekapType.h1.copyWith(color: c.foreground),
                         ),
                         const SizedBox(height: DekapSpace.s3),
                         Text(
                           'Haid, kehamilan, menyusui, dan berat badan bayi di satu tempat. Bayi prematur dihitung dengan usia koreksi.',
                           textAlign: TextAlign.center,
-                          style: DekapType.bodyLg
-                              .copyWith(color: c.foregroundMuted),
+                          style:
+                              DekapType.body.copyWith(color: c.foregroundMuted),
                         ),
                         const SizedBox(height: DekapSpace.s6),
                         Wrap(

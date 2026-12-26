@@ -29,14 +29,15 @@ class PhaseOption extends StatelessWidget {
         borderColor: selected ? style.tint.accent : null,
         child: Row(
           children: [
-            IconBubble(icon: style.icon, tint: style.tint, size: 56),
+            IconBubble(icon: style.icon, tint: style.tint, size: 48),
             const SizedBox(width: DekapSpace.s4),
             Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(phase.label,
-                      style: DekapType.title.copyWith(color: c.foreground)),
+                      style:
+                          DekapType.bodyStrong.copyWith(color: c.foreground)),
                   const SizedBox(height: DekapSpace.s1),
                   Text(style.description,
                       style:

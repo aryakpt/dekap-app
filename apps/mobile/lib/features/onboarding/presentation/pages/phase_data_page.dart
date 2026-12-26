@@ -45,7 +45,7 @@ class _PhaseDataPageState extends ConsumerState<PhaseDataPage> {
           hero: Align(
             alignment: Alignment.centerLeft,
             child: IconBubble(
-                icon: style.icon, tint: style.tint, size: 72, halo: true),
+                icon: style.icon, tint: style.tint, size: 56, halo: true),
           ),
           title: style.formTitle,
           description: style.formDescription,

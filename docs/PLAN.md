@@ -57,7 +57,7 @@
 - [x] T8c — Tombol "Bayi sudah lahir" dan form kelahiran cepat (PRD 6.2 butir 1–2, US-H6). Branch `feat/quick-birth`.
   - Selesai bila: tombol tampil di Beranda hamil sejak minggu ke-20; form hanya meminta tanggal lahir dan jumlah bayi; usia kehamilan dihitung dari perkiraan lahir dan bisa diubah; nama, berat, dan ukuran lahir bisa dilengkapi di Profil; perlu konfirmasi dan bisa dibatalkan 7 hari.
   - Aturan: batas bawah usia kehamilan saat lahir turun dari 22 ke 20 minggu di semua form, supaya kelahiran sejak minggu ke-20 bisa dicatat.
-  - Belum termasuk: ajakan "HPL sudah lewat 7 hari, apakah bayi sudah lahir?", ajakan melengkapi berat lahir di Beranda.
+  - Ajakan saat HPL lewat dan ajakan melengkapi berat lahir ada di T8f.
   - [VALIDASI MEDIS]: batas bawah 20 minggu.
 - [x] T8d — Perbaikan hasil uji menyeluruh di emulator. Branch `fix/e2e-findings`.
   - Selesai bila: akhir onboarding tidak menampilkan layar "Pilih fase dulu"; timer yang berjalan terlihat di Beranda; usia di bawah seminggu ditulis dalam hari; kata di Profil tidak terpotong pada huruf besar; judul dan tombol di Beranda dibaca terpisah oleh pembaca layar.
@@ -76,6 +76,10 @@
 - [x] T8e — Teks keselamatan bayi: tinja hitam dan Hepatitis B untuk bayi kecil. Branch `fix/baby-safety-text`.
   - Selesai bila: tinja hitam setelah usia 3 hari diberi peringatan; Hepatitis B saat lahir untuk berat lahir di bawah 2.000 g mengajak bertanya ke dokter, bukan menulis "sebelum usia 24 jam"; bayi prematur yang beratnya belum diisi mendapat teks serupa.
   - [VALIDASI MEDIS]: batas 3 hari untuk mekonium, terutama pada bayi prematur, dan batas 2.000 g.
+- [x] T8f — Ajakan di Beranda dan perbaikan sumber anjuran (PRD 6.2). Branch `feat/home-prompts`.
+  - Selesai bila: Beranda bertanya apakah bayi sudah lahir sejak HPL lewat 7 hari; Beranda mengajak mengisi berat lahir yang kosong sampai 28 hari setelah lahir; sumber di Pemulihan dan imunisasi bayi prematur sudah dibaca dan cocok dengan teksnya.
+  - Aturan: ajakan berat lahir menunggu pertanyaan NICU dijawab, supaya tidak ada dua pertanyaan sekaligus.
+  - [VALIDASI MEDIS]: anjuran saat HPL lewat 7 hari dan batas perdarahan di Pemulihan.
 - [ ] T11 — Kurva WHO dan Fenton (F-16, F-20). Butuh izin tertulis untuk pemakaian komersial; draf suratnya di [GROWTH_CHART_PERMISSION.md](GROWTH_CHART_PERMISSION.md). Tampilkan lagi tab Grafik.
 - [ ] T12 — Info janin mingguan dan milestone (F-08, F-17, F-21). Butuh sumber isi dari tenaga medis.
 - [ ] T15 — Pemeriksaan medis sebelum rilis. Semua butir [VALIDASI MEDIS] dikumpulkan di [MEDICAL_REVIEW.md](MEDICAL_REVIEW.md).

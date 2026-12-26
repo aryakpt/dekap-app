@@ -87,13 +87,14 @@ Jawaban: ______________________________________________
 | B2 | HPL juga bisa dari USG (usia 4–42 minggu di hasil USG) atau tanggal dari dokter. Semua perubahan HPL dicatat | Teknis | | |
 | B3 | Trimester 1 sampai 13 minggu 6 hari, trimester 2 sampai 27 minggu 6 hari, trimester 3 sejak 28 minggu | ✗ | | |
 | B4 | HPL boleh paling lama 4 minggu lewat, dan usia kehamilan paling lama 44 minggu | Teknis | | |
-| B5 | Kontrol kehamilan "minimal 6 kali selama hamil" | ~ Permenkes 21/2021 [8], sudah dicabut oleh Permenkes 2/2025. Angka terbarunya perlu dipastikan | | |
+| B5 | Kontrol kehamilan "minimal 6 kali selama hamil" | ~ Kemenkes RI, November 2025 [8]. Permenkes 2/2025 tidak menyebut jumlahnya, dan ada rencana menaikkannya menjadi 8 kali | | |
 | B6 | Asam folat, tablet tambah darah, dan vitamin bisa diingatkan tanpa dosis: "Jenis dan dosis mengikuti anjuran bidan atau dokter." | Kebijakan Dekap | | |
 | B7 | Gerakan janin: 10 gerakan dalam 2 jam | ~ Cleveland Clinic, mengutip ACOG [9] | | |
 | B8 | Hitungan dibuka sejak minggu ke-28: "Pola gerakan biasanya baru teratur mulai minggu ke-28" | ✓ Cleveland Clinic [9] | | |
 | B9 | "Pilih saat janin biasanya aktif, lalu duduk atau berbaring miring. Ketuk sekali untuk setiap gerakan." | ✗ | | |
 | B10 | Target tidak tercapai: "Segera hubungi bidan, dokter, atau rumah sakit." | ~ Cleveland Clinic menyarankan memberi tahu tenaga kesehatan [9] | | |
 | B11 | "Kalau gerakan terasa berkurang dari biasanya, jangan menunggu. Segera hubungi bidan atau dokter." | ~ Cleveland Clinic [9] | | |
+| B12 | HPL lewat 7 hari atau lebih: "Kalau belum lahir, tanyakan ke bidan atau dokter kapan kamu perlu diperiksa lagi." | Kebijakan Dekap | | |
 
 ## C. Kontraksi dan kelahiran
 
@@ -120,6 +121,7 @@ Jawaban: ______________________________________________
 | D7 | Orang tua ditanya apakah bayi masih dirawat bila lahir sebelum 32 minggu atau di bawah 1.500 g, dan usianya di bawah 6 bulan | ✗ | | |
 | D8 | Selama dirawat: "Tanyakan ke perawat apakah [metode kanguru] sudah bisa dimulai dan bagaimana caranya." | Kebijakan Dekap | | |
 | D9 | Target minum (ml per hari atau ml per kg) dan target metode kanguru hanya diisi dari instruksi dokter atau bidan | Kebijakan Dekap | | |
+| D10 | Berat lahir kosong, sampai 28 hari setelah lahir: "Berat lahir bisa memengaruhi waktu vaksin Hepatitis B pertama." | ✓ Canadian Immunization Guide [2] | | |
 
 ## E. ASI perah, popok, dan berat badan
 
@@ -159,7 +161,7 @@ Jadwal diambil dari lampiran Kepmenkes HK.01.07/MENKES/1098/2024 [1] dan sudah d
 
 | No | Aturan dan teks | Sumber | Hasil | Koreksi |
 | --- | --- | --- | --- | --- |
-| F10 | "Jadwal bayi prematur memakai usia sejak lahir. Tanyakan ke dokter anak kalau tanggalnya perlu disesuaikan." | ✓ Isinya cocok dengan Canadian Immunization Guide [2]. Di aplikasi tertulis Canadian Paediatric Society, yang halamannya tidak bisa dibuka | | |
+| F10 | "Jadwal bayi prematur memakai usia sejak lahir. Tanyakan ke dokter anak kalau tanggalnya perlu disesuaikan." | ✓ Canadian Immunization Guide [2] | | |
 | F11 | Hepatitis B lewat 1 hari dan belum dicatat: "Dijadwalkan saat lahir. Tanyakan ke rumah sakit apakah sudah diberikan" | Kebijakan Dekap | | |
 | F12 | Ditandai belum lengkap 1 bulan setelah jadwal: "Kalau ada imunisasi yang memang terlewat, tanyakan imunisasi kejar ke posyandu, puskesmas, atau dokter anak." | ~ Kepmenkes 1098/2024 | | |
 | F13 | Pengingat 3 hari sebelum dan pada hari jadwal, pukul 09.00 | Teknis | | |
@@ -173,15 +175,15 @@ Judul daftar di aplikasi: "Segera ke dokter kalau ada". Daftar ini tampil bila k
 
 | No | Yang ditampilkan Dekap | Sumber | Hasil | Koreksi |
 | --- | --- | --- | --- | --- |
-| P1 | "Satu pembalut penuh setiap jam, selama lebih dari 2 jam" | ~ Panduan Alberta, Kanada [12] | | |
-| P2 | "Demam 38 °C atau lebih" | ~ Panduan rumah sakit. MedlinePlus menyebut demam tanpa angka [13] | | |
-| P3 | "Nyeri perut bawah yang berat" | ~ Panduan rumah sakit | | |
-| P4 | "Cairan dari vagina berbau tidak sedap" | ✓ MedlinePlus [13] | | |
-| P5 | "Nyeri dada, sesak napas, atau hampir pingsan" | ✗ | | |
+| P1 | "Perdarahan yang memenuhi satu pembalut atau lebih dalam 1 jam" | ✓ CDC [12]. Panduan lain memakai 2 jam berturut-turut | | |
+| P2 | "Demam 38 °C atau lebih" | ✓ CDC [12] | | |
+| P3 | "Nyeri perut bawah yang berat" | ✓ CDC [12] | | |
+| P4 | "Cairan dari vagina berbau tidak sedap" | ✓ CDC [12] dan MedlinePlus [13] | | |
+| P5 | "Nyeri dada, sesak napas, atau hampir pingsan" | ~ CDC [12] menyebut pingsan | | |
 | P6 | "Healing119 dari Kementerian Kesehatan menerima telepon 24 jam dan gratis. Tekan 119, lalu pilih 8." | ~ Kemenkes RI [14]. Situs Healing119 menyebut nomor ini untuk darurat bunuh diri | | |
 | P7 | "Istirahatlah sebanyak yang kamu perlukan. Tidak ada yang harus diisi di sini." Tidak ada ajakan mencoba hamil lagi | Kebijakan Dekap | | |
 
-Di aplikasi, P1–P5 mencantumkan MSD Manual dan National Institutes of Health sebagai sumber. Halaman MSD Manual tidak bisa dibuka saat diperiksa ulang, jadi sumbernya perlu dipastikan sebelum rilis.
+CDC menulis tanda-tanda ini untuk masa hamil dan sampai 1 tahun setelah melahirkan, dan tidak khusus menyebut keguguran. Apakah batas tampil 6 minggu di Dekap perlu diperpanjang? ______________________________
 
 ## Belum ada di Dekap
 
@@ -221,10 +223,10 @@ ______________________________________________________________
 5. [NHS: kesuburan dalam siklus haid](https://www.nhs.uk/conditions/periods/fertility-in-the-menstrual-cycle/)
 6. [Wilcox dkk., BMJ 2000: waktu masa subur](https://pubmed.ncbi.nlm.nih.gov/11082086/). Penelitian ini juga menunjukkan bahwa masa subur sering tidak jatuh di hari yang diperkirakan.
 7. [WHO: asam folat](https://www.who.int/tools/elena/interventions/folate-periconceptional)
-8. [Permenkes 21/2021](https://peraturan.bpk.go.id/Details/314519/permenkes-no-21-tahun-2021)
+8. [Kemenkes RI: pemeriksaan kehamilan, November 2025](https://www.kemkes.go.id/id/perawatan-antenatal-di-jawa-tengah-hampir-setara-negara-maju-8-kali-pemeriksaan)
 9. [Cleveland Clinic: menghitung gerakan janin](https://my.clevelandclinic.org/health/articles/23497-kick-counts)
 10. [American Academy of Pediatrics: usia koreksi](https://www.healthychildren.org/English/ages-stages/baby/preemie/Pages/Corrected-Age-For-Preemies.aspx)
 11. [WHO: kelahiran prematur](https://www.who.int/news-room/fact-sheets/detail/preterm-birth)
-12. [Alberta Health Services: setelah keguguran](https://myhealth.alberta.ca/after-your-miscarriage/your-physical-health)
+12. [CDC: tanda bahaya pada ibu](https://www.cdc.gov/hearher/maternal-warning-signs/index.html)
 13. [MedlinePlus: keguguran](https://medlineplus.gov/ency/article/001488.htm)
 14. [Healing119](https://healing119.id/) dan [tanya jawab Healing119 dari Kemenkes](https://kesprimkom.kemkes.go.id/assets/uploads/contents/others/FAQ_Cegah_Bunuh_Diri%2C_Dukung_Kesehatan_Jiwa__Kenali_Layanan_Healing119.id.pdf)

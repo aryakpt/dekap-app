@@ -30,19 +30,22 @@ class InsightSection extends StatelessWidget {
         children: [
           for (final (i, insight) in insights.indexed) ...[
             if (i > 0) Divider(height: DekapSpace.s8, color: c.border),
-            Row(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                ArtBubble(insight.art, color: insight.tint.background),
-                const SizedBox(width: DekapSpace.s4),
-                Expanded(
-                  child: _InsightText(
-                      insight: insight,
-                      titleStyle:
-                          i == 0 ? DekapType.title : DekapType.bodyStrong,
-                      color: c.foregroundMuted),
-                ),
-              ],
+            Semantics(
+              container: true,
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  ArtBubble(insight.art, color: insight.tint.background),
+                  const SizedBox(width: DekapSpace.s4),
+                  Expanded(
+                    child: _InsightText(
+                        insight: insight,
+                        titleStyle:
+                            i == 0 ? DekapType.title : DekapType.bodyStrong,
+                        color: c.foregroundMuted),
+                  ),
+                ],
+              ),
             ),
           ],
         ],

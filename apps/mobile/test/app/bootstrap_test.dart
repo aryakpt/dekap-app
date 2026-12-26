@@ -7,6 +7,7 @@ import 'package:dekap/core/storage/local_stores.dart';
 import 'package:dekap/core/storage/storage_exception.dart';
 import 'package:dekap/design_system/design_system.dart';
 import 'package:flutter/rendering.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:dekap/features/onboarding/data/datasources/onboarding_local_datasource.dart';
@@ -52,6 +53,17 @@ Future<void> _openDeletePage(WidgetTester tester) async {
 const _error = StorageException(StorageFailure.keyMissing);
 
 void main() {
+  testWidgets('bilah status transparan sejak layar pembuka', (tester) async {
+    final opening = Completer<LocalStores>();
+    await tester
+        .pumpWidget(Bootstrap(open: () => opening.future, erase: () async {}));
+    await tester.pump();
+    expect(find.byType(SplashPage), findsOneWidget);
+    expect(SystemChrome.latestStyle?.statusBarColor, const Color(0x00000000));
+    opening.complete(_stores());
+    await tester.pumpAndSettle();
+  });
+
   testWidgets('penyimpanan terbuka langsung masuk aplikasi', (tester) async {
     await tester
         .pumpWidget(Bootstrap(open: () async => _stores(), erase: () async {}));

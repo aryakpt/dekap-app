@@ -381,4 +381,31 @@ void main() {
     expect(metric.didExceedMaxLines, isFalse);
     expect(metric.size.width, greaterThan(metric.size.height * 0.8));
   });
+
+  testWidgets('tiap info di Beranda dibaca terpisah', (tester) async {
+    final handle = tester.ensureSemantics();
+    await _pump(tester, PregnancyData(lmp: DateTime(2026, 7, 6)));
+    final first = tester.getSemantics(find.text('Kontrol kehamilan')).label;
+    final second = tester.getSemantics(find.text('Buku KIA')).label;
+    expect(first, startsWith('Kontrol kehamilan'));
+    expect(first, contains('Sumber: Kemenkes RI'));
+    expect(first, isNot(contains('Buku KIA')));
+    expect(second, startsWith('Buku KIA'));
+    handle.dispose();
+  });
+
+  for (final (mode, icons) in [
+    (Brightness.light, Brightness.dark),
+    (Brightness.dark, Brightness.light),
+  ]) {
+    testWidgets('bilah status tanpa lapisan warna, mode ${mode.name}',
+        (tester) async {
+      tester.platformDispatcher.platformBrightnessTestValue = mode;
+      await _pump(tester, PregnancyData(lmp: DateTime(2026, 7, 6)));
+      final style = SystemChrome.latestStyle!;
+      expect(style.statusBarColor, Colors.transparent);
+      expect(style.statusBarIconBrightness, icons);
+      expect(style.statusBarBrightness, mode);
+    });
+  }
 }

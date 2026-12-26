@@ -101,6 +101,7 @@ class _BootstrapState extends State<Bootstrap> {
       debugShowCheckedModeBanner: false,
       theme: DekapTheme.light,
       darkTheme: DekapTheme.dark,
+      builder: DekapStatusBar.builder,
       home: _erasing
           ? const ErasingPage()
           : failure == null

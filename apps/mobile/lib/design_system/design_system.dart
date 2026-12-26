@@ -7,6 +7,7 @@ export 'package:dekap/design_system/components/dekap_mark.dart';
 export 'package:dekap/design_system/components/dekap_nav_bar.dart';
 export 'package:dekap/design_system/components/dekap_progress_bar.dart';
 export 'package:dekap/design_system/components/dekap_segmented.dart';
+export 'package:dekap/design_system/components/dekap_status_bar.dart';
 export 'package:dekap/design_system/components/dekap_surface_card.dart';
 export 'package:dekap/design_system/components/empty_state.dart';
 export 'package:dekap/design_system/components/fade_slide_in.dart';

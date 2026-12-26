@@ -24,11 +24,11 @@ Sumber diperiksa pada 26 Desember 2026. Tautannya ada di bagian akhir.
 
 ## Perlu dijawab lebih dulu
 
-**1. Hepatitis B saat lahir untuk bayi di bawah 2.000 g.** Dekap menampilkan "Diberikan sebelum usia 24 jam" untuk semua bayi, sesuai jadwal Kemenkes [1]. Pedoman Kanada menunda dosis ini sampai bayi mencapai 2.000 g atau pulang dari rumah sakit, bila ibunya HBsAg negatif [2]. Ringkasan pencarian menyebut IDAI juga menganjurkan penundaan. Teks apa yang tepat untuk bayi kecil?
+**1. Hepatitis B saat lahir untuk bayi di bawah 2.000 g.** Dekap menampilkan "Diberikan sebelum usia 24 jam", sesuai jadwal Kemenkes [1]. Untuk berat lahir di bawah 2.000 g, teksnya "waktunya bisa berbeda. Segera tanyakan ke dokter." Pedoman Kanada menunda dosis ini sampai bayi mencapai 2.000 g atau pulang dari rumah sakit, bila ibunya HBsAg negatif [2]. Bila ibunya HBsAg positif, vaksin dan imunoglobulin tetap diberikan dalam 12 jam. Ringkasan pencarian menyebut IDAI juga menganjurkan penundaan. Apakah teks dan batas beratnya sudah tepat?
 
 Jawaban: ______________________________________________
 
-**2. Tinja hitam.** Dekap memberi peringatan untuk tinja merah dan pucat atau putih, tetapi tidak untuk tinja hitam. American Academy of Pediatrics menyarankan tinja hitam juga dibicarakan dengan dokter, kecuali mekonium di hari-hari pertama [3]. Mulai usia berapa hari tinja hitam perlu diberi peringatan?
+**2. Tinja hitam.** Dekap memberi peringatan untuk tinja hitam sejak bayi berusia 4 hari. American Academy of Pediatrics menyarankan tinja hitam juga dibicarakan dengan dokter, kecuali mekonium di awal kehidupan [3], tetapi tidak menyebut batas harinya. Angka 3 hari adalah pilihan sementara kami. Berapa batas yang tepat, dan apakah berbeda untuk bayi prematur?
 
 Jawaban: ______________________________________________
 
@@ -131,6 +131,7 @@ Jawaban: ______________________________________________
 | E4 | Untuk ASI yang diantar: "Ikuti aturan simpan dari rumah sakit. Batasnya bisa lebih pendek daripada di sini." | Kebijakan Dekap | | |
 | E5 | Pengingat 1 hari sebelum kedaluwarsa (kulkas dan freezer) atau 1 jam sebelumnya (suhu ruang dan ASI cair) | Teknis | | |
 | E6 | Tinja merah atau pucat/putih: "perlu diperiksa. Segera hubungi bidan atau dokter." | ~ American Academy of Pediatrics [3] | | |
+| E6a | Tinja hitam: "setelah usia 3 hari perlu diperiksa. Segera hubungi bidan atau dokter. Beri tahu juga kalau bayi minum zat besi." | ~ American Academy of Pediatrics [3], tanpa batas hari | | |
 | E7 | Jumlah popok basah dan kotor dalam 24 jam ditampilkan tanpa penilaian. Tidak ada peringatan kalau popok basah sedikit | ✗ | | |
 | E8 | Berat dicek ulang bila di bawah 400 g, di atas 25.000 g, turun lebih dari 15%, atau naik lebih dari 50% dari catatan sebelumnya. Pesannya hanya untuk salah ketik, bukan peringatan medis | Teknis | | |
 | E9 | "Perubahan berat bayi perlu dibaca bersama tenaga kesehatan." | Kebijakan Dekap | | |
@@ -146,7 +147,7 @@ Jadwal diambil dari lampiran Kepmenkes HK.01.07/MENKES/1098/2024 [1] dan sudah d
 
 | No | Usia | Imunisasi di Dekap | Sumber | Hasil | Koreksi |
 | --- | --- | --- | --- | --- | --- |
-| F1 | Saat lahir | Hepatitis B | ✓ | | |
+| F1 | Saat lahir | Hepatitis B. Untuk berat lahir di bawah 2.000 g, lihat pertanyaan 1 | ✓ | | |
 | F2 | 1 bulan | BCG, polio tetes (OPV) 1 | ✓ OPV 1 boleh usia 0–1 bulan | | |
 | F3 | 2 bulan | DPT-HB-Hib 1, OPV 2, PCV 1, rotavirus 1 | ✓ | | |
 | F4 | 3 bulan | DPT-HB-Hib 2, OPV 3, PCV 2, rotavirus 2 | ✓ | | |

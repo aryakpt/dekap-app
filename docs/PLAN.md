@@ -73,6 +73,9 @@
   - Batasan: paling banyak 60 notifikasi terpasang sekaligus. Suplemen dipasang 30 hari dan target minum 7 hari ke depan, diperpanjang setiap kali aplikasi dibuka.
   - Belum termasuk: ringkasan pengingat yang berubah saat ganti fase, pengingat haid, pengingat perah ASI.
   - [VALIDASI MEDIS]: jadwal imunisasi, teks imunisasi kejar dan bayi prematur, serta jarak waktu pengingat.
+- [x] T8e — Teks keselamatan bayi: tinja hitam dan Hepatitis B untuk bayi kecil. Branch `fix/baby-safety-text`.
+  - Selesai bila: tinja hitam setelah usia 3 hari diberi peringatan; Hepatitis B saat lahir untuk berat lahir di bawah 2.000 g mengajak bertanya ke dokter, bukan menulis "sebelum usia 24 jam"; bayi prematur yang beratnya belum diisi mendapat teks serupa.
+  - [VALIDASI MEDIS]: batas 3 hari untuk mekonium, terutama pada bayi prematur, dan batas 2.000 g.
 - [ ] T11 — Kurva WHO dan Fenton (F-16, F-20). Butuh izin tertulis untuk pemakaian komersial; draf suratnya di [GROWTH_CHART_PERMISSION.md](GROWTH_CHART_PERMISSION.md). Tampilkan lagi tab Grafik.
 - [ ] T12 — Info janin mingguan dan milestone (F-08, F-17, F-21). Butuh sumber isi dari tenaga medis.
 - [ ] T15 — Pemeriksaan medis sebelum rilis. Semua butir [VALIDASI MEDIS] dikumpulkan di [MEDICAL_REVIEW.md](MEDICAL_REVIEW.md).

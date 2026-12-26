@@ -43,6 +43,8 @@ dependencies:
   url_launcher: ^6.3.3
   flutter_local_notifications: ^23.2.0
   timezone: ^0.11.2
+  pdf: ^3.14.0
+  printing: ^6.0.0
 dev_dependencies:
   flutter_test:
     sdk: flutter
@@ -80,6 +82,7 @@ flutter:
 
   assets:
     - assets/fonts/phosphor/LICENSE
+    - assets/fonts/roboto/
 
 hooks:
   user_defines:

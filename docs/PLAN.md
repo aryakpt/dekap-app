@@ -48,7 +48,6 @@
   - [VALIDASI MEDIS]: batas isian USG 4–42 minggu, HPL paling lama 4 minggu lewat, dan teks peralihan usia koreksi.
 - [x] T8 — Kehamilan berakhir, mode Pemulihan, Kenangan, batalkan ganti fase 7 hari, selesai menyusui (F-24, PRD 6.1). Branch `feat/pregnancy-ended`.
   - Selesai bila: kehamilan atau bayi bisa ditutup lewat Ganti fase dengan tanggal dan catatan opsional; Beranda Pemulihan tidak memuat info janin, bayi, atau ajakan hamil lagi; data masuk Kenangan yang terpisah dari Riwayat dan bisa dihapus permanen lewat dua langkah; ganti fase bisa dibatalkan sampai 7 hari; selesai menyusui menyembunyikan catatan menyusui dan perah ASI, stok tampil sampai habis.
-  - Belum termasuk: ekspor Kenangan (T13).
   - [VALIDASI MEDIS]: daftar tanda bahaya di Pemulihan, batas tampilnya sampai 6 minggu setelah melahirkan, dan rujukan Healing119.
 - [ ] T8b — Tampilan bayi di NICU dan tombol "Bayi sudah pulang" (PRD 6.2).
 - [x] T9 — Profil per bayi kembar (F-02, PRD 6.3). Branch `feat/twin-profiles`.
@@ -64,7 +63,11 @@
   - [VALIDASI MEDIS]: jadwal imunisasi, teks imunisasi kejar dan bayi prematur, serta jarak waktu pengingat.
 - [ ] T11 — Kurva WHO dan Fenton (F-16, F-20). Butuh izin tertulis untuk pemakaian komersial. Tampilkan lagi tab Grafik.
 - [ ] T12 — Info janin mingguan dan milestone (F-08, F-17, F-21). Butuh sumber isi dari tenaga medis.
-- [ ] T13 — Ekspor PDF (F-25). Paket PDF sudah diizinkan.
+- [x] T13 — Ekspor PDF (F-25). Branch `feat/pdf-export`.
+  - Selesai bila: PDF bisa dibuat dari Profil, Kenangan, dan layar hapus data; fase, bayi, rentang, dan isi bisa dipilih; berisi identitas, usia sejak lahir dan usia koreksi, ringkasan per hari, rincian, grafik berat, dan disclaimer di setiap halaman; 30 hari jadi ≤10 detik dan ≤5 MB.
+  - Privasi: PDF dibuat di HP dan tidak terkunci, jadi peringatannya tampil sebelum dibagikan. Nama file tidak memuat nama bayi. Salinan sementara untuk menu berbagi dihapus saat aplikasi dibuka lagi, sebelum PDF berikutnya, dan saat hapus semua data. Kenangan tidak muncul di daftar fase, dan catatan pribadinya tidak ikut kecuali dicentang.
+  - Berbeda dari PRD: grafik hanya memuat angka yang dicatat, tanpa kurva WHO atau Fenton (menunggu T11). Stok ASI perah tidak dicetak.
+  - Belum termasuk: unduh data JSON (NFR-S7), batas 1 kali ekspor untuk versi gratis, event `pdf_exported`, janji kontrol di PDF.
 - [x] T14 — Hapus semua data di HP (bagian lokal F-27). Branch `feat/delete-local-data`.
   - Selesai bila: menu ada di Profil bagian Privasi; konfirmasi dua langkah menyebut apa saja yang terhapus; database, kunci enkripsi, dan salinan lama ikut terhapus; aplikasi kembali ke layar awal; penghapusan yang gagal di tengah memberi tahu dan bisa dicoba lagi.
-  - Di luar scope: ekspor sebelum hapus (T13), hapus akun di server.
+  - Di luar scope: hapus akun di server.

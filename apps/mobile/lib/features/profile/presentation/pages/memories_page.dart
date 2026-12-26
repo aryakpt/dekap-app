@@ -1,3 +1,4 @@
+import 'package:dekap/app/routes.dart';
 import 'package:dekap/core/clinical/clinical_dates.dart';
 import 'package:dekap/core/utils/formatters.dart';
 import 'package:dekap/core/widgets/confirm_action.dart';
@@ -14,6 +15,7 @@ import 'package:dekap/features/onboarding/presentation/providers/onboarding_prov
 import 'package:dekap/features/profile/presentation/providers/profile_providers.dart';
 import 'package:dekap/features/profile/presentation/widgets/phase_details.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 class MemoriesPage extends ConsumerWidget {
@@ -88,6 +90,10 @@ class _MemoryCardState extends ConsumerState<_MemoryCard> {
                 child: Text(_shown == 0
                     ? 'Buka ${logs.length} catatan harian'
                     : 'Tampilkan lebih banyak')),
+          TextButton(
+              onPressed: () =>
+                  context.push(Routes.report, extra: loss.closedAt),
+              child: const Text('Simpan sebagai PDF')),
           TextButton(
               style: DekapButtonStyles.destructiveText(context),
               onPressed: _deleting ? null : () => _delete(loss, logs.length),

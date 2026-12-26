@@ -4,6 +4,7 @@ import 'package:dekap/core/widgets/confirm_action.dart';
 import 'package:dekap/core/widgets/try_save.dart';
 import 'package:dekap/design_system/design_system.dart';
 import 'package:dekap/features/logbook/domain/entities/log_entry.dart';
+import 'package:dekap/features/logbook/domain/usecases/contraction_pattern.dart';
 import 'package:dekap/features/logbook/domain/usecases/daily_summary.dart';
 import 'package:dekap/features/logbook/presentation/providers/logbook_providers.dart';
 import 'package:dekap/features/logbook/presentation/widgets/log_scaffold.dart';
@@ -30,16 +31,15 @@ class LogHistory extends ConsumerStatefulWidget {
 
 class _LogHistoryState extends ConsumerState<LogHistory> {
   static const _page = 20;
-  static const _maxGap = Duration(hours: 2);
   int _shown = _page;
 
-  /// Jarak antar kontraksi dihitung dari mulai ke mulai.
   Duration? _gapBefore(int i) {
-    if (widget.entries[i] is! Contraction || i + 1 >= widget.entries.length) {
-      return null;
-    }
-    final gap = widget.entries[i].at.difference(widget.entries[i + 1].at);
-    return gap > _maxGap ? null : gap;
+    if (i + 1 >= widget.entries.length) return null;
+    return switch ((widget.entries[i], widget.entries[i + 1])) {
+      (final Contraction later, final Contraction earlier) =>
+        contractionGap(later, earlier),
+      _ => null,
+    };
   }
 
   @override

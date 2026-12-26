@@ -8,12 +8,14 @@ class PhaseSuggestion {
     this.cycleLength,
     this.baby,
     this.pregnancyLmp,
+    this.dueDateBasis,
   });
 
   final DateTime? date;
   final int? cycleLength;
   final BabyData? baby;
   final DateTime? pregnancyLmp;
+  final DueDateBasis? dueDateBasis;
 }
 
 PhaseSuggestion suggestPhaseData(OnboardingProfile current, Phase target,
@@ -28,10 +30,13 @@ PhaseSuggestion suggestPhaseData(OnboardingProfile current, Phase target,
         cycleLength: last.cycleLength,
       );
     case Phase.hamil:
-      final lmp = current.promil?.lastPeriodStart ??
-          (current.lastDataOf(Phase.hamil) as PregnancyData?)?.lmp;
+      final basis = switch (current.promil?.lastPeriodStart) {
+        final lmp? => DueDateBasis.lastPeriod(lmp),
+        null => (current.lastDataOf(Phase.hamil) as PregnancyData?)?.basis,
+      };
       return PhaseSuggestion(
-          date: validateLmp(lmp, today: today) == null ? lmp : null);
+          dueDateBasis:
+              validateLmp(basis?.lmp, today: today) == null ? basis : null);
     case Phase.melahirkan:
       if (current.pregnancy case final pregnancy?) {
         return PhaseSuggestion(pregnancyLmp: pregnancy.lmp);

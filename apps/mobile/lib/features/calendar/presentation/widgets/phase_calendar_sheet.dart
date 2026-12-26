@@ -16,6 +16,7 @@ import 'package:dekap/features/logbook/domain/usecases/daily_summary.dart';
 import 'package:dekap/features/logbook/presentation/providers/logbook_providers.dart';
 import 'package:dekap/features/logbook/presentation/widgets/log_style.dart';
 import 'package:dekap/features/onboarding/domain/entities/onboarding_profile.dart';
+import 'package:dekap/features/onboarding/domain/usecases/corrected_age_policy.dart';
 import 'package:dekap/features/onboarding/presentation/providers/onboarding_providers.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -209,7 +210,8 @@ class _DayDetail extends StatelessWidget {
       return ('Si kecil belum lahir pada tanggal ini.', [born]);
     }
     final months = completedMonthOn(data.birthDate, day);
-    final correctedFrom = correctedStartOf(data);
+    final correctedFrom =
+        usesCorrectedAge(data, day) ? correctedStartOf(data) : null;
     final started = correctedFrom != null && !day.isBefore(correctedFrom);
     return (
       [

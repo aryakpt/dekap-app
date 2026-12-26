@@ -426,7 +426,7 @@ void main() {
     await app.tapText('Simpan');
     await app.open(Routes.logKind('testResult'));
     await app.tapText('Ganti ke fase Hamil');
-    expect(find.text('Kapan haid terakhirmu?'), findsOneWidget);
+    expect(find.text('Kapan perkiraan lahirnya?'), findsOneWidget);
   });
 
   for (final (name, data) in [

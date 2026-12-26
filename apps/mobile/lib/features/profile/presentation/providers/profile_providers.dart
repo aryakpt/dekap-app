@@ -26,7 +26,11 @@ class ProfileActions {
       _ref.read(savedProfileProvider.notifier).set(profile);
 
   Future<void> updateData(PhaseData data) async =>
-      _publish(await _ref.read(updatePhaseDataProvider)(_current, data));
+      _publish(await _ref.read(updatePhaseDataProvider)(_current, data,
+          today: _ref.read(todayProvider)));
+
+  Future<void> keepCorrectedAge(bool keep) =>
+      updateData(_current.baby!.withCorrectedAfterLimit(keep));
 
   Future<void> switchTo(PhaseData data) async =>
       _publish(await _ref.read(switchPhaseProvider)(_current, data,

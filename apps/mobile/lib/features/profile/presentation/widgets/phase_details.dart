@@ -8,8 +8,8 @@ List<(String, String)> phaseDetails(PhaseData data) => switch (data) {
           ('Panjang siklus', '${data.cycleLength} hari'),
         ],
       PregnancyData() => [
-          ('Haid terakhir (HPHT)', formatTanggal(data.lmp)),
           ('Perkiraan lahir (HPL)', formatTanggal(data.dueDate)),
+          ('Dihitung dari', basisLabel(data.basis)),
         ],
       BabyData() => [
           ('Tanggal lahir', formatTanggal(data.birthDate)),
@@ -26,6 +26,13 @@ List<(String, String)> phaseDetails(PhaseData data) => switch (data) {
             ('Lingkar kepala', '${formatUkuran(data.headCircumferenceCm)} cm'),
           if (data.babyCount > 1) ('Jumlah bayi', 'Kembar ${data.babyCount}'),
         ],
+    };
+
+String basisLabel(DueDateBasis basis) => switch (basis.source) {
+      DueDateSource.lastPeriod => 'Haid terakhir ${formatTanggal(basis.lmp)}',
+      DueDateSource.ultrasound =>
+        'USG ${formatTanggal(basis.scanDate!)}, usia ${basis.scanAge!.label}',
+      DueDateSource.provider => 'Tanggal dari dokter atau bidan',
     };
 
 String phaseSummary(PhaseData data) => switch (data) {

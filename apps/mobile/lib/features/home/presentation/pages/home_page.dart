@@ -19,6 +19,7 @@ import 'package:dekap/features/logbook/presentation/providers/logbook_providers.
 import 'package:dekap/features/logbook/presentation/widgets/clock_builder.dart';
 import 'package:dekap/features/logbook/presentation/widgets/log_style.dart';
 import 'package:dekap/features/onboarding/domain/entities/onboarding_profile.dart';
+import 'package:dekap/features/onboarding/domain/usecases/corrected_age_policy.dart';
 import 'package:dekap/features/onboarding/presentation/providers/onboarding_providers.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -100,7 +101,8 @@ class HomePage extends ConsumerWidget {
             const SizedBox(height: DekapSpace.s3),
             _inset(FadeSlideIn(
                 order: 2,
-                child: InsightSection(insights: _insights(context, profile)))),
+                child: InsightSection(
+                    insights: _insights(context, profile, today)))),
             const SizedBox(height: DekapSpace.s6),
             const Padding(
               padding: EdgeInsets.symmetric(horizontal: DekapSpace.s5),
@@ -143,7 +145,8 @@ class HomePage extends ConsumerWidget {
         };
   }
 
-  List<Insight> _insights(BuildContext context, OnboardingProfile profile) {
+  List<Insight> _insights(
+      BuildContext context, OnboardingProfile profile, DateTime today) {
     final d = context.dekapDecor;
     switch (profile.phase) {
       case Phase.promil:
@@ -182,14 +185,15 @@ class HomePage extends ConsumerWidget {
         final premature = profile.baby!.isPremature;
         return [
           if (premature) ...[
-            Insight(
-                tint: d.lilac,
-                art: DekapArt.baby,
-                title: 'Apa itu usia koreksi?',
-                body: 'Usia yang dihitung dari perkiraan lahir, bukan dari '
-                    'tanggal lahir. Dipakai untuk menilai perkembangan sampai '
-                    'usia 2 tahun.',
-                source: 'American Academy of Pediatrics'),
+            if (usesCorrectedAge(profile.baby!, today))
+              Insight(
+                  tint: d.lilac,
+                  art: DekapArt.baby,
+                  title: 'Apa itu usia koreksi?',
+                  body: 'Usia yang dihitung dari perkiraan lahir, bukan dari '
+                      'tanggal lahir. Dipakai untuk menilai perkembangan sampai '
+                      'usia 2 tahun.',
+                  source: 'American Academy of Pediatrics'),
             Insight(
                 tint: d.coral,
                 art: DekapArt.kangaroo,

@@ -71,7 +71,7 @@ final activeLogsProvider = Provider<List<LogEntry>>((ref) {
   final data = ref.watch(savedProfileProvider)?.data;
   final entries = ref.watch(logbookProvider);
   final since = switch (data) {
-    PregnancyData(:final lmp) => lmp,
+    PregnancyData(:final earliestStart) => earliestStart,
     BabyData(:final birthDate) => birthDate,
     _ => null,
   };

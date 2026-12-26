@@ -7,6 +7,8 @@ class WeeksDays {
   final int weeks;
   final int days;
 
+  int get totalDays => weeks * 7 + days;
+
   String get label => days == 0 ? '$weeks minggu' : '$weeks minggu $days hari';
 
   @override
@@ -32,8 +34,17 @@ int daysBetween(DateTime from, DateTime to) =>
 DateTime addDays(DateTime date, int days) =>
     DateTime(date.year, date.month, date.day + days);
 
+/// Tanggal 31 jatuh di hari terakhir pada bulan yang lebih pendek.
+DateTime addMonths(DateTime date, int months) {
+  final lastDay = DateTime(date.year, date.month + months + 1, 0).day;
+  return DateTime(
+      date.year, date.month + months, date.day > lastDay ? lastDay : date.day);
+}
+
 DateTime dueDateFromLmp(DateTime lmp) =>
     DateTime(lmp.year, lmp.month, lmp.day + pregnancyDays);
+
+DateTime lmpFromDueDate(DateTime dueDate) => addDays(dueDate, -pregnancyDays);
 
 WeeksDays gestationalAge(DateTime lmp, {required DateTime today}) =>
     WeeksDays.fromDays(daysBetween(lmp, today));

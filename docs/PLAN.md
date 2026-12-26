@@ -40,7 +40,7 @@
   - Belum termasuk: notifikasi (F-05, F-11, F-14, F-23), tombol panggil kontak darurat (F-09), target gerakan janin yang bisa diatur.
   - [VALIDASI MEDIS]: batas 10 gerakan/2 jam, pola 5-1-1, batas simpan ASIP segar dan cair, warna tinja yang perlu diperiksa, isi daftar persiapan hamil, dan peringatan kontraksi sebelum 37 minggu (tanda "Perlu perhatian" muncul bila ada 2 kontraksi berjarak paling lama 1 jam dalam 24 jam terakhir).
 - [x] T6b — Perbaikan audit anti-slop: kontrol bisa dipakai dengan keyboard, sumber anjuran kesehatan, latar lebih tenang, `docs/DESIGN.md`. Branch `fix/anti-slop-audit`.
-  - Tab Grafik dan Jadwal disembunyikan sampai T11 dan T10 selesai.
+  - Tab Grafik disembunyikan sampai T11 selesai. Tab Jadwal tampil lagi sejak T10.
   - Sakelar izin analytics disembunyikan sampai ada data yang dikirim. Saat fitur itu dibuat, minta izin ulang ke semua pengguna.
   - [VALIDASI MEDIS]: isi dan sumber anjuran di Beranda, layar prematur, dan stok ASI perah.
 - [x] T7 — HPL dari USG, koreksi manual, dan riwayat perubahan (F-07); batas usia koreksi 24 bulan (F-19). Branch `feat/usg-due-date`.
@@ -48,14 +48,20 @@
   - [VALIDASI MEDIS]: batas isian USG 4–42 minggu, HPL paling lama 4 minggu lewat, dan teks peralihan usia koreksi.
 - [x] T8 — Kehamilan berakhir, mode Pemulihan, Kenangan, batalkan ganti fase 7 hari, selesai menyusui (F-24, PRD 6.1). Branch `feat/pregnancy-ended`.
   - Selesai bila: kehamilan atau bayi bisa ditutup lewat Ganti fase dengan tanggal dan catatan opsional; Beranda Pemulihan tidak memuat info janin, bayi, atau ajakan hamil lagi; data masuk Kenangan yang terpisah dari Riwayat dan bisa dihapus permanen lewat dua langkah; ganti fase bisa dibatalkan sampai 7 hari; selesai menyusui menyembunyikan catatan menyusui dan perah ASI, stok tampil sampai habis.
-  - Belum termasuk: pengingat kontrol (T10), ekspor Kenangan (T13).
+  - Belum termasuk: ekspor Kenangan (T13).
   - [VALIDASI MEDIS]: daftar tanda bahaya di Pemulihan, batas tampilnya sampai 6 minggu setelah melahirkan, dan rujukan Healing119.
 - [ ] T8b — Tampilan bayi di NICU dan tombol "Bayi sudah pulang" (PRD 6.2).
 - [x] T9 — Profil per bayi kembar (F-02, PRD 6.3). Branch `feat/twin-profiles`.
   - Selesai bila: nama panggilan dan ukuran lahir tersimpan per bayi; profil kembar lama tetap terbaca dan bisa dilengkapi; kehilangan salah satu bayi hanya memindahkan catatan bayi itu ke Kenangan, saudaranya tetap di Beranda, dan bisa dibatalkan dalam 7 hari tanpa membuang ubahan data saudaranya.
   - Aturan: nomor bayi tidak berubah dan tidak dipakai ulang selama saudaranya ada di Kenangan. Perah ASI dan stok ASI milik ibu, jadi tetap aktif.
   - Belum termasuk: usia kehamilan berbeda per bayi, kembar 4.
-- [ ] T10 — Jadwal dan pengingat (F-05, F-11, F-14, F-18, F-23). Paket notifikasi sudah diizinkan. Tampilkan lagi tab Jadwal.
+- [x] T10 — Jadwal dan pengingat (F-05, F-11, F-14, F-18, F-23). Branch `feat/reminders`.
+  - Selesai bila: tab Jadwal tampil; janji kontrol, suplemen harian, imunisasi (H-3 dan H), ASI perah hampir kedaluwarsa, dan sisa target minum bisa diingatkan; izin notifikasi baru diminta saat pengingat pertama dibuat; pengingat berhenti saat fase berganti, kehamilan berakhir, atau bayi masuk Kenangan; hapus semua data ikut membatalkan notifikasi.
+  - Privasi: isi notifikasi umum secara bawaan. Isi lengkap (contoh PRD F-14 dan F-23) hanya tampil bila pengguna menyalakannya, karena terbaca di layar kunci dan disimpan sistem di luar database terenkripsi.
+  - Berbeda dari PRD: imunisasi memakai Kepmenkes HK.01.07/MENKES/1098/2024, bukan IDAI, karena jadwal IDAI butuh izin untuk dipakai di aplikasi komersial. Jadwal kontrol hamil diisi sendiri; pembagian 6 kontrol per trimester dihapus dari Beranda karena sumbernya bertentangan. Waktu notifikasi bisa bergeser beberapa menit (NFR ±1 menit) karena izin alarm persis tidak diminta.
+  - Batasan: paling banyak 60 notifikasi terpasang sekaligus. Suplemen dipasang 30 hari dan target minum 7 hari ke depan, diperpanjang setiap kali aplikasi dibuka.
+  - Belum termasuk: ringkasan pengingat yang berubah saat ganti fase, pengingat haid, pengingat perah ASI, penundaan imunisasi selama NICU (T8b).
+  - [VALIDASI MEDIS]: jadwal imunisasi, teks imunisasi kejar dan bayi prematur, serta jarak waktu pengingat.
 - [ ] T11 — Kurva WHO dan Fenton (F-16, F-20). Butuh izin tertulis untuk pemakaian komersial. Tampilkan lagi tab Grafik.
 - [ ] T12 — Info janin mingguan dan milestone (F-08, F-17, F-21). Butuh sumber isi dari tenaga medis.
 - [ ] T13 — Ekspor PDF (F-25). Paket PDF sudah diizinkan.

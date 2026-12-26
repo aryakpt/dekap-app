@@ -1,9 +1,12 @@
 import 'dart:async';
+import 'dart:ui' as ui;
 
 import 'package:dekap/app/bootstrap.dart';
 import 'package:dekap/app/splash_page.dart';
 import 'package:dekap/core/storage/local_stores.dart';
 import 'package:dekap/core/storage/storage_exception.dart';
+import 'package:dekap/design_system/design_system.dart';
+import 'package:flutter/rendering.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -108,4 +111,36 @@ void main() {
     expect(tester.takeException(), isNull);
     expect(find.byType(SplashPage), findsOneWidget);
   });
+
+  for (final (mode, brightness, background) in [
+    ('terang', Brightness.light, DekapColors.light.background),
+    ('gelap', Brightness.dark, DekapColors.dark.background),
+  ]) {
+    testWidgets('pergantian dari layar pembuka tidak pernah kosong ($mode)',
+        (tester) async {
+      tester.platformDispatcher.platformBrightnessTestValue = brightness;
+      addTearDown(tester.platformDispatcher.clearAllTestValues);
+      final key = GlobalKey();
+      await tester.pumpWidget(RepaintBoundary(
+          key: key,
+          child: Bootstrap(open: () async => _stores(), erase: () async {})));
+
+      for (var i = 0; i < 50; i++) {
+        await tester.pump(const Duration(milliseconds: 40));
+        final boundary =
+            key.currentContext!.findRenderObject()! as RenderRepaintBoundary;
+        final corner = await tester.runAsync(() async {
+          final image = await boundary.toImage();
+          final data =
+              await image.toByteData(format: ui.ImageByteFormat.rawRgba);
+          image.dispose();
+          return Color.fromARGB(data!.getUint8(3), data.getUint8(0),
+              data.getUint8(1), data.getUint8(2));
+        });
+        expect(corner, background, reason: 'frame ke-$i');
+      }
+      expect(find.byType(SplashPage), findsNothing);
+      expect(find.text('Mulai'), findsOneWidget);
+    });
+  }
 }

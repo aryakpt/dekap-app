@@ -49,7 +49,11 @@
 - [x] T8 — Kehamilan berakhir, mode Pemulihan, Kenangan, batalkan ganti fase 7 hari, selesai menyusui (F-24, PRD 6.1). Branch `feat/pregnancy-ended`.
   - Selesai bila: kehamilan atau bayi bisa ditutup lewat Ganti fase dengan tanggal dan catatan opsional; Beranda Pemulihan tidak memuat info janin, bayi, atau ajakan hamil lagi; data masuk Kenangan yang terpisah dari Riwayat dan bisa dihapus permanen lewat dua langkah; ganti fase bisa dibatalkan sampai 7 hari; selesai menyusui menyembunyikan catatan menyusui dan perah ASI, stok tampil sampai habis.
   - [VALIDASI MEDIS]: daftar tanda bahaya di Pemulihan, batas tampilnya sampai 6 minggu setelah melahirkan, dan rujukan Healing119.
-- [ ] T8b — Tampilan bayi di NICU dan tombol "Bayi sudah pulang" (PRD 6.2).
+- [x] T8b — Tampilan bayi di NICU dan tombol "Bayi sudah pulang" (PRD 6.2). Branch `feat/nicu-view`.
+  - Selesai bila: bayi < 32 minggu atau < 1.500 g ditanyakan di Beranda apakah masih dirawat; selama dirawat, perah ASI, stok ASI, dan metode kanguru didahulukan dan pengingat imunisasi dijeda; "Bayi sudah pulang" mengembalikan tampilan dan pengingat; kembar diatur per bayi; bayi lain sampai usia 6 bulan bisa ditandai dari Profil.
+  - Berbeda dari PRD: kartu menanyakan dulu, tidak aktif otomatis, karena bayi bisa sudah pulang saat Dekap dipasang. Beranda baru disederhanakan bila semua bayi yang aktif sedang dirawat. Yang dijeda hanya pengingatnya, bukan anjuran imunisasinya.
+  - Belum termasuk: tombol "Bayi sudah lahir" di Beranda hamil sejak minggu ke-20 dan form kelahiran cepat (PRD 6.2 butir 1–2), tanggal masuk dan pulang, penundaan milestone (T12), status perawatan di PDF.
+  - [VALIDASI MEDIS]: jeda pengingat imunisasi selama dirawat, teks metode kanguru, dan anjuran penyimpanan ASI untuk rumah sakit.
 - [x] T9 — Profil per bayi kembar (F-02, PRD 6.3). Branch `feat/twin-profiles`.
   - Selesai bila: nama panggilan dan ukuran lahir tersimpan per bayi; profil kembar lama tetap terbaca dan bisa dilengkapi; kehilangan salah satu bayi hanya memindahkan catatan bayi itu ke Kenangan, saudaranya tetap di Beranda, dan bisa dibatalkan dalam 7 hari tanpa membuang ubahan data saudaranya.
   - Aturan: nomor bayi tidak berubah dan tidak dipakai ulang selama saudaranya ada di Kenangan. Perah ASI dan stok ASI milik ibu, jadi tetap aktif.
@@ -59,7 +63,7 @@
   - Privasi: isi notifikasi umum secara bawaan. Isi lengkap (contoh PRD F-14 dan F-23) hanya tampil bila pengguna menyalakannya, karena terbaca di layar kunci dan disimpan sistem di luar database terenkripsi.
   - Berbeda dari PRD: imunisasi memakai Kepmenkes HK.01.07/MENKES/1098/2024, bukan IDAI, karena jadwal IDAI butuh izin untuk dipakai di aplikasi komersial. Jadwal kontrol hamil diisi sendiri; pembagian 6 kontrol per trimester dihapus dari Beranda karena sumbernya bertentangan. Waktu notifikasi bisa bergeser beberapa menit (NFR ±1 menit) karena izin alarm persis tidak diminta.
   - Batasan: paling banyak 60 notifikasi terpasang sekaligus. Suplemen dipasang 30 hari dan target minum 7 hari ke depan, diperpanjang setiap kali aplikasi dibuka.
-  - Belum termasuk: ringkasan pengingat yang berubah saat ganti fase, pengingat haid, pengingat perah ASI, penundaan imunisasi selama NICU (T8b).
+  - Belum termasuk: ringkasan pengingat yang berubah saat ganti fase, pengingat haid, pengingat perah ASI.
   - [VALIDASI MEDIS]: jadwal imunisasi, teks imunisasi kejar dan bayi prematur, serta jarak waktu pengingat.
 - [ ] T11 — Kurva WHO dan Fenton (F-16, F-20). Butuh izin tertulis untuk pemakaian komersial. Tampilkan lagi tab Grafik.
 - [ ] T12 — Info janin mingguan dan milestone (F-08, F-17, F-21). Butuh sumber isi dari tenaga medis.

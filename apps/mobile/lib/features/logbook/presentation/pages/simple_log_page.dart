@@ -36,10 +36,15 @@ class SimpleLogPage extends ConsumerWidget {
         ClockBuilder(
             builder: (context, now) => _summary(context, ref, entries, now)),
         if (kind == LogKind.diaper)
-          if (worryingStool(entries.cast<Diaper>()) case final color?) ...[
+          if (worryingStool(entries.cast<Diaper>(),
+                  birthDate: ref.watch(babyBirthDateProvider))
+              case final color?) ...[
             gap,
-            CareAlert('Tinja berwarna ${color.label.toLowerCase()} perlu '
-                'diperiksa. Segera hubungi bidan atau dokter.'),
+            CareAlert('Tinja berwarna ${color.label.toLowerCase()} '
+                '${color == StoolColor.black ? 'setelah usia $meconiumDays hari ' : ''}'
+                'perlu diperiksa. Segera hubungi bidan atau dokter. '
+                '${color == StoolColor.black ? 'Beri tahu juga kalau bayi minum zat besi. ' : ''}'
+                'Sumber: American Academy of Pediatrics.'),
           ],
         if (kind == LogKind.testResult && _testPackPositive(entries)) ...[
           gap,

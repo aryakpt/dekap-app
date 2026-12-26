@@ -20,6 +20,7 @@ class LogHub extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final timers = ref.watch(timersProvider);
     final weeks = ref.watch(gestationalWeeksProvider);
+    final birthDate = ref.watch(babyBirthDateProvider);
     final kinds = ref.watch(visibleKindsProvider);
     return ClockBuilder(
       builder: (context, now) => Column(
@@ -38,7 +39,7 @@ class LogHub extends ConsumerWidget {
                       ? 'Sedang berjalan'
                       : _latest(ref.watch(kindLogsProvider(kind)), now),
                   attention: needsCare(kind, ref.watch(kindLogsProvider(kind)),
-                      now: now, weeks: weeks),
+                      now: now, weeks: weeks, birthDate: birthDate),
                   onTap: () => context.push(Routes.logKind(kind.name)),
                 ),
               ),

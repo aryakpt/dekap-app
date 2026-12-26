@@ -4,6 +4,7 @@ import 'package:dekap/app/app.dart';
 import 'package:dekap/core/clinical/clinical_dates.dart';
 import 'package:dekap/core/providers/core_providers.dart';
 import 'package:dekap/features/logbook/domain/entities/active_timer.dart';
+import 'package:dekap/features/logbook/domain/entities/log_entry.dart';
 import 'package:dekap/features/logbook/presentation/providers/logbook_providers.dart';
 import 'package:dekap/features/onboarding/data/datasources/onboarding_local_datasource.dart';
 import 'package:dekap/features/onboarding/data/models/onboarding_profile_model.dart';
@@ -149,6 +150,63 @@ void main() {
       expect(find.text(text), findsOneWidget);
     });
   }
+
+  for (final (name, weeks, gram, nicu, text) in [
+    ('berat lahir 1.999 g', 33, 1999, null, 'Berat lahirnya di bawah 2.000 g'),
+    (
+      'bayi kecil di NICU',
+      30,
+      1400,
+      NicuStatus.inCare,
+      'Berat lahirnya di bawah 2.000 g'
+    ),
+    (
+      'prematur tanpa berat',
+      34,
+      null,
+      null,
+      'Kalau berat lahirnya di bawah 2.000 g'
+    ),
+    ('berat lahir 2.000 g', 34, 2000, null, 'Diberikan sebelum usia 24 jam'),
+  ]) {
+    testWidgets('Hepatitis B: $name', (tester) async {
+      await _pump(
+          tester,
+          BabyData.of(
+              birthDate: _today,
+              gestationalWeeks: weeks,
+              babies: [Baby(number: 1, weightGram: gram, nicu: nicu)]),
+          size: const Size(320, 4000),
+          textScale: 2);
+      await _tap(tester, find.byTooltip('Jadwal'));
+      await _tap(tester, find.text('Lihat dan catat imunisasi'));
+      expect(find.textContaining(text), findsOneWidget);
+      if (gram != 2000) {
+        expect(find.textContaining('24 jam'), findsNothing);
+        expect(
+            find.textContaining('Segera tanyakan ke dokter'), findsOneWidget);
+      }
+    });
+  }
+
+  testWidgets('tinja hitam pada bayi 10 hari diberi peringatan',
+      (tester) async {
+    final container = await _pump(tester, _baby(DateTime(2026, 12, 16)),
+        size: const Size(320, 4000), textScale: 2);
+    await container.read(logbookProvider.notifier).apply(save: [
+      Diaper(
+          id: 'd',
+          at: DateTime(2026, 12, 26, 9),
+          baby: 1,
+          type: DiaperType.dirty,
+          color: StoolColor.black)
+    ]);
+    await tester.pumpAndSettle();
+    await _tap(tester, find.byTooltip('Catat'));
+    await _tap(tester, find.text('Popok').last);
+    expect(find.textContaining('setelah usia 3 hari perlu diperiksa'),
+        findsOneWidget);
+  });
 
   testWidgets('judul dan tombolnya dibaca terpisah', (tester) async {
     final handle = tester.ensureSemantics();

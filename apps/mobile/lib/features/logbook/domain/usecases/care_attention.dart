@@ -7,6 +7,9 @@ import 'package:dekap/features/logbook/domain/usecases/contraction_pattern.dart'
 const _recent = Duration(hours: 24);
 const _repeatWithin = Duration(hours: 1);
 
+/// Tinja pertama (mekonium) memang hitam sampai usia ini.
+const meconiumDays = 3;
+
 /// Sesi yang dihentikan lebih awal tidak menghapus peringatan sesi sebelumnya.
 bool kickNeedsCare(Iterable<KickSession> sessions) =>
     sessions
@@ -35,17 +38,26 @@ bool contractionNeedsCare(List<Contraction> all,
     (isPretermPregnancy(weeks) && hasRepeatedContractions(all, now));
 
 /// Popok basah tanpa warna tinja tidak menghapus peringatan sebelumnya.
-StoolColor? worryingStool(Iterable<Diaper> diapers) {
-  final color = diapers.map((d) => d.color).nonNulls.firstOrNull;
-  return color != null && color.needsAttention ? color : null;
+StoolColor? worryingStool(Iterable<Diaper> diapers,
+    {required DateTime? birthDate}) {
+  final latest = diapers.where((d) => d.color != null).firstOrNull;
+  final color = latest?.color;
+  if (latest == null || color == null || !color.needsAttention) return null;
+  final meconium = color == StoolColor.black &&
+      birthDate != null &&
+      daysBetween(birthDate, latest.at) <= meconiumDays;
+  return meconium ? null : color;
 }
 
 bool needsCare(LogKind kind, List<LogEntry> entries,
-        {required DateTime now, required int? weeks}) =>
+        {required DateTime now,
+        required int? weeks,
+        required DateTime? birthDate}) =>
     switch (kind) {
       LogKind.kick => kickNeedsCare(entries.cast<KickSession>()),
       LogKind.contraction => contractionNeedsCare(entries.cast<Contraction>(),
           now: now, weeks: weeks),
-      LogKind.diaper => worryingStool(entries.cast<Diaper>()) != null,
+      LogKind.diaper =>
+        worryingStool(entries.cast<Diaper>(), birthDate: birthDate) != null,
       _ => false,
     };

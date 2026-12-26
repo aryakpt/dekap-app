@@ -80,6 +80,17 @@ final immunizationPlanProvider = Provider<List<ImmunizationVisit>>((ref) {
       today: ref.watch(todayProvider));
 });
 
+final birthDoseAdviceProvider = Provider<BirthDoseAdvice>((ref) {
+  final selected = ref.watch(selectedBabyProvider);
+  return birthDoseAdvice(
+      weightGram: ref
+          .watch(babiesProvider)
+          .where((b) => b.number == selected)
+          .firstOrNull
+          ?.weightGram,
+      premature: ref.watch(savedProfileProvider)?.baby?.isPremature ?? false);
+});
+
 /// Target minum dalam ml per nomor bayi.
 final milkTargetsProvider = Provider<Map<int, int>>((ref) => {
       for (final MapEntry(:key, :value)

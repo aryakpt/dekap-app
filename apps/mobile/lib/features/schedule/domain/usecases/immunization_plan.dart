@@ -2,6 +2,22 @@ import 'package:dekap/core/clinical/clinical_dates.dart';
 import 'package:dekap/features/logbook/domain/entities/log_entry.dart';
 import 'package:dekap/features/logbook/domain/entities/vaccine_dose.dart';
 
+/// Di bawah berat ini, waktu Hepatitis B saat lahir bergantung pada hasil
+/// HBsAg ibu.
+const smallBabyGram = 2000;
+
+enum BirthDoseAdvice { standard, askDoctor, askIfSmall }
+
+BirthDoseAdvice birthDoseAdvice(
+    {required int? weightGram, required bool premature}) {
+  if (weightGram == null) {
+    return premature ? BirthDoseAdvice.askIfSmall : BirthDoseAdvice.standard;
+  }
+  return weightGram < smallBabyGram
+      ? BirthDoseAdvice.askDoctor
+      : BirthDoseAdvice.standard;
+}
+
 enum VisitStatus { done, upcoming, due, late }
 
 class ImmunizationVisit {

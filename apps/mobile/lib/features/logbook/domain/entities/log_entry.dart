@@ -216,7 +216,7 @@ enum StoolColor {
   const StoolColor(this.label);
   final String label;
 
-  bool get needsAttention => this == red || this == pale;
+  bool get needsAttention => this == red || this == pale || this == black;
 }
 
 enum StoolConsistency {

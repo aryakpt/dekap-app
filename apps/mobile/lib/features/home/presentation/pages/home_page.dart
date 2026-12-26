@@ -9,6 +9,7 @@ import 'package:dekap/features/cycle/domain/entities/cycle_forecast.dart';
 import 'package:dekap/features/cycle/presentation/providers/cycle_providers.dart';
 import 'package:dekap/features/cycle/presentation/widgets/cycle_calendar_sheet.dart';
 import 'package:dekap/features/home/presentation/providers/selected_date_provider.dart';
+import 'package:dekap/features/home/presentation/widgets/home_prompts.dart';
 import 'package:dekap/features/home/presentation/widgets/insight_card.dart';
 import 'package:dekap/features/home/presentation/widgets/nicu_card.dart';
 import 'package:dekap/features/home/presentation/widgets/phase_hero.dart';
@@ -22,6 +23,7 @@ import 'package:dekap/features/logbook/presentation/widgets/clock_builder.dart';
 import 'package:dekap/features/logbook/presentation/widgets/log_style.dart';
 import 'package:dekap/features/onboarding/domain/entities/onboarding_profile.dart';
 import 'package:dekap/features/onboarding/domain/usecases/corrected_age_policy.dart';
+import 'package:dekap/features/onboarding/domain/usecases/home_prompts.dart';
 import 'package:dekap/features/onboarding/domain/usecases/nicu_policy.dart';
 import 'package:dekap/features/onboarding/domain/validators/onboarding_validators.dart';
 import 'package:dekap/features/onboarding/presentation/providers/onboarding_providers.dart';
@@ -45,8 +47,15 @@ class HomePage extends ConsumerWidget {
     }
     final canRecordBirth =
         (ref.watch(gestationalWeeksProvider) ?? 0) >= minGestationalWeeks;
+    final overdue = switch (profile.pregnancy) {
+      final pregnancy? => overdueDaysToAsk(pregnancy, today),
+      null => null,
+    };
     final baby = profile.baby;
     final question = baby == null ? null : babyToAskNicu(baby, today);
+    final noWeight = baby == null || question != null
+        ? const <Baby>[]
+        : babiesMissingWeight(baby, today);
     final focus = baby?.allInNicu ?? false;
     final calendar = [
       _inset(SectionHeader(formatBulan(selected),
@@ -112,7 +121,10 @@ class HomePage extends ConsumerWidget {
                     date: selected,
                     today: today))),
             const SizedBox(height: DekapSpace.s5),
-            if (canRecordBirth) ...[
+            if (overdue != null) ...[
+              _inset(OverdueCard(days: overdue)),
+              const SizedBox(height: DekapSpace.s5),
+            ] else if (canRecordBirth) ...[
               _inset(SizedBox(
                 width: double.infinity,
                 child: OutlinedButton(
@@ -127,6 +139,10 @@ class HomePage extends ConsumerWidget {
             ],
             if (baby != null && baby.nicuBabies.isNotEmpty) ...[
               _inset(NicuCard(data: baby)),
+              const SizedBox(height: DekapSpace.s5),
+            ],
+            if (noWeight.isNotEmpty) ...[
+              _inset(BirthWeightCard(data: baby!, missing: noWeight)),
               const SizedBox(height: DekapSpace.s5),
             ],
             ...(focus ? quick : calendar),
@@ -280,7 +296,7 @@ class HomePage extends ConsumerWidget {
                       'tab Jadwal, lalu pastikan ke dokter anak.'
                   : 'Lihat jadwal dan catat yang sudah diberikan di tab '
                       'Jadwal.',
-              source: premature ? 'Canadian Paediatric Society' : null),
+              source: premature ? 'Canadian Immunization Guide' : null),
           Insight(
               tint: d.butter,
               art: DekapArt.mood,

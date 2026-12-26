@@ -1,5 +1,6 @@
 import 'package:dekap/app/routes.dart';
 import 'package:dekap/design_system/design_system.dart';
+import 'package:dekap/features/home/presentation/widgets/tinted_card.dart';
 import 'package:dekap/features/logbook/domain/entities/log_entry.dart';
 import 'package:dekap/features/logbook/domain/usecases/daily_summary.dart';
 import 'package:dekap/features/logbook/presentation/providers/logbook_providers.dart';
@@ -17,7 +18,7 @@ class NicuQuestionCard extends StatelessWidget {
   final Baby baby;
 
   @override
-  Widget build(BuildContext context) => _TintedCard(
+  Widget build(BuildContext context) => TintedCard(
         title: 'Apakah ${nicuBabyName(data, baby)} masih dirawat di NICU atau '
             'perina?',
         body: 'Kalau ya, Beranda mendahulukan perah ASI, stok ASI, dan metode '
@@ -54,7 +55,7 @@ class NicuCard extends ConsumerWidget {
     final names = data.babyCount == 1
         ? nicuBabyName(data, babies.first)
         : babyNames(babies);
-    return _TintedCard(
+    return TintedCard(
       title: '${capitalize(names)} sedang dirawat',
       body: data.allInNicu
           ? 'Pengingat imunisasi dijeda sampai pulang.'
@@ -110,37 +111,5 @@ class NicuCard extends ConsumerWidget {
     if (usable.isEmpty) return 'Belum ada stok ASI perah';
     return 'Stok ${usable.length} kantong, '
         '${usable.fold(0, (sum, b) => sum + b.ml)} ml';
-  }
-}
-
-class _TintedCard extends StatelessWidget {
-  const _TintedCard(
-      {required this.title, required this.body, required this.children});
-
-  final String title;
-  final String body;
-  final List<Widget> children;
-
-  @override
-  Widget build(BuildContext context) {
-    final c = context.dekapColors;
-    return DekapSurfaceCard(
-      elevated: false,
-      color: context.dekapDecor.mint.background,
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          Semantics(
-            header: true,
-            child: Text(title,
-                style: DekapType.title.copyWith(color: c.foreground)),
-          ),
-          const SizedBox(height: DekapSpace.s1),
-          Text(body, style: DekapType.bodySm.copyWith(color: c.foreground)),
-          const SizedBox(height: DekapSpace.s4),
-          ...children,
-        ],
-      ),
-    );
   }
 }

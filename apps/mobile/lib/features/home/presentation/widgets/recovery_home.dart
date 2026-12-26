@@ -12,7 +12,7 @@ class RecoveryHome extends ConsumerWidget {
   final RecoveryData data;
 
   static const _warnings = [
-    'Satu pembalut penuh setiap jam, selama lebih dari 2 jam',
+    'Perdarahan yang memenuhi satu pembalut atau lebih dalam 1 jam',
     'Demam 38 °C atau lebih',
     'Nyeri perut bawah yang berat',
     'Cairan dari vagina berbau tidak sedap',
@@ -70,7 +70,7 @@ class RecoveryHome extends ConsumerWidget {
                         ),
                       ),
                     Text(
-                        'Sumber: MSD Manual dan National Institutes of Health '
+                        'Sumber: Centers for Disease Control and Prevention '
                         '(Amerika Serikat)',
                         style: DekapType.caption
                             .copyWith(color: c.foregroundMuted)),

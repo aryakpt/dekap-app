@@ -9,6 +9,7 @@ import 'package:dekap/features/onboarding/presentation/providers/onboarding_prov
 import 'package:dekap/features/onboarding/presentation/widgets/date_field.dart';
 import 'package:dekap/features/onboarding/presentation/widgets/due_date_fields.dart';
 import 'package:dekap/features/onboarding/presentation/widgets/field_pair.dart';
+import 'package:dekap/features/onboarding/presentation/widgets/gestational_age_fields.dart';
 import 'package:dekap/features/onboarding/domain/usecases/suggest_phase_data.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
@@ -247,30 +248,11 @@ class PhaseDataFormState extends ConsumerState<PhaseDataForm> {
         onChanged: _setBirthDate,
       ),
       const SizedBox(height: DekapSpace.s4),
-      FieldPair(
-        secondWidth: DekapSpace.s20 + DekapSpace.s8,
-        first: TextFormField(
-          key: const Key('ga-weeks'),
-          controller: _gaWeeks,
-          enabled: !_gaUnknown,
-          keyboardType: TextInputType.number,
-          inputFormatters: [FilteringTextInputFormatter.digitsOnly],
-          decoration: const InputDecoration(
-              label: FieldLabel('Usia kehamilan saat lahir'),
-              suffixText: 'minggu'),
-          onChanged: (_) => _gaEdited = true,
-          validator: _gaUnknown ? null : validateGestationalWeeks,
-        ),
-        second: TextFormField(
-          controller: _gaDays,
-          enabled: !_gaUnknown,
-          keyboardType: TextInputType.number,
-          inputFormatters: [FilteringTextInputFormatter.digitsOnly],
-          decoration: const InputDecoration(
-              labelText: 'Lebih', hintText: '0', suffixText: 'hari'),
-          onChanged: (_) => _gaEdited = true,
-          validator: _gaUnknown ? null : validateGestationalDays,
-        ),
+      GestationalAgeFields(
+        weeks: _gaWeeks,
+        days: _gaDays,
+        enabled: !_gaUnknown,
+        onChanged: () => _gaEdited = true,
       ),
       if (widget.suggestion.pregnancyLmp != null) ...[
         const SizedBox(height: DekapSpace.s2),

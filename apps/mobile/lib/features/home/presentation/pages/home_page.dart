@@ -23,6 +23,7 @@ import 'package:dekap/features/logbook/presentation/widgets/log_style.dart';
 import 'package:dekap/features/onboarding/domain/entities/onboarding_profile.dart';
 import 'package:dekap/features/onboarding/domain/usecases/corrected_age_policy.dart';
 import 'package:dekap/features/onboarding/domain/usecases/nicu_policy.dart';
+import 'package:dekap/features/onboarding/domain/validators/onboarding_validators.dart';
 import 'package:dekap/features/onboarding/presentation/providers/onboarding_providers.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -42,6 +43,8 @@ class HomePage extends ConsumerWidget {
     if (profile.recovery case final recovery?) {
       return RecoveryHome(data: recovery);
     }
+    final canRecordBirth =
+        (ref.watch(gestationalWeeksProvider) ?? 0) >= minGestationalWeeks;
     final baby = profile.baby;
     final question = baby == null ? null : babyToAskNicu(baby, today);
     final focus = baby?.allInNicu ?? false;
@@ -109,6 +112,15 @@ class HomePage extends ConsumerWidget {
                     date: selected,
                     today: today))),
             const SizedBox(height: DekapSpace.s5),
+            if (canRecordBirth) ...[
+              _inset(SizedBox(
+                width: double.infinity,
+                child: OutlinedButton(
+                    onPressed: () => context.push(Routes.birth),
+                    child: const Text('Bayi sudah lahir')),
+              )),
+              const SizedBox(height: DekapSpace.s5),
+            ],
             if (question != null) ...[
               _inset(NicuQuestionCard(data: baby!, baby: question)),
               const SizedBox(height: DekapSpace.s5),

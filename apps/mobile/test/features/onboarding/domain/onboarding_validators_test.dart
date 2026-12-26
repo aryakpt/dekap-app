@@ -46,8 +46,9 @@ void main() {
     expect(validateCycleLength(''), isNotNull);
   });
 
-  test('usia kehamilan saat lahir 22–44 minggu, hari 0–6', () {
-    expect(validateGestationalWeeks('21'), isNotNull);
+  test('usia kehamilan saat lahir 20–44 minggu, hari 0–6', () {
+    expect(validateGestationalWeeks('19'), isNotNull);
+    expect(validateGestationalWeeks('20'), isNull);
     expect(validateGestationalWeeks('30'), isNull);
     expect(validateGestationalWeeks('45'), isNotNull);
     expect(validateGestationalDays('7'), isNotNull);

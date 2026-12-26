@@ -20,6 +20,7 @@ import 'package:dekap/features/profile/presentation/pages/edit_phase_page.dart';
 import 'package:dekap/features/profile/presentation/pages/end_phase_page.dart';
 import 'package:dekap/features/profile/presentation/pages/memories_page.dart';
 import 'package:dekap/features/profile/presentation/pages/profile_page.dart';
+import 'package:dekap/features/profile/presentation/pages/quick_birth_page.dart';
 import 'package:dekap/features/profile/presentation/pages/switch_phase_page.dart';
 import 'package:dekap/features/onboarding/presentation/providers/onboarding_providers.dart';
 import 'package:dekap/features/onboarding/presentation/pages/consent_page.dart';
@@ -99,6 +100,11 @@ final routerProvider = Provider<GoRouter>((ref) {
             ),
           ]),
         ],
+      ),
+      GoRoute(
+        path: Routes.birth,
+        redirect: (_, __) => _phaseGuard(ref, Phase.hamil),
+        builder: (_, __) => const QuickBirthPage(),
       ),
       GoRoute(
         path: Routes.logKind(':kind'),

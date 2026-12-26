@@ -5,6 +5,7 @@ abstract final class Routes {
   static const phaseData = '/onboarding/data';
   static const premature = '/onboarding/premature';
   static const home = '/home';
+  static const birth = '/birth';
   static const log = '/log';
   static const periodForm = '/log/period';
   static String logKind(String kind) => '/log/kind/$kind';

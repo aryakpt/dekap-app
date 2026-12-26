@@ -117,21 +117,21 @@ BoxDecoration _markDecoration(BuildContext context, DayMark mark) {
   final d = context.dekapDecor;
   final c = context.dekapColors;
   final fertile = Theme.of(context).brightness == Brightness.dark
-      ? Color.lerp(d.peach.background, d.peach.accent, 0.3)!
-      : d.peach.background;
+      ? Color.lerp(d.butter.background, d.butter.accent, 0.3)!
+      : d.butter.background;
   return switch (mark) {
     DayMark.none => const BoxDecoration(shape: BoxShape.circle),
-    DayMark.period => BoxDecoration(shape: BoxShape.circle, color: c.primary),
+    DayMark.period => BoxDecoration(shape: BoxShape.circle, color: c.accent),
     DayMark.predictedPeriod => BoxDecoration(
         shape: BoxShape.circle,
         border:
-            Border.all(color: d.clay.accent, width: DekapBorderWidth.thick)),
+            Border.all(color: d.coral.accent, width: DekapBorderWidth.thick)),
     DayMark.fertile => BoxDecoration(shape: BoxShape.circle, color: fertile),
     DayMark.ovulation => BoxDecoration(
         shape: BoxShape.circle,
         color: fertile,
         border:
-            Border.all(color: d.peach.accent, width: DekapBorderWidth.thick)),
+            Border.all(color: d.butter.accent, width: DekapBorderWidth.thick)),
   };
 }
 
@@ -154,8 +154,8 @@ class _DayCell extends StatelessWidget {
     final c = context.dekapColors;
     final d = context.dekapDecor;
     final color = switch (mark) {
-      DayMark.period => c.onPrimary,
-      DayMark.fertile || DayMark.ovulation => d.peach.foreground,
+      DayMark.period => c.onAccent,
+      DayMark.fertile || DayMark.ovulation => d.butter.foreground,
       _ => isToday ? c.primary : c.foreground,
     };
     return Semantics(

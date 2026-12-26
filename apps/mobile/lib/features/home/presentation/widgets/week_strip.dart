@@ -92,7 +92,12 @@ class _DayCell extends StatelessWidget {
                 alignment: Alignment.center,
                 decoration: BoxDecoration(
                   shape: BoxShape.circle,
-                  color: selected ? c.primary : c.primary.withValues(alpha: 0),
+                  color: selected ? c.accent : c.accent.withValues(alpha: 0),
+                  border: Border.all(
+                      color: selected
+                          ? c.accent
+                          : (isToday ? c.primary : c.border),
+                      width: DekapBorderWidth.thick),
                 ),
                 child: FittedBox(
                   fit: BoxFit.scaleDown,
@@ -100,7 +105,7 @@ class _DayCell extends StatelessWidget {
                     '${day.day}',
                     style: DekapType.bodyStrong.copyWith(
                         color: selected
-                            ? c.onPrimary
+                            ? c.onAccent
                             : (isToday ? c.primary : c.foreground)),
                   ),
                 ),

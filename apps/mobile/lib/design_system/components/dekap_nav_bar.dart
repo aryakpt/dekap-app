@@ -38,13 +38,9 @@ class DekapNavBar extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final c = context.dekapColors;
-    final emphasized = items.indexWhere((item) => item.emphasized);
     const height = _rise + DekapSpace.s1 + DekapComponentSize.navHeight;
     return CustomPaint(
-      painter: _BarPainter(
-        color: c.navBg,
-        bumpAt: emphasized < 0 ? null : (emphasized + 0.5) / items.length,
-      ),
+      painter: _BarPainter(c.navBg),
       child: SafeArea(
         top: false,
         minimum: const EdgeInsets.only(bottom: DekapSpace.s2),
@@ -72,7 +68,7 @@ class DekapNavBar extends StatelessWidget {
                         opacity: items[currentIndex].emphasized ? 0 : 1,
                         child: DecoratedBox(
                           decoration: BoxDecoration(
-                            color: context.dekapDecor.clay.background,
+                            color: context.dekapDecor.coral.background,
                             borderRadius:
                                 BorderRadius.circular(DekapRadius.pill),
                           ),
@@ -118,9 +114,8 @@ class _NavButton extends StatelessWidget {
   Widget build(BuildContext context) {
     final c = context.dekapColors;
     final duration = DekapMotion.duration(context, DekapDuration.base);
-    final iconColor = item.emphasized
-        ? c.onPrimary
-        : (selected ? c.navItemActive : c.navItem);
+    final iconColor =
+        item.emphasized ? c.onAccent : (selected ? c.navItemActive : c.navItem);
     final icon = AnimatedSwitcher(
       duration: duration,
       transitionBuilder: (child, animation) => FadeTransition(
@@ -160,7 +155,7 @@ class _NavButton extends StatelessWidget {
                       height: DekapSize.fab,
                       decoration: BoxDecoration(
                         shape: BoxShape.circle,
-                        color: c.primary,
+                        color: c.accent,
                         boxShadow: DekapShadow.md,
                       ),
                       child: icon,
@@ -198,45 +193,25 @@ class _NavButton extends StatelessWidget {
 }
 
 class _BarPainter extends CustomPainter {
-  const _BarPainter({required this.color, required this.bumpAt});
+  const _BarPainter(this.color);
 
   final Color color;
-  final double? bumpAt;
 
   @override
   void paint(Canvas canvas, Size size) {
-    const top = DekapNavBar._rise;
-    const radius = Radius.circular(DekapRadius.xl2);
-    const halfBump = DekapSize.fab;
-    final path = Path()
-      ..moveTo(0, size.height)
-      ..lineTo(0, top + radius.y)
-      ..arcToPoint(Offset(radius.x, top), radius: radius);
-    if (bumpAt case final at?) {
-      final cx = DekapNavBar._side + (size.width - DekapNavBar._side * 2) * at;
-      const peak = -DekapSpace.s1;
-      path
-        ..lineTo(cx - halfBump, top)
-        ..cubicTo(
-            cx - halfBump * 0.6, top, cx - halfBump * 0.55, peak, cx, peak)
-        ..cubicTo(cx + halfBump * 0.55, peak, cx + halfBump * 0.6, top,
-            cx + halfBump, top);
-    }
-    path
-      ..lineTo(size.width - radius.x, top)
-      ..arcToPoint(Offset(size.width, top + radius.y), radius: radius)
-      ..lineTo(size.width, size.height)
-      ..close();
+    const radius = Radius.circular(DekapRadius.xl);
+    final bar = RRect.fromLTRBAndCorners(
+        0, DekapNavBar._rise, size.width, size.height,
+        topLeft: radius, topRight: radius);
     for (final shadow in DekapShadow.nav) {
-      canvas.drawPath(path.shift(shadow.offset), shadow.toPaint());
+      canvas.drawRRect(bar.shift(shadow.offset), shadow.toPaint());
     }
-    canvas.drawPath(path, Paint()..color = color);
+    canvas.drawRRect(bar, Paint()..color = color);
   }
 
   @override
   bool hitTest(Offset position) => position.dy >= DekapNavBar._rise;
 
   @override
-  bool shouldRepaint(_BarPainter old) =>
-      old.color != color || old.bumpAt != bumpAt;
+  bool shouldRepaint(_BarPainter old) => old.color != color;
 }

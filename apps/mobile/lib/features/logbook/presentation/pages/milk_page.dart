@@ -23,6 +23,7 @@ class MilkPage extends ConsumerWidget {
     final c = context.dekapColors;
     return LogScaffold(
       title: LogKind.milkBag.label,
+      kind: LogKind.milkBag,
       primaryLabel: 'Tambah ASI perah',
       onPrimary: () => context.push(Routes.logForm(LogKind.milkBag.name)),
       children: [

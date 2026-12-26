@@ -23,6 +23,7 @@ class SupplementPage extends ConsumerWidget {
         .cast<SupplementIntake>();
     return LogScaffold(
       title: 'Vitamin & suplemen',
+      kind: LogKind.supplement,
       children: [
         ClockBuilder(
           builder: (context, now) => Column(

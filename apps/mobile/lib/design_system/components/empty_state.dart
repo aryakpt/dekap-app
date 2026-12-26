@@ -28,7 +28,7 @@ class EmptyState extends StatelessWidget {
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          IconBubble(icon: icon, tint: tint, size: 72, halo: true),
+          IconBubble(icon: icon, tint: tint, size: 72),
           const SizedBox(height: DekapSpace.stackLg),
           Text(title,
               textAlign: TextAlign.center,

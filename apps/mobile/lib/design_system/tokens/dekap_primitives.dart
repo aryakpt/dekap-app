@@ -2,41 +2,54 @@ import 'package:flutter/animation.dart';
 import 'package:flutter/painting.dart';
 
 abstract final class DekapPalette {
-  static const clay50 = Color(0xFFFBF3EF);
-  static const clay100 = Color(0xFFF6E3D9);
-  static const clay200 = Color(0xFFEDC6B3);
-  static const clay300 = Color(0xFFE2A386);
-  static const clay400 = Color(0xFFD4815E);
-  static const clay500 = Color(0xFFC2643F);
-  static const clay600 = Color(0xFFA9502F);
-  static const clay700 = Color(0xFF8C4026);
-  static const clay800 = Color(0xFF6E331F);
-  static const clay900 = Color(0xFF532819);
-  static const clay950 = Color(0xFF2E150D);
-  static const sand0 = Color(0xFFFFFFFF);
-  static const sand50 = Color(0xFFFAF6F1);
-  static const sand100 = Color(0xFFF3ECE4);
-  static const sand200 = Color(0xFFE8DED3);
-  static const sand300 = Color(0xFFD5C7B9);
-  static const sand400 = Color(0xFFB5A495);
-  static const sand500 = Color(0xFF918072);
-  static const sand600 = Color(0xFF726357);
-  static const sand700 = Color(0xFF574B42);
-  static const sand800 = Color(0xFF3D342E);
-  static const sand850 = Color(0xFF2E2621);
-  static const sand900 = Color(0xFF241D19);
-  static const sand950 = Color(0xFF1A1512);
-  static const sage50 = Color(0xFFF1F5F1);
-  static const sage100 = Color(0xFFDFE8DF);
-  static const sage200 = Color(0xFFC0D2C1);
-  static const sage300 = Color(0xFF9DB89F);
-  static const sage400 = Color(0xFF7C9C7F);
-  static const sage500 = Color(0xFF5F7D63);
-  static const sage600 = Color(0xFF4C6650);
-  static const sage700 = Color(0xFF3D5240);
-  static const sage800 = Color(0xFF304033);
-  static const sage900 = Color(0xFF243027);
-  static const sage950 = Color(0xFF141B16);
+  static const coral50 = Color(0xFFFFF1F2);
+  static const coral100 = Color(0xFFFFD3D6);
+  static const coral200 = Color(0xFFFFC4C9);
+  static const coral300 = Color(0xFFFD9FA6);
+  static const coral400 = Color(0xFFF47C87);
+  static const coral500 = Color(0xFFE35D6C);
+  static const coral600 = Color(0xFFC73E54);
+  static const coral700 = Color(0xFFA3304A);
+  static const coral800 = Color(0xFF7A2433);
+  static const coral900 = Color(0xFF5F1E2A);
+  static const coral950 = Color(0xFF35101A);
+  static const gray0 = Color(0xFFFFFFFF);
+  static const gray50 = Color(0xFFF4F5F8);
+  static const gray100 = Color(0xFFECEEF2);
+  static const gray200 = Color(0xFFDFE2E9);
+  static const gray300 = Color(0xFFC5CAD5);
+  static const gray400 = Color(0xFFA0A7B6);
+  static const gray500 = Color(0xFF7C8496);
+  static const gray600 = Color(0xFF5B6275);
+  static const gray700 = Color(0xFF434A5C);
+  static const gray800 = Color(0xFF2D3243);
+  static const gray850 = Color(0xFF232736);
+  static const gray900 = Color(0xFF171A28);
+  static const gray950 = Color(0xFF10121C);
+  static const lilac100 = Color(0xFFF3D3FC);
+  static const lilac200 = Color(0xFFEBC8FA);
+  static const lilac400 = Color(0xFFC98BE3);
+  static const lilac600 = Color(0xFF8A45A8);
+  static const lilac800 = Color(0xFF5B2A73);
+  static const lilac900 = Color(0xFF3D2350);
+  static const sky100 = Color(0xFFB5DDFE);
+  static const sky200 = Color(0xFFB5DDFE);
+  static const sky400 = Color(0xFF6FB3EA);
+  static const sky600 = Color(0xFF2C6CA3);
+  static const sky800 = Color(0xFF1C4870);
+  static const sky900 = Color(0xFF1B3A56);
+  static const butter100 = Color(0xFFFBE58C);
+  static const butter200 = Color(0xFFF7E08A);
+  static const butter400 = Color(0xFFE2BE3F);
+  static const butter600 = Color(0xFFA87000);
+  static const butter800 = Color(0xFF5F4700);
+  static const butter900 = Color(0xFF45370A);
+  static const mint100 = Color(0xFFC4E8CB);
+  static const mint200 = Color(0xFFBCE6C5);
+  static const mint400 = Color(0xFF74BF8B);
+  static const mint600 = Color(0xFF2F7A4B);
+  static const mint800 = Color(0xFF1F5233);
+  static const mint900 = Color(0xFF1D402A);
   static const green50 = Color(0xFFEEF7F0);
   static const green100 = Color(0xFFD6EDDC);
   static const green300 = Color(0xFF86C79A);
@@ -57,8 +70,8 @@ abstract final class DekapPalette {
   static const red100 = Color(0xFFF8DAD7);
   static const red300 = Color(0xFFEE9890);
   static const red400 = Color(0xFFE5746A);
-  static const red600 = Color(0xFFB3362B);
-  static const red700 = Color(0xFF962A21);
+  static const red600 = Color(0xFFA3231A);
+  static const red700 = Color(0xFF861B13);
   static const red900 = Color(0xFF5C1A14);
   static const red950 = Color(0xFF360F0B);
   static const blue50 = Color(0xFFEEF4F9);
@@ -69,7 +82,7 @@ abstract final class DekapPalette {
   static const blue700 = Color(0xFF255275);
   static const blue900 = Color(0xFF163147);
   static const blue950 = Color(0xFF0D1D2A);
-  static const blackA50 = Color(0x801A1512);
+  static const blackA50 = Color(0x8010121C);
 }
 
 abstract final class DekapSpace {
@@ -114,7 +127,7 @@ abstract final class DekapRadius {
   static const double full = 999;
 
   static const double control = md;
-  static const double card = xl;
+  static const double card = lg;
   static const double sheet = xl3;
   static const double pill = full;
   static const double button = xl2;
@@ -141,6 +154,9 @@ abstract final class DekapSize {
   static const double fab = 56;
   static const double avatarSm = 32;
   static const double avatarMd = 40;
+  static const double artMd = 72;
+  static const double artLg = 88;
+  static const double artXl = 112;
   static const double contentMax = 600;
 }
 
@@ -175,26 +191,26 @@ abstract final class DekapBreakpoint {
 abstract final class DekapShadow {
   static const sm = <BoxShadow>[
     BoxShadow(
-        color: Color(0x0F2A211C),
+        color: Color(0x0F171A28),
         offset: Offset(0, 1),
         blurRadius: 2,
         spreadRadius: 0),
     BoxShadow(
-        color: Color(0x142A211C),
+        color: Color(0x14171A28),
         offset: Offset(0, 1),
         blurRadius: 3,
         spreadRadius: 0)
   ];
   static const md = <BoxShadow>[
     BoxShadow(
-        color: Color(0x142A211C),
+        color: Color(0x14171A28),
         offset: Offset(0, 4),
         blurRadius: 10,
         spreadRadius: 0)
   ];
   static const lg = <BoxShadow>[
     BoxShadow(
-        color: Color(0x1F2A211C),
+        color: Color(0x1F171A28),
         offset: Offset(0, 10),
         blurRadius: 28,
         spreadRadius: 0)
@@ -202,12 +218,18 @@ abstract final class DekapShadow {
 
   static const nav = <BoxShadow>[
     BoxShadow(
-        color: Color(0x142A211C),
-        offset: Offset(0, -4),
-        blurRadius: 20,
+        color: Color(0x14171A28),
+        offset: Offset(0, -1),
+        blurRadius: 8,
         spreadRadius: 0)
   ];
 
-  static const card = md;
+  static const card = <BoxShadow>[
+    BoxShadow(
+        color: Color(0x0A171A28),
+        offset: Offset(0, 1),
+        blurRadius: 3,
+        spreadRadius: 0)
+  ];
   static const sheet = lg;
 }

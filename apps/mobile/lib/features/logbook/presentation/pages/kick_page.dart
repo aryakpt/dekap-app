@@ -133,6 +133,7 @@ class _KickPageState extends ConsumerState<KickPage> {
 
     return LogScaffold(
       title: 'Gerakan janin',
+      kind: LogKind.kick,
       children: [
         if (timer != null)
           _Counter(

@@ -33,8 +33,8 @@ class _EditPhasePageState extends ConsumerState<EditPhasePage> {
         child: OnboardingScaffold(
           hero: Align(
             alignment: Alignment.centerLeft,
-            child: IconBubble(
-                icon: style.icon, tint: style.tint, size: 56, halo: true),
+            child: ArtBubble(style.art,
+                color: style.tint.background, size: DekapSize.artLg),
           ),
           title: 'Ubah data',
           description: style.formDescription,

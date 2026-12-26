@@ -33,116 +33,108 @@ class HomePage extends ConsumerWidget {
     final selected = ref.watch(selectedDateProvider);
     final forecast = ref.watch(cycleForecastProvider);
     final selection = ref.read(selectedDateProvider.notifier);
-    final c = context.dekapColors;
     if (profile == null) return const Scaffold();
 
     return Scaffold(
-      body: DekapBackdrop(
-        intensity: 0.8,
-        child: SafeArea(
-          bottom: false,
-          child: ListView(
-            padding: EdgeInsets.fromLTRB(
-                DekapLayout.gutter(context, min: 0),
-                DekapSpace.s4,
-                DekapLayout.gutter(context, min: 0),
-                DekapSpace.s10 + MediaQuery.paddingOf(context).bottom),
-            children: [
-              Padding(
-                padding: const EdgeInsets.symmetric(horizontal: DekapSpace.s5),
-                child: Row(
-                  children: [
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(formatTanggalLengkap(selected),
-                              style: DekapType.label
-                                  .copyWith(color: c.foregroundMuted)),
-                          Text('Halo, apa kabar?',
-                              style:
-                                  DekapType.h1.copyWith(color: c.foreground)),
-                        ],
-                      ),
+      body: SafeArea(
+        bottom: false,
+        child: ListView(
+          padding: EdgeInsets.fromLTRB(
+              DekapLayout.gutter(context, min: 0),
+              DekapSpace.s4,
+              DekapLayout.gutter(context, min: 0),
+              DekapSpace.s10 + MediaQuery.paddingOf(context).bottom),
+          children: [
+            _inset(_Greeting(selected: selected)),
+            const SizedBox(height: DekapSpace.s5),
+            _inset(FadeSlideIn(
+                child: PhaseHero(
+                    profile: profile,
+                    forecast: forecast,
+                    date: selected,
+                    today: today))),
+            const SizedBox(height: DekapSpace.s5),
+            _inset(SectionHeader(formatBulan(selected),
+                action: 'Buka kalender',
+                actionTooltip:
+                    forecast != null ? 'Kalender siklus' : 'Pilih tanggal',
+                onAction: () => _pickDate(context,
+                    selected: selected,
+                    today: today,
+                    forecast: forecast,
+                    onPicked: selection.select))),
+            const SizedBox(height: DekapSpace.s1),
+            _inset(DekapSurfaceCard(
+              padding: const EdgeInsets.symmetric(
+                  horizontal: DekapSpace.s1, vertical: DekapSpace.s3),
+              child: Column(
+                children: [
+                  WeekStrip(
+                    selected: selected,
+                    today: today,
+                    onSelected: selection.select,
+                    highlight: _weekHighlight(context, forecast),
+                  ),
+                  if (selected != today)
+                    TextButton.icon(
+                      onPressed: selection.backToToday,
+                      icon: const Icon(Icons.today_rounded,
+                          size: DekapSize.iconSm),
+                      label: const Text('Kembali ke hari ini'),
                     ),
-                    _CalendarButton(
-                      selected: selected,
-                      today: today,
-                      forecast: forecast,
-                      onPicked: selection.select,
-                    ),
-                  ],
-                ),
+                ],
               ),
-              const SizedBox(height: DekapSpace.s4),
-              Padding(
-                padding: const EdgeInsets.symmetric(horizontal: DekapSpace.s3),
-                child: WeekStrip(
-                  selected: selected,
-                  today: today,
-                  onSelected: selection.select,
-                  highlight: _weekHighlight(context, forecast),
-                ),
+            )),
+            const SizedBox(height: DekapSpace.s5),
+            _inset(SectionHeader('Catat cepat',
+                action: 'Lihat semua', onAction: () => context.go(Routes.log))),
+            const SizedBox(height: DekapSpace.s1),
+            ClockBuilder(
+                builder: (context, now) => _QuickRow(
+                    children: _quickActions(context, ref, profile.phase, now))),
+            const SizedBox(height: DekapSpace.s8),
+            _inset(const SectionHeader('Yang perlu diingat')),
+            const SizedBox(height: DekapSpace.s3),
+            _inset(FadeSlideIn(
+                order: 2,
+                child: InsightSection(insights: _insights(context, profile)))),
+            const SizedBox(height: DekapSpace.s6),
+            const Padding(
+              padding: EdgeInsets.symmetric(horizontal: DekapSpace.s5),
+              child: Column(
+                children: [
+                  EmergencyCard(),
+                  SizedBox(height: DekapSpace.s4),
+                  DisclaimerBanner(),
+                ],
               ),
-              ConstrainedBox(
-                constraints:
-                    const BoxConstraints(minHeight: DekapSize.touchMin),
-                child: AnimatedSwitcher(
-                  duration: DekapMotion.duration(context, DekapDuration.base),
-                  child: selected == today
-                      ? const SizedBox.shrink()
-                      : Center(
-                          child: TextButton.icon(
-                            onPressed: selection.backToToday,
-                            icon: const Icon(Icons.today_rounded,
-                                size: DekapSize.iconSm),
-                            label: const Text('Kembali ke hari ini'),
-                          ),
-                        ),
-                ),
-              ),
-              FadeSlideIn(
-                  child: PhaseHero(
-                      profile: profile,
-                      forecast: forecast,
-                      date: selected,
-                      today: today)),
-              const SizedBox(height: DekapSpace.s8),
-              const _SectionTitle('Yang perlu diingat'),
-              const SizedBox(height: DekapSpace.s3),
-              Padding(
-                padding: const EdgeInsets.symmetric(horizontal: DekapSpace.s5),
-                child: FadeSlideIn(
-                    order: 2,
-                    child:
-                        InsightSection(insights: _insights(context, profile))),
-              ),
-              const SizedBox(height: DekapSpace.s8),
-              const _SectionTitle('Catat cepat'),
-              const SizedBox(height: DekapSpace.s3),
-              Padding(
-                padding: const EdgeInsets.symmetric(horizontal: DekapSpace.s5),
-                child: ClockBuilder(
-                    builder: (context, now) => _TwoColumn(
-                        children:
-                            _quickActions(context, ref, profile.phase, now))),
-              ),
-              const SizedBox(height: DekapSpace.s6),
-              const Padding(
-                padding: EdgeInsets.symmetric(horizontal: DekapSpace.s5),
-                child: Column(
-                  children: [
-                    EmergencyCard(),
-                    SizedBox(height: DekapSpace.s4),
-                    DisclaimerBanner(),
-                  ],
-                ),
-              ),
-            ],
-          ),
+            ),
+          ],
         ),
       ),
     );
+  }
+
+  static Widget _inset(Widget child) => Padding(
+      padding: const EdgeInsets.symmetric(horizontal: DekapSpace.s5),
+      child: child);
+
+  static Future<void> _pickDate(BuildContext context,
+      {required DateTime selected,
+      required DateTime today,
+      required CycleForecast? forecast,
+      required ValueChanged<DateTime> onPicked}) async {
+    final picked = forecast != null
+        ? await showCycleCalendar(context, selected: selected)
+        : await showDatePicker(
+            context: context,
+            initialDate: selected,
+            currentDate: today,
+            firstDate: DateTime(1900),
+            lastDate: DateTime(2100, 12, 31),
+            helpText: 'Pilih tanggal',
+          );
+    if (picked != null && context.mounted) onPicked(picked);
   }
 
   Color? Function(DateTime)? _weekHighlight(
@@ -151,8 +143,8 @@ class HomePage extends ConsumerWidget {
     final d = context.dekapDecor;
     return (day) => switch (forecast.markOf(day)) {
           DayMark.none => null,
-          DayMark.period || DayMark.predictedPeriod => d.clay.accent,
-          DayMark.fertile || DayMark.ovulation => d.peach.accent,
+          DayMark.period || DayMark.predictedPeriod => d.coral.accent,
+          DayMark.fertile || DayMark.ovulation => d.butter.accent,
         };
   }
 
@@ -162,15 +154,15 @@ class HomePage extends ConsumerWidget {
       case Phase.promil:
         return [
           Insight(
-              tint: d.peach,
-              icon: Icons.medication_rounded,
+              tint: d.mint,
+              art: DekapArt.vitamin,
               title: 'Asam folat',
               body: 'Minum 400 mcg setiap hari sejak program hamil sampai usia '
                   'kehamilan 12 minggu.',
               source: 'WHO'),
           Insight(
-              tint: d.clay,
-              icon: Icons.event_available_rounded,
+              tint: d.coral,
+              art: DekapArt.cycle,
               title: 'Catat haid',
               body: 'Perkiraan mengikuti siklusmu setelah beberapa siklus '
                   'tercatat.'),
@@ -178,15 +170,15 @@ class HomePage extends ConsumerWidget {
       case Phase.hamil:
         return [
           Insight(
-              tint: d.peach,
-              icon: Icons.local_hospital_rounded,
+              tint: d.lilac,
+              art: DekapArt.mother,
               title: 'Kontrol kehamilan',
               body: 'Minimal 6 kali: 1 kali di trimester pertama, 2 kali di '
                   'trimester kedua, dan 3 kali di trimester ketiga.',
               source: 'Kemenkes RI'),
           Insight(
-              tint: d.clay,
-              icon: Icons.menu_book_rounded,
+              tint: d.sky,
+              art: DekapArt.checklist,
               title: 'Buku KIA',
               body: 'Bawa saat kontrol supaya hasil pemeriksaan tercatat di '
                   'satu tempat.'),
@@ -196,24 +188,24 @@ class HomePage extends ConsumerWidget {
         return [
           if (premature) ...[
             Insight(
-                tint: d.clay,
-                icon: Icons.cake_rounded,
+                tint: d.lilac,
+                art: DekapArt.baby,
                 title: 'Apa itu usia koreksi?',
                 body: 'Usia yang dihitung dari perkiraan lahir, bukan dari '
                     'tanggal lahir. Dipakai untuk menilai perkembangan sampai '
                     'usia 2 tahun.',
                 source: 'American Academy of Pediatrics'),
             Insight(
-                tint: d.sage,
-                icon: Icons.favorite_rounded,
+                tint: d.coral,
+                art: DekapArt.kangaroo,
                 title: 'Metode kanguru',
                 body: 'Kontak kulit ke kulit membantu bayi prematur tetap '
                     'hangat.',
                 source: 'WHO'),
           ],
           Insight(
-              tint: d.peach,
-              icon: Icons.vaccines_rounded,
+              tint: d.sky,
+              art: DekapArt.vaccine,
               title: 'Imunisasi',
               body: premature
                   ? 'Jadwal bayi prematur memakai usia sejak lahir. Tanyakan '
@@ -221,8 +213,8 @@ class HomePage extends ConsumerWidget {
                   : 'Ikuti jadwal dari dokter anak atau posyandu.',
               source: premature ? 'Canadian Paediatric Society' : null),
           Insight(
-              tint: d.clay,
-              icon: Icons.self_improvement_rounded,
+              tint: d.butter,
+              art: DekapArt.mood,
               title: 'Jaga dirimu',
               body: 'Istirahat saat bayi tidur. Minta bantuan itu wajar.'),
         ];
@@ -231,7 +223,6 @@ class HomePage extends ConsumerWidget {
 
   List<Widget> _quickActions(
       BuildContext context, WidgetRef ref, Phase phase, DateTime now) {
-    final d = context.dekapDecor;
     VoidCallback open(LogKind kind) =>
         () => context.push(Routes.logKind(kind.name));
     bool attention(LogKind kind) =>
@@ -247,8 +238,8 @@ class HomePage extends ConsumerWidget {
     return switch (phase) {
       Phase.promil => [
           QuickActionTile(
-              tint: d.clay,
-              icon: Icons.water_drop_rounded,
+              tint: context.dekapDecor.coral,
+              art: DekapArt.drop,
               label: 'Haid',
               detail: switch (ref.watch(cycleForecastProvider)) {
                 final f? =>
@@ -257,69 +248,69 @@ class HomePage extends ConsumerWidget {
               },
               onTap: () => context.push(Routes.periodForm)),
           QuickActionTile(
-              tint: d.peach,
-              icon: Icons.thermostat_rounded,
+              tint: logTint(context, LogKind.temperature),
+              art: logArt(LogKind.temperature),
               label: 'Suhu basal',
               detail: latest(LogKind.temperature),
               onTap: open(LogKind.temperature)),
           QuickActionTile(
-              tint: d.sage,
-              icon: Icons.medication_rounded,
+              tint: logTint(context, LogKind.supplement),
+              art: logArt(LogKind.supplement),
               label: 'Asam folat',
               detail: latest(LogKind.supplement),
               onTap: open(LogKind.supplement)),
           QuickActionTile(
-              tint: d.clay,
-              icon: Icons.mood_rounded,
+              tint: logTint(context, LogKind.symptom),
+              art: logArt(LogKind.symptom),
               label: 'Gejala',
               detail: latest(LogKind.symptom),
               onTap: open(LogKind.symptom)),
         ],
       Phase.hamil => [
           QuickActionTile(
-              tint: d.peach,
-              icon: Icons.touch_app_rounded,
+              tint: logTint(context, LogKind.kick),
+              art: logArt(LogKind.kick),
               label: 'Gerakan janin',
               attention: attention(LogKind.kick),
               detail: latest(LogKind.kick),
               onTap: open(LogKind.kick)),
           QuickActionTile(
-              tint: d.clay,
-              icon: Icons.timer_rounded,
+              tint: logTint(context, LogKind.contraction),
+              art: logArt(LogKind.contraction),
               label: 'Kontraksi',
               attention: attention(LogKind.contraction),
               detail: latest(LogKind.contraction),
               onTap: open(LogKind.contraction)),
           QuickActionTile(
-              tint: d.sage,
-              icon: Icons.medication_rounded,
+              tint: logTint(context, LogKind.supplement),
+              art: logArt(LogKind.supplement),
               label: 'Vitamin',
               detail: latest(LogKind.supplement),
               onTap: open(LogKind.supplement)),
         ],
       Phase.melahirkan => [
           QuickActionTile(
-              tint: d.clay,
-              icon: logIcon(LogKind.nursing),
+              tint: logTint(context, LogKind.nursing),
+              art: logArt(LogKind.nursing),
               label: 'Menyusui',
               detail: latest(LogKind.nursing),
               onTap: open(LogKind.nursing)),
           QuickActionTile(
-              tint: d.sage,
-              icon: Icons.favorite_rounded,
+              tint: logTint(context, LogKind.kmc),
+              art: logArt(LogKind.kmc),
               label: 'Metode kanguru',
               detail: latest(LogKind.kmc),
               onTap: open(LogKind.kmc)),
           QuickActionTile(
-              tint: d.peach,
-              icon: Icons.baby_changing_station_rounded,
+              tint: logTint(context, LogKind.diaper),
+              art: logArt(LogKind.diaper),
               label: 'Popok',
               attention: attention(LogKind.diaper),
               detail: latest(LogKind.diaper),
               onTap: open(LogKind.diaper)),
           QuickActionTile(
-              tint: d.sage,
-              icon: Icons.monitor_weight_rounded,
+              tint: logTint(context, LogKind.growth),
+              art: logArt(LogKind.growth),
               label: 'Berat',
               detail: latest(LogKind.growth),
               onTap: open(LogKind.growth)),
@@ -328,87 +319,62 @@ class HomePage extends ConsumerWidget {
   }
 }
 
-class _TwoColumn extends StatelessWidget {
-  const _TwoColumn({required this.children});
+class _Greeting extends StatelessWidget {
+  const _Greeting({required this.selected});
 
-  final List<Widget> children;
+  final DateTime selected;
 
   @override
   Widget build(BuildContext context) {
-    return Column(
+    final c = context.dekapColors;
+    final d = context.dekapDecor;
+    return Row(
       children: [
-        for (var i = 0; i < children.length; i += 2) ...[
-          if (i > 0) const SizedBox(height: DekapSpace.s3),
-          IntrinsicHeight(
-            child: Row(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                Expanded(child: children[i]),
-                if (i + 1 < children.length) ...[
-                  const SizedBox(width: DekapSpace.s3),
-                  Expanded(child: children[i + 1]),
-                ],
-              ],
-            ),
+        Container(
+          width: DekapSize.controlMd,
+          height: DekapSize.controlMd,
+          alignment: Alignment.center,
+          decoration:
+              BoxDecoration(shape: BoxShape.circle, color: d.coral.background),
+          child: DekapMark(
+              size: DekapSize.iconLg, parent: c.brand, child: c.surface),
+        ),
+        const SizedBox(width: DekapSpace.s3),
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(formatTanggalLengkap(selected),
+                  style: DekapType.bodySm.copyWith(color: c.foregroundMuted)),
+              Text('Halo, apa kabar?',
+                  style: DekapType.h3.copyWith(color: c.foreground)),
+            ],
           ),
-        ],
+        ),
       ],
     );
   }
 }
 
-class _SectionTitle extends StatelessWidget {
-  const _SectionTitle(this.text);
+class _QuickRow extends StatelessWidget {
+  const _QuickRow({required this.children});
 
-  final String text;
+  final List<Widget> children;
 
   @override
-  Widget build(BuildContext context) => Padding(
+  Widget build(BuildContext context) => SingleChildScrollView(
+        scrollDirection: Axis.horizontal,
         padding: const EdgeInsets.symmetric(horizontal: DekapSpace.s5),
-        child: Text(text,
-            style:
-                DekapType.h3.copyWith(color: context.dekapColors.foreground)),
+        child: IntrinsicHeight(
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              for (final (i, child) in children.indexed) ...[
+                if (i > 0) const SizedBox(width: DekapSpace.s3),
+                child,
+              ],
+            ],
+          ),
+        ),
       );
-}
-
-class _CalendarButton extends StatelessWidget {
-  const _CalendarButton({
-    required this.selected,
-    required this.today,
-    required this.forecast,
-    required this.onPicked,
-  });
-
-  final DateTime selected;
-  final DateTime today;
-  final CycleForecast? forecast;
-  final ValueChanged<DateTime> onPicked;
-
-  Future<void> _pick(BuildContext context) async {
-    final picked = forecast != null
-        ? await showCycleCalendar(context, selected: selected)
-        : await showDatePicker(
-            context: context,
-            initialDate: selected,
-            currentDate: today,
-            firstDate: DateTime(1900),
-            lastDate: DateTime(2100, 12, 31),
-            helpText: 'Pilih tanggal',
-          );
-    if (picked != null && context.mounted) onPicked(picked);
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final c = context.dekapColors;
-    return Material(
-      color: c.surface,
-      shape: const CircleBorder(),
-      child: IconButton(
-        tooltip: forecast != null ? 'Kalender siklus' : 'Pilih tanggal',
-        icon: Icon(DekapIcons.calendarDotsFill, color: c.primary),
-        onPressed: () => _pick(context),
-      ),
-    );
-  }
 }

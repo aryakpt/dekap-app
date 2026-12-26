@@ -93,10 +93,8 @@ class _LogTile extends ConsumerWidget {
         onTap: editable
             ? () => context.push(Routes.logForm(entry.kind.name), extra: entry)
             : null,
-        leading: IconBubble(
-            icon: logIcon(entry.kind),
-            tint: logTint(context, entry.kind),
-            size: DekapSize.controlSm),
+        leading: ArtBubble(logArt(entry.kind),
+            color: logTint(context, entry.kind).background),
         title: Text(describeLog(entry)),
         subtitle: Text([formatJam(entry.at), detail].nonNulls.join(' · ')),
         trailing: editable

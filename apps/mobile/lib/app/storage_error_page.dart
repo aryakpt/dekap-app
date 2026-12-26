@@ -50,31 +50,28 @@ class _StorageErrorPageState extends State<StorageErrorPage> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      body: DekapBackdrop(
-        calm: true,
-        child: SafeArea(
-          child: Center(
-            child: SingleChildScrollView(
-              child: EmptyState(
-                icon: DekapIcons.shieldCheckFill,
-                tint: context.dekapDecor.clay,
-                title: 'Data belum bisa dibuka',
-                message:
-                    'Datamu tersimpan terenkripsi, tetapi Dekap belum bisa membukanya. '
-                    'Coba lagi dulu. Kalau tetap gagal, kamu bisa mulai dari awal.\n\n'
-                    'Kode: ${widget.failure.name}',
-                action: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    FilledButton(
-                        onPressed: _busy ? null : () => _run(widget.onRetry),
-                        child: const Text('Coba lagi')),
-                    const SizedBox(height: DekapSpace.stackSm),
-                    TextButton(
-                        onPressed: _busy ? null : _confirmErase,
-                        child: const Text('Hapus data dan mulai ulang')),
-                  ],
-                ),
+      body: SafeArea(
+        child: Center(
+          child: SingleChildScrollView(
+            child: EmptyState(
+              icon: DekapIcons.shieldCheckFill,
+              tint: context.dekapDecor.coral,
+              title: 'Data belum bisa dibuka',
+              message:
+                  'Datamu tersimpan terenkripsi, tetapi Dekap belum bisa membukanya. '
+                  'Coba lagi dulu. Kalau tetap gagal, kamu bisa mulai dari awal.\n\n'
+                  'Kode: ${widget.failure.name}',
+              action: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  FilledButton(
+                      onPressed: _busy ? null : () => _run(widget.onRetry),
+                      child: const Text('Coba lagi')),
+                  const SizedBox(height: DekapSpace.stackSm),
+                  TextButton(
+                      onPressed: _busy ? null : _confirmErase,
+                      child: const Text('Hapus data dan mulai ulang')),
+                ],
               ),
             ),
           ),

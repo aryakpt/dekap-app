@@ -19,69 +19,69 @@ class DekapTint {
 @immutable
 class DekapDecor extends ThemeExtension<DekapDecor> {
   const DekapDecor({
-    required this.gradientTop,
-    required this.gradientBottom,
-    required this.blobs,
-    required this.clay,
-    required this.peach,
-    required this.sage,
+    required this.coral,
+    required this.lilac,
+    required this.sky,
+    required this.butter,
+    required this.mint,
   });
-
-  final Color gradientTop;
-  final Color gradientBottom;
-  final List<Color> blobs;
-  final DekapTint clay;
-  final DekapTint peach;
-  final DekapTint sage;
+  final DekapTint coral;
+  final DekapTint lilac;
+  final DekapTint sky;
+  final DekapTint butter;
+  final DekapTint mint;
 
   static const light = DekapDecor(
-    gradientTop: DekapPalette.clay100,
-    gradientBottom: DekapPalette.sand50,
-    blobs: [DekapPalette.clay200, DekapPalette.amber100, DekapPalette.sage100],
-    clay: DekapTint(
-        DekapPalette.clay100, DekapPalette.clay800, DekapPalette.clay600),
-    peach: DekapTint(
-        DekapPalette.amber100, DekapPalette.amber700, DekapPalette.amber600),
-    sage: DekapTint(
-        DekapPalette.sage100, DekapPalette.sage800, DekapPalette.sage600),
+    coral: DekapTint(
+        DekapPalette.coral100, DekapPalette.coral800, DekapPalette.coral600),
+    lilac: DekapTint(
+        DekapPalette.lilac100, DekapPalette.lilac800, DekapPalette.lilac600),
+    sky: DekapTint(
+        DekapPalette.sky100, DekapPalette.sky800, DekapPalette.sky600),
+    butter: DekapTint(
+        DekapPalette.butter100, DekapPalette.butter800, DekapPalette.butter600),
+    mint: DekapTint(
+        DekapPalette.mint100, DekapPalette.mint800, DekapPalette.mint600),
   );
 
   static const dark = DekapDecor(
-    gradientTop: DekapPalette.clay950,
-    gradientBottom: DekapPalette.sand950,
-    blobs: [DekapPalette.clay900, DekapPalette.amber950, DekapPalette.sage950],
-    clay: DekapTint(
-        DekapPalette.clay950, DekapPalette.clay200, DekapPalette.clay400),
-    peach: DekapTint(
-        DekapPalette.amber950, DekapPalette.amber300, DekapPalette.amber400),
-    sage: DekapTint(
-        DekapPalette.sage950, DekapPalette.sage200, DekapPalette.sage300),
+    coral: DekapTint(
+        DekapPalette.coral900, DekapPalette.coral200, DekapPalette.coral400),
+    lilac: DekapTint(
+        DekapPalette.lilac900, DekapPalette.lilac200, DekapPalette.lilac400),
+    sky: DekapTint(
+        DekapPalette.sky900, DekapPalette.sky200, DekapPalette.sky400),
+    butter: DekapTint(
+        DekapPalette.butter900, DekapPalette.butter200, DekapPalette.butter400),
+    mint: DekapTint(
+        DekapPalette.mint900, DekapPalette.mint200, DekapPalette.mint400),
   );
 
   @override
-  DekapDecor copyWith({Color? gradientTop, Color? gradientBottom}) =>
+  DekapDecor copyWith({
+    DekapTint? coral,
+    DekapTint? lilac,
+    DekapTint? sky,
+    DekapTint? butter,
+    DekapTint? mint,
+  }) =>
       DekapDecor(
-        gradientTop: gradientTop ?? this.gradientTop,
-        gradientBottom: gradientBottom ?? this.gradientBottom,
-        blobs: blobs,
-        clay: clay,
-        peach: peach,
-        sage: sage,
+        coral: coral ?? this.coral,
+        lilac: lilac ?? this.lilac,
+        sky: sky ?? this.sky,
+        butter: butter ?? this.butter,
+        mint: mint ?? this.mint,
       );
 
   @override
   DekapDecor lerp(ThemeExtension<DekapDecor>? other, double t) {
     if (other is! DekapDecor) return this;
     return DekapDecor(
-      gradientTop: Color.lerp(gradientTop, other.gradientTop, t)!,
-      gradientBottom: Color.lerp(gradientBottom, other.gradientBottom, t)!,
-      blobs: [
-        for (var i = 0; i < blobs.length; i++)
-          Color.lerp(blobs[i], other.blobs[i], t)!
-      ],
-      clay: DekapTint.lerp(clay, other.clay, t),
-      peach: DekapTint.lerp(peach, other.peach, t),
-      sage: DekapTint.lerp(sage, other.sage, t),
+      coral: DekapTint.lerp(coral, other.coral, t),
+      lilac: DekapTint.lerp(lilac, other.lilac, t),
+      sky: DekapTint.lerp(sky, other.sky, t),
+      butter: DekapTint.lerp(butter, other.butter, t),
+      mint: DekapTint.lerp(mint, other.mint, t),
     );
   }
 }

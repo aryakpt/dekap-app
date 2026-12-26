@@ -68,7 +68,7 @@ class _BootstrapState extends State<Bootstrap> {
       theme: DekapTheme.light,
       darkTheme: DekapTheme.dark,
       home: failure == null
-          ? const Scaffold(body: DekapBackdrop(child: SizedBox.expand()))
+          ? const Scaffold(body: SizedBox.expand())
           : StorageErrorPage(
               failure: failure,
               onRetry: () => _run(widget.open),

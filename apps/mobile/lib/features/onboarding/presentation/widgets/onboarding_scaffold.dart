@@ -43,54 +43,50 @@ class OnboardingScaffold extends StatelessWidget {
           ),
         ),
       ),
-      body: DekapBackdrop(
-        intensity: 0.7,
-        calm: true,
-        child: SafeArea(
-          child: Column(
-            children: [
-              Padding(
-                padding: const EdgeInsets.fromLTRB(
-                    DekapSpace.s3, DekapSpace.s2, DekapSpace.s3, 0),
-                child: Row(
-                  children: [
-                    SizedBox.square(
-                      dimension: DekapSize.touchMin,
-                      child: canPop ? const _BackButton() : null,
-                    ),
-                    Expanded(
-                        child: Center(
-                            child: step == null
-                                ? null
-                                : StepDots(current: step!, total: totalSteps))),
-                    const SizedBox.square(dimension: DekapSize.touchMin),
-                  ],
-                ),
+      body: SafeArea(
+        child: Column(
+          children: [
+            Padding(
+              padding: const EdgeInsets.fromLTRB(
+                  DekapSpace.s3, DekapSpace.s2, DekapSpace.s3, 0),
+              child: Row(
+                children: [
+                  SizedBox.square(
+                    dimension: DekapSize.touchMin,
+                    child: canPop ? const _BackButton() : null,
+                  ),
+                  Expanded(
+                      child: Center(
+                          child: step == null
+                              ? null
+                              : StepDots(current: step!, total: totalSteps))),
+                  const SizedBox.square(dimension: DekapSize.touchMin),
+                ],
               ),
-              Expanded(
-                child: ListView(
-                  padding: EdgeInsets.symmetric(
-                      horizontal: gutter, vertical: DekapSpace.s6),
-                  children: [
-                    if (hero != null) ...[
-                      hero!,
-                      const SizedBox(height: DekapSpace.s6)
-                    ],
-                    Text(title,
-                        style: DekapType.h2.copyWith(color: c.foreground)),
-                    if (description != null) ...[
-                      const SizedBox(height: DekapSpace.s2),
-                      Text(description!,
-                          style: DekapType.bodySm
-                              .copyWith(color: c.foregroundMuted)),
-                    ],
-                    const SizedBox(height: DekapSpace.s6),
-                    ...children,
+            ),
+            Expanded(
+              child: ListView(
+                padding: EdgeInsets.symmetric(
+                    horizontal: gutter, vertical: DekapSpace.s6),
+                children: [
+                  if (hero != null) ...[
+                    hero!,
+                    const SizedBox(height: DekapSpace.s6)
                   ],
-                ),
+                  Text(title,
+                      style: DekapType.h2.copyWith(color: c.foreground)),
+                  if (description != null) ...[
+                    const SizedBox(height: DekapSpace.s2),
+                    Text(description!,
+                        style: DekapType.bodySm
+                            .copyWith(color: c.foregroundMuted)),
+                  ],
+                  const SizedBox(height: DekapSpace.s6),
+                  ...children,
+                ],
               ),
-            ],
-          ),
+            ),
+          ],
         ),
       ),
     );

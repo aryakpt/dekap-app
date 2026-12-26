@@ -4,13 +4,13 @@ import 'package:material_ui/material_ui.dart';
 class Insight {
   const Insight(
       {required this.tint,
-      required this.icon,
+      required this.art,
       required this.title,
       required this.body,
       this.source});
 
   final DekapTint tint;
-  final IconData icon;
+  final DekapArt art;
   final String title;
   final String body;
   final String? source;
@@ -24,33 +24,43 @@ class InsightSection extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final c = context.dekapColors;
     final main = insights.first;
-    final others = insights.skip(1).toList();
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         DekapSurfaceCard(
           elevated: false,
           color: main.tint.background,
-          child: _InsightText(
-              insight: main,
-              iconSize: DekapSize.iconLg,
-              titleStyle: DekapType.h3.copyWith(color: main.tint.foreground),
-              bodyStyle: DekapType.body.copyWith(color: main.tint.foreground),
-              sourceColor: main.tint.foreground),
+          child: Row(
+            children: [
+              Expanded(
+                child: _InsightText(
+                    insight: main,
+                    titleStyle: DekapType.title,
+                    color: c.foreground),
+              ),
+              const SizedBox(width: DekapSpace.s3),
+              ArtImage(main.art, size: DekapSize.artLg),
+            ],
+          ),
         ),
-        for (final insight in others)
+        for (final insight in insights.skip(1))
           Padding(
-            padding: const EdgeInsets.fromLTRB(
-                DekapSpace.s5, DekapSpace.s5, DekapSpace.s5, 0),
-            child: _InsightText(
-                insight: insight,
-                iconSize: DekapSize.iconMd,
-                titleStyle: DekapType.bodyStrong
-                    .copyWith(color: context.dekapColors.foreground),
-                bodyStyle: DekapType.bodySm
-                    .copyWith(color: context.dekapColors.foregroundMuted),
-                sourceColor: context.dekapColors.foregroundMuted),
+            padding: const EdgeInsets.only(top: DekapSpace.s5),
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                ArtBubble(insight.art, color: insight.tint.background),
+                const SizedBox(width: DekapSpace.s4),
+                Expanded(
+                  child: _InsightText(
+                      insight: insight,
+                      titleStyle: DekapType.bodyStrong,
+                      color: c.foregroundMuted),
+                ),
+              ],
+            ),
           ),
       ],
     );
@@ -59,42 +69,26 @@ class InsightSection extends StatelessWidget {
 
 class _InsightText extends StatelessWidget {
   const _InsightText(
-      {required this.insight,
-      required this.iconSize,
-      required this.titleStyle,
-      required this.bodyStyle,
-      required this.sourceColor});
+      {required this.insight, required this.titleStyle, required this.color});
 
   final Insight insight;
-  final double iconSize;
   final TextStyle titleStyle;
-  final TextStyle bodyStyle;
-  final Color sourceColor;
+  final Color color;
 
   @override
-  Widget build(BuildContext context) => Row(
+  Widget build(BuildContext context) => Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          SizedBox(
-              width: DekapSize.iconLg,
-              child: Icon(insight.icon,
-                  size: iconSize, color: insight.tint.accent)),
-          const SizedBox(width: DekapSpace.s4),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(insight.title, style: titleStyle),
-                const SizedBox(height: DekapSpace.s1),
-                Text(insight.body, style: bodyStyle),
-                if (insight.source case final source?) ...[
-                  const SizedBox(height: DekapSpace.s1),
-                  Text('Sumber: $source',
-                      style: DekapType.caption.copyWith(color: sourceColor)),
-                ],
-              ],
-            ),
-          ),
+          Text(insight.title,
+              style:
+                  titleStyle.copyWith(color: context.dekapColors.foreground)),
+          const SizedBox(height: DekapSpace.s1),
+          Text(insight.body, style: DekapType.bodySm.copyWith(color: color)),
+          if (insight.source case final source?) ...[
+            const SizedBox(height: DekapSpace.s1),
+            Text('Sumber: $source',
+                style: DekapType.caption.copyWith(color: color)),
+          ],
         ],
       );
 }

@@ -48,6 +48,7 @@ class KmcPage extends ConsumerWidget {
 
     return LogScaffold(
       title: 'Metode kanguru',
+      kind: LogKind.kmc,
       primaryLabel: timer == null ? 'Mulai mendekap' : 'Selesai mendekap',
       onPrimary: toggle,
       children: [

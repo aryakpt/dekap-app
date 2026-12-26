@@ -4,10 +4,14 @@ import 'package:dekap/design_system/tokens/dekap_colors.dart';
 import 'package:dekap/design_system/tokens/dekap_primitives.dart';
 
 extension DekapComponentColors on DekapColors {
-  Color get buttonPrimaryBg => primary;
-  Color get buttonPrimaryBgHover => primaryHover;
-  Color get buttonPrimaryBgPressed => primaryPressed;
-  Color get buttonPrimaryFg => onPrimary;
+  /// Koral terang untuk bidang, selalu dengan teks gelap [onAccent].
+  Color get accent => DekapPalette.coral400;
+  Color get onAccent => DekapPalette.gray900;
+  Color get brand => DekapPalette.coral500;
+  Color get buttonPrimaryBg => accent;
+  Color get buttonPrimaryBgHover => DekapPalette.coral300;
+  Color get buttonPrimaryBgPressed => DekapPalette.coral500;
+  Color get buttonPrimaryFg => onAccent;
   Color get buttonSecondaryBg => surface;
   Color get buttonSecondaryBgHover => primarySubtle;
   Color get buttonSecondaryBorder => primary;

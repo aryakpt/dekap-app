@@ -80,24 +80,8 @@ class _RingPainter extends CustomPainter {
           (m.end - m.start) * math.pi * 2, false, p(m.color));
     }
     if (progress > 0) {
-      const seam = 0.02;
       final sweep = progress * math.pi * 2;
-      final from = Color.alphaBlend(
-          color.withValues(alpha: 0.55), track.withValues(alpha: 1));
-      final shader = SweepGradient(
-        colors: [from, color],
-        stops: [0, math.min(1, (sweep + seam) / (math.pi * 2))],
-        transform: const GradientRotation(start - seam),
-      ).createShader(rect);
-      canvas.drawCircle(arcRect.topCenter, stroke / 2, Paint()..color = from);
-      canvas.drawArc(
-          arcRect,
-          start,
-          sweep,
-          false,
-          p(color)
-            ..strokeCap = StrokeCap.butt
-            ..shader = shader);
+      canvas.drawArc(arcRect, start, sweep, false, p(color));
       final end = Offset(
         arcRect.center.dx + arcRect.width / 2 * math.cos(start + sweep),
         arcRect.center.dy + arcRect.height / 2 * math.sin(start + sweep),

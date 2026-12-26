@@ -1,5 +1,7 @@
 import 'package:dekap/core/widgets/emergency_call.dart';
 import 'package:dekap/design_system/design_system.dart';
+import 'package:dekap/features/logbook/domain/entities/log_entry.dart';
+import 'package:dekap/features/logbook/presentation/widgets/log_style.dart';
 import 'package:material_ui/material_ui.dart';
 
 class LogScaffold extends StatelessWidget {
@@ -7,11 +9,13 @@ class LogScaffold extends StatelessWidget {
       {super.key,
       required this.title,
       required this.children,
+      this.kind,
       this.primaryLabel,
       this.onPrimary});
 
   final String title;
   final List<Widget> children;
+  final LogKind? kind;
   final String? primaryLabel;
   final VoidCallback? onPrimary;
 
@@ -28,7 +32,7 @@ class LogScaffold extends StatelessWidget {
                   bottom: MediaQuery.viewInsetsOf(context).bottom),
               child: DecoratedBox(
                 decoration: BoxDecoration(
-                  color: context.dekapDecor.gradientBottom,
+                  color: c.background,
                   border: Border(top: BorderSide(color: c.border)),
                 ),
                 child: SafeArea(
@@ -42,36 +46,59 @@ class LogScaffold extends StatelessWidget {
                 ),
               ),
             ),
-      body: DekapBackdrop(
-        intensity: 0.6,
-        calm: true,
-        child: SafeArea(
-          bottom: false,
-          child: Builder(
-            builder: (context) => ListView(
-              padding: EdgeInsets.fromLTRB(gutter, DekapSpace.s2, gutter,
-                  DekapSpace.s6 + MediaQuery.paddingOf(context).bottom),
-              children: [
-                Align(
-                  alignment: Alignment.centerLeft,
-                  child: Material(
-                    color: c.surface,
-                    shape: const CircleBorder(),
-                    child: IconButton(
-                      tooltip: 'Kembali',
-                      onPressed: () => Navigator.of(context).maybePop(),
-                      icon: Icon(Icons.arrow_back_rounded, color: c.foreground),
-                    ),
+      body: SafeArea(
+        bottom: false,
+        child: Builder(
+          builder: (context) => ListView(
+            padding: EdgeInsets.fromLTRB(gutter, DekapSpace.s2, gutter,
+                DekapSpace.s6 + MediaQuery.paddingOf(context).bottom),
+            children: [
+              Align(
+                alignment: Alignment.centerLeft,
+                child: Material(
+                  color: c.surface,
+                  shape: const CircleBorder(),
+                  child: IconButton(
+                    tooltip: 'Kembali',
+                    onPressed: () => Navigator.of(context).maybePop(),
+                    icon: Icon(Icons.arrow_back_rounded, color: c.foreground),
                   ),
                 ),
-                const SizedBox(height: DekapSpace.s3),
-                Text(title, style: DekapType.h1.copyWith(color: c.foreground)),
-                const SizedBox(height: DekapSpace.s4),
-                ...children,
-              ],
-            ),
+              ),
+              const SizedBox(height: DekapSpace.s3),
+              _Header(title: title, kind: kind),
+              const SizedBox(height: DekapSpace.s4),
+              ...children,
+            ],
           ),
         ),
+      ),
+    );
+  }
+}
+
+class _Header extends StatelessWidget {
+  const _Header({required this.title, required this.kind});
+
+  final String title;
+  final LogKind? kind;
+
+  @override
+  Widget build(BuildContext context) {
+    final text = Semantics(
+      header: true,
+      child: Text(title,
+          style: DekapType.h2.copyWith(color: context.dekapColors.foreground)),
+    );
+    if (kind == null) return text;
+    return DekapBanner(
+      tint: logTint(context, kind!),
+      child: Row(
+        children: [
+          Expanded(child: text),
+          const SizedBox(width: DekapSpace.s3),
+          ArtImage(logArt(kind!), size: DekapSize.controlLg + DekapSpace.s4),
+        ],
       ),
     );
   }
@@ -86,9 +113,7 @@ class LogSectionTitle extends StatelessWidget {
   Widget build(BuildContext context) => Padding(
         padding:
             const EdgeInsets.only(top: DekapSpace.s8, bottom: DekapSpace.s3),
-        child: Text(text,
-            style:
-                DekapType.h3.copyWith(color: context.dekapColors.foreground)),
+        child: SectionHeader(text),
       );
 }
 

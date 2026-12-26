@@ -310,7 +310,7 @@ void main() {
 
   testWidgets('asam folat dan daftar persiapan di fase promil', (tester) async {
     final app = await _pump(tester, _promil);
-    await app.tap(find.bySemanticsLabel('Catat Asam folat'));
+    await app.tap(find.bySemanticsLabel(RegExp('^Catat Asam folat')));
     await app.tap(find.byKey(const Key('take-folicAcid')));
     expect(app.entries.single, isA<SupplementIntake>());
     await app.tap(find.byKey(const Key('undo-folicAcid')));

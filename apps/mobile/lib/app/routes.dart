@@ -11,8 +11,6 @@ abstract final class Routes {
   static String logForm(String kind) => '/log/form/$kind';
   static const checklist = '/log/checklist';
   static const careTargets = '/log/targets';
-  static const charts = '/charts';
-  static const schedule = '/schedule';
   static const profile = '/profile';
   static const editPhase = '/profile/edit';
   static const switchPhase = '/profile/phase';

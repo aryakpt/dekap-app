@@ -7,12 +7,14 @@ class QuickActionTile extends StatelessWidget {
       required this.tint,
       required this.icon,
       required this.label,
+      required this.detail,
       required this.onTap,
       this.attention = false});
 
   final DekapTint tint;
   final IconData icon;
   final String label;
+  final String detail;
   final VoidCallback onTap;
   final bool attention;
 
@@ -21,7 +23,7 @@ class QuickActionTile extends StatelessWidget {
     final c = context.dekapColors;
     return Semantics(
       button: true,
-      label: attention ? 'Catat $label, perlu perhatian' : 'Catat $label',
+      label: 'Catat $label, ${attention ? 'perlu perhatian' : detail}',
       excludeSemantics: true,
       onTap: onTap,
       child: DekapSurfaceCard(
@@ -37,7 +39,7 @@ class QuickActionTile extends StatelessWidget {
                 children: [
                   Text(label,
                       style: DekapType.label.copyWith(color: c.foreground)),
-                  Text(attention ? 'Perlu perhatian' : 'Catat',
+                  Text(attention ? 'Perlu perhatian' : detail,
                       style: DekapType.caption.copyWith(
                           color: attention ? c.error : c.foregroundSubtle)),
                 ],

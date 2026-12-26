@@ -68,8 +68,7 @@ void main() {
     expect(_button(tester, 'Setuju & lanjut').onPressed, isNull);
     await _tap(tester, find.byKey(const Key('consent-disclaimer')));
     expect(_button(tester, 'Setuju & lanjut').onPressed, isNull);
-    await _tap(tester, find.byKey(const Key('consent-analytics')));
-    expect(_button(tester, 'Setuju & lanjut').onPressed, isNull);
+    expect(find.byType(SwitchListTile), findsNothing);
     await _tap(tester, find.byKey(const Key('consent-health')));
     expect(_button(tester, 'Setuju & lanjut').onPressed, isNotNull);
   });
@@ -87,7 +86,7 @@ void main() {
     await _tap(tester, find.text('Simpan & lanjut'));
 
     expect(find.text('Beranda'), findsOneWidget);
-    expect(find.text('MINGGU'), findsOneWidget);
+    expect(find.text('Minggu'), findsOneWidget);
     expect(find.text('8'), findsOneWidget);
     expect(find.textContaining('Perkiraan lahir '), findsOneWidget);
     await tester.scrollUntilVisible(
@@ -116,10 +115,10 @@ void main() {
     await _tap(tester, find.text('Simpan & lanjut'));
 
     expect(find.text('Si kecil tumbuh sesuai waktunya'), findsOneWidget);
-    expect(find.text('USIA KOREKSI'), findsOneWidget);
+    expect(find.text('Usia koreksi'), findsNWidgets(2));
 
     await _tap(tester, find.text('Mengerti, lanjut'));
-    expect(find.text('USIA SEJAK LAHIR'), findsOneWidget);
+    expect(find.text('Usia sejak lahir'), findsOneWidget);
     expect(find.textContaining('Usia koreksi'), findsOneWidget);
   });
 
@@ -137,7 +136,7 @@ void main() {
     expect(find.text('Apakah data ini benar?'), findsOneWidget);
     await _tap(tester, find.text('Sudah benar'));
 
-    expect(find.text('USIA SEJAK LAHIR'), findsOneWidget);
+    expect(find.text('Usia sejak lahir'), findsOneWidget);
     expect(find.textContaining('Usia koreksi'), findsNothing);
     expect(find.textContaining('7.000 g'), findsOneWidget);
   });
@@ -156,7 +155,7 @@ void main() {
     });
 
     expect(find.text('Beranda'), findsOneWidget);
-    expect(find.text('HARI KE'), findsOneWidget);
+    expect(find.text('Hari ke'), findsOneWidget);
     expect(find.text('11'), findsWidgets);
   });
 
@@ -174,7 +173,7 @@ void main() {
 
     store.failing = false;
     await _tap(tester, find.text('Simpan & lanjut'));
-    expect(find.text('MINGGU'), findsOneWidget);
+    expect(find.text('Minggu'), findsOneWidget);
     expect(store.read(OnboardingLocalDataSource.storageKey), isNotNull);
   });
 
@@ -194,6 +193,6 @@ void main() {
 
     store.failing = false;
     await _tap(tester, find.text('Mengerti, lanjut'));
-    expect(find.text('USIA SEJAK LAHIR'), findsOneWidget);
+    expect(find.text('Usia sejak lahir'), findsOneWidget);
   });
 }

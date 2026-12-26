@@ -1,3 +1,4 @@
+import 'package:dekap/design_system/components/focus_ring.dart';
 import 'package:dekap/design_system/dekap_theme.dart';
 import 'package:dekap/design_system/tokens/dekap_component_tokens.dart';
 import 'package:dekap/design_system/tokens/dekap_primitives.dart';
@@ -25,7 +26,7 @@ class DekapSurfaceCard extends StatelessWidget {
   Widget build(BuildContext context) {
     const radius =
         BorderRadius.all(Radius.circular(DekapComponentSize.cardRadius));
-    return DecoratedBox(
+    final card = DecoratedBox(
       decoration: BoxDecoration(
         borderRadius: radius,
         boxShadow: elevated ? DekapShadow.card : null,
@@ -43,5 +44,7 @@ class DekapSurfaceCard extends StatelessWidget {
             onTap: onTap, child: Padding(padding: padding, child: child)),
       ),
     );
+    if (onTap == null) return card;
+    return FocusRing(radius: DekapComponentSize.cardRadius, child: card);
   }
 }

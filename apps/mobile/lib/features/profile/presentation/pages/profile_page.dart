@@ -9,7 +9,6 @@ import 'package:dekap/features/logbook/presentation/providers/logbook_providers.
 import 'package:dekap/features/onboarding/domain/entities/onboarding_profile.dart';
 import 'package:dekap/features/onboarding/presentation/providers/onboarding_providers.dart';
 import 'package:dekap/features/onboarding/presentation/widgets/phase_style.dart';
-import 'package:dekap/features/profile/presentation/providers/profile_providers.dart';
 import 'package:dekap/features/profile/presentation/widgets/phase_details.dart';
 import 'package:flutter/foundation.dart';
 import 'package:material_ui/material_ui.dart';
@@ -30,6 +29,7 @@ class ProfilePage extends ConsumerWidget {
     return Scaffold(
       body: DekapBackdrop(
         intensity: 0.6,
+        calm: true,
         child: SafeArea(
           bottom: false,
           child: ListView(
@@ -171,26 +171,14 @@ class _HistoryCard extends StatelessWidget {
       );
 }
 
-class _PrivacyCard extends ConsumerWidget {
+class _PrivacyCard extends StatelessWidget {
   const _PrivacyCard({required this.consent});
 
   final Consent consent;
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) => _ListCard(
+  Widget build(BuildContext context) => _ListCard(
         children: [
-          SwitchListTile(
-            key: const Key('profile-analytics'),
-            value: consent.analytics,
-            onChanged: (allowed) => trySave(
-              context,
-              () => ref.read(profileActionsProvider).setAnalytics(allowed),
-              failureMessage: 'Izin belum berubah.',
-            ),
-            title: const Text('Bantu kami memperbaiki aplikasi'),
-            subtitle: const Text(
-                'Opsional · Hanya jenis aktivitas, tanpa isi data kesehatan'),
-          ),
           ListTile(
             title: const Text('Izin data kesehatan'),
             subtitle: Text(
@@ -208,17 +196,19 @@ class _DeveloperCard extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) => _ListCard(
         children: [
-          ListTile(
+          FocusRing(
+              child: ListTile(
             leading: const Icon(DekapIcons.palette),
             title: const Text('Design system'),
             trailing: const Icon(DekapIcons.caretRight),
             onTap: () => context.push(Routes.designSystem),
-          ),
-          ListTile(
+          )),
+          FocusRing(
+              child: ListTile(
             leading: const Icon(DekapIcons.arrowCounterClockwise),
             title: const Text('Atur ulang onboarding'),
             onTap: () => _reset(context, ref),
-          ),
+          )),
         ],
       );
 

@@ -1,3 +1,4 @@
+import 'package:dekap/design_system/components/focus_ring.dart';
 import 'package:dekap/design_system/components/pressable_scale.dart';
 import 'package:dekap/design_system/dekap_theme.dart';
 import 'package:dekap/design_system/tokens/dekap_component_tokens.dart';
@@ -143,48 +144,52 @@ class _NavButton extends StatelessWidget {
       onTap: onTap,
       child: Tooltip(
         message: item.label,
-        child: GestureDetector(
-          behavior: HitTestBehavior.opaque,
-          onTap: onTap,
-          child: Column(
-            children: [
-              SizedBox(height: item.emphasized ? DekapSpace.s1 : DekapSpace.s2),
-              if (item.emphasized)
-                PressableScale(
-                  child: Container(
-                    width: DekapSize.fab,
-                    height: DekapSize.fab,
-                    decoration: BoxDecoration(
-                      shape: BoxShape.circle,
-                      color: c.primary,
-                      boxShadow: DekapShadow.md,
-                    ),
-                    child: icon,
-                  ),
-                )
-              else
+        child: FocusRing(
+          child: InkWell(
+            onTap: onTap,
+            splashFactory: NoSplash.splashFactory,
+            highlightColor: Colors.transparent,
+            child: Column(
+              children: [
                 SizedBox(
-                    height: DekapNavBar._indicatorHeight,
-                    child: PressableScale(child: icon)),
-              const SizedBox(height: DekapSpace.half),
-              Expanded(
-                child: FittedBox(
-                  fit: BoxFit.scaleDown,
-                  alignment: Alignment.topCenter,
-                  child: AnimatedDefaultTextStyle(
-                    duration: duration,
-                    style: DefaultTextStyle.of(context)
-                        .style
-                        .merge(DekapType.caption.copyWith(
-                          color: selected ? c.navItemActive : c.navItem,
-                          fontWeight:
-                              selected ? FontWeight.w700 : FontWeight.w500,
-                        )),
-                    child: Text(item.label, maxLines: 1),
+                    height: item.emphasized ? DekapSpace.s1 : DekapSpace.s2),
+                if (item.emphasized)
+                  PressableScale(
+                    child: Container(
+                      width: DekapSize.fab,
+                      height: DekapSize.fab,
+                      decoration: BoxDecoration(
+                        shape: BoxShape.circle,
+                        color: c.primary,
+                        boxShadow: DekapShadow.md,
+                      ),
+                      child: icon,
+                    ),
+                  )
+                else
+                  SizedBox(
+                      height: DekapNavBar._indicatorHeight,
+                      child: PressableScale(child: icon)),
+                const SizedBox(height: DekapSpace.half),
+                Expanded(
+                  child: FittedBox(
+                    fit: BoxFit.scaleDown,
+                    alignment: Alignment.topCenter,
+                    child: AnimatedDefaultTextStyle(
+                      duration: duration,
+                      style: DefaultTextStyle.of(context)
+                          .style
+                          .merge(DekapType.caption.copyWith(
+                            color: selected ? c.navItemActive : c.navItem,
+                            fontWeight:
+                                selected ? FontWeight.w700 : FontWeight.w500,
+                          )),
+                      child: Text(item.label, maxLines: 1),
+                    ),
                   ),
                 ),
-              ),
-            ],
+              ],
+            ),
           ),
         ),
       ),

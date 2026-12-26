@@ -4,10 +4,12 @@ import 'package:dekap/design_system/tokens/dekap_decor.dart';
 import 'package:material_ui/material_ui.dart';
 
 class DekapOrnaments extends StatelessWidget {
-  const DekapOrnaments({super.key, required this.decor, this.intensity = 1});
+  const DekapOrnaments(
+      {super.key, required this.decor, this.intensity = 1, this.calm = false});
 
   final DekapDecor decor;
   final double intensity;
+  final bool calm;
 
   @override
   Widget build(BuildContext context) => ExcludeSemantics(
@@ -15,17 +17,18 @@ class DekapOrnaments extends StatelessWidget {
           child: RepaintBoundary(
             child: CustomPaint(
                 size: Size.infinite,
-                painter: _OrnamentPainter(decor, intensity)),
+                painter: _OrnamentPainter(decor, intensity, calm)),
           ),
         ),
       );
 }
 
 class _OrnamentPainter extends CustomPainter {
-  const _OrnamentPainter(this.decor, this.intensity);
+  const _OrnamentPainter(this.decor, this.intensity, this.calm);
 
   final DekapDecor decor;
   final double intensity;
+  final bool calm;
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -34,24 +37,13 @@ class _OrnamentPainter extends CustomPainter {
     canvas.clipRect(Offset.zero & size);
 
     _rings(canvas, Offset(w * 0.98, h * 0.02), w * 0.2, decor.clay.accent);
+    if (calm) return;
     _rings(canvas, Offset(-w * 0.02, h * 0.86), w * 0.18, decor.peach.accent);
 
     _sprig(
         canvas, Offset(-w * 0.03, h * 0.5), w * 0.42, -1.05, decor.sage.accent);
-    _sprig(canvas, Offset(w * 1.05, h * 0.6), w * 0.31, math.pi + 0.95,
+    _sprig(canvas, Offset(w * 1.05, h * 0.92), w * 0.31, math.pi + 0.95,
         decor.clay.accent);
-
-    for (final (x, y, r, color) in [
-      (0.07, 0.235, 3.0, decor.peach.accent),
-      (0.93, 0.27, 4.0, decor.sage.accent),
-      (0.88, 0.31, 2.5, decor.clay.accent),
-      (0.12, 0.27, 2.0, decor.clay.accent),
-      (0.9, 0.78, 3.5, decor.peach.accent),
-      (0.16, 0.72, 2.5, decor.sage.accent),
-    ]) {
-      canvas.drawCircle(Offset(w * x, h * y), r,
-          Paint()..color = color.withValues(alpha: 0.45 * intensity));
-    }
   }
 
   void _rings(Canvas canvas, Offset center, double radius, Color color) {
@@ -117,5 +109,5 @@ class _OrnamentPainter extends CustomPainter {
 
   @override
   bool shouldRepaint(_OrnamentPainter old) =>
-      old.decor != decor || old.intensity != intensity;
+      old.decor != decor || old.intensity != intensity || old.calm != calm;
 }

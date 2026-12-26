@@ -47,7 +47,7 @@ class KmcPage extends ConsumerWidget {
     }
 
     return LogScaffold(
-      title: 'Perawatan metode kanguru',
+      title: 'Metode kanguru',
       primaryLabel: timer == null ? 'Mulai mendekap' : 'Selesai mendekap',
       onPrimary: toggle,
       children: [

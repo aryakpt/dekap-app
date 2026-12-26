@@ -160,7 +160,7 @@ class PhaseDataFormState extends ConsumerState<PhaseDataForm> {
             labelText: 'Rata-rata panjang siklus',
             suffixText: 'hari',
             helperText:
-                'Tidak tahu? Biarkan 28 hari; perkiraan membaik setelah 3 siklus tercatat.',
+                'Tidak tahu? Biarkan 28 hari. Perkiraan mengikuti siklusmu setelah beberapa siklus tercatat.',
           ),
           validator: validateCycleLength,
         ),
@@ -263,7 +263,8 @@ class PhaseDataFormState extends ConsumerState<PhaseDataForm> {
           style: DekapType.bodySm.copyWith(color: c.foregroundMuted),
         ),
       ],
-      CheckboxListTile(
+      FocusRing(
+          child: CheckboxListTile(
         contentPadding: EdgeInsets.zero,
         controlAffinity: ListTileControlAffinity.leading,
         value: _gaUnknown,
@@ -278,7 +279,7 @@ class PhaseDataFormState extends ConsumerState<PhaseDataForm> {
           widget.onChanged?.call();
         },
         title: const Text('Saya tidak tahu usia kehamilan saat lahir'),
-      ),
+      )),
       const SizedBox(height: DekapSpace.s2),
       TextFormField(
         key: const Key('weight'),

@@ -29,7 +29,8 @@ class ChecklistPage extends ConsumerWidget {
           child: Column(
             children: [
               for (final MapEntry(:key, :value) in _items.entries)
-                CheckboxListTile(
+                FocusRing(
+                    child: CheckboxListTile(
                   controlAffinity: ListTileControlAffinity.leading,
                   title: Text(value),
                   value: done.contains(key),
@@ -38,7 +39,7 @@ class ChecklistPage extends ConsumerWidget {
                       () => ref
                           .read(checklistProvider.notifier)
                           .toggle(key, v ?? false)),
-                ),
+                )),
             ],
           ),
         ),

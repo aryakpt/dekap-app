@@ -67,9 +67,11 @@ class _DayCell extends StatelessWidget {
           : formatHariTanggal(day),
       excludeSemantics: true,
       onTap: () => onSelected(day),
-      child: GestureDetector(
-        behavior: HitTestBehavior.opaque,
+      child: FocusRing(
+          child: InkWell(
         onTap: () => onSelected(day),
+        splashFactory: NoSplash.splashFactory,
+        highlightColor: Colors.transparent,
         child: Padding(
           padding: const EdgeInsets.symmetric(vertical: DekapSpace.s1),
           child: Column(
@@ -113,7 +115,7 @@ class _DayCell extends StatelessWidget {
             ],
           ),
         ),
-      ),
+      )),
     );
   }
 }

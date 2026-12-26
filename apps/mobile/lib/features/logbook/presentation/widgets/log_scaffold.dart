@@ -44,6 +44,7 @@ class LogScaffold extends StatelessWidget {
             ),
       body: DekapBackdrop(
         intensity: 0.6,
+        calm: true,
         child: SafeArea(
           bottom: false,
           child: Builder(

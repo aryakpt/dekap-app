@@ -80,7 +80,9 @@ abstract final class DekapTheme {
     const buttonMinSize =
         Size(DekapSize.touchMin, DekapComponentSize.buttonHeightMd);
     final focusRing = BorderSide(
-        color: c.focusRing, width: DekapComponentSize.focusRingWidth);
+        color: c.focusRing,
+        width: DekapComponentSize.focusRingWidth,
+        strokeAlign: BorderSide.strokeAlignOutside);
 
     return ThemeData(
       useMaterial3: true,
@@ -326,10 +328,10 @@ abstract final class DekapTheme {
         labelStyle: DekapType.label.copyWith(color: c.foreground),
         secondaryLabelStyle: DekapType.label.copyWith(color: c.onPrimarySubtle),
         side: WidgetStateBorderSide.resolveWith((s) {
+          if (s.contains(WidgetState.focused)) return focusRing;
           if (s.contains(WidgetState.selected)) {
             return BorderSide(color: c.primary);
           }
-          if (s.contains(WidgetState.focused)) return focusRing;
           return BorderSide(color: c.borderStrong);
         }),
         shape: const StadiumBorder(),
@@ -444,7 +446,10 @@ abstract final class DekapTheme {
         style: ButtonStyle(
           minimumSize:
               const WidgetStatePropertyAll(Size(0, DekapSize.controlSm)),
-          textStyle: const WidgetStatePropertyAll(DekapType.label),
+          textStyle: WidgetStateProperty.resolveWith((s) => s
+                  .contains(WidgetState.focused)
+              ? DekapType.label.copyWith(decoration: TextDecoration.underline)
+              : DekapType.label),
           backgroundColor: WidgetStateProperty.resolveWith(
             (s) =>
                 s.contains(WidgetState.selected) ? c.primarySubtle : c.surface,

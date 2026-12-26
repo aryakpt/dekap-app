@@ -17,7 +17,6 @@ class ConsentPage extends ConsumerStatefulWidget {
 class _ConsentPageState extends ConsumerState<ConsentPage> {
   bool _disclaimer = false;
   bool _healthData = false;
-  bool _analytics = false;
 
   @override
   Widget build(BuildContext context) {
@@ -36,13 +35,12 @@ class _ConsentPageState extends ConsumerState<ConsentPage> {
             halo: true),
       ),
       title: 'Sebelum kita mulai',
-      description: 'Dekap menemani, tapi tidak menggantikan tenaga kesehatan.',
       primaryLabel: 'Setuju & lanjut',
       onPrimary: canContinue
           ? () {
               ref
                   .read(onboardingDraftProvider.notifier)
-                  .acceptConsent(analytics: _analytics);
+                  .acceptConsent(analytics: false);
               context.push(Routes.phase);
             }
           : null,
@@ -66,7 +64,8 @@ class _ConsentPageState extends ConsumerState<ConsentPage> {
               vertical: DekapSpace.s2, horizontal: DekapSpace.s2),
           child: Column(
             children: [
-              CheckboxListTile(
+              FocusRing(
+                  child: CheckboxListTile(
                 key: const Key('consent-disclaimer'),
                 controlAffinity: ListTileControlAffinity.leading,
                 value: _disclaimer,
@@ -74,12 +73,13 @@ class _ConsentPageState extends ConsumerState<ConsentPage> {
                 title: const Text(
                     'Saya mengerti bahwa Dekap tidak menggantikan dokter atau bidan'),
                 subtitle: const Text('Wajib'),
-              ),
+              )),
               Divider(
                   color: c.border,
                   indent: DekapSpace.s4,
                   endIndent: DekapSpace.s4),
-              CheckboxListTile(
+              FocusRing(
+                  child: CheckboxListTile(
                 key: const Key('consent-health'),
                 controlAffinity: ListTileControlAffinity.leading,
                 value: _healthData,
@@ -87,21 +87,8 @@ class _ConsentPageState extends ConsumerState<ConsentPage> {
                 title: const Text(
                     'Data kesehatan saya dan anak boleh diproses untuk fitur Dekap'),
                 subtitle: const Text('Wajib · Tidak dijual, tidak untuk iklan'),
-              ),
+              )),
             ],
-          ),
-        ),
-        const SizedBox(height: DekapSpace.s4),
-        DekapSurfaceCard(
-          padding: const EdgeInsets.symmetric(
-              vertical: DekapSpace.s2, horizontal: DekapSpace.s2),
-          child: SwitchListTile(
-            key: const Key('consent-analytics'),
-            value: _analytics,
-            onChanged: (v) => setState(() => _analytics = v),
-            title: const Text('Bantu kami memperbaiki aplikasi'),
-            subtitle: const Text(
-                'Opsional · Hanya jenis aktivitas, tanpa isi data kesehatan'),
           ),
         ),
         const SizedBox(height: DekapSpace.s4),

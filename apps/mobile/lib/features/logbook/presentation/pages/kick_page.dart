@@ -228,28 +228,31 @@ class _Counter extends StatelessWidget {
             color: c.surface,
             shape: const CircleBorder(),
             clipBehavior: Clip.antiAlias,
-            child: InkWell(
-              onTap: onTap,
-              child: ProgressRing(
-                progress: timer.count / KickTimer.target,
-                color: c.primary,
-                trackColor: c.primarySubtle,
-                child: FittedBox(
-                  child: Column(
-                    children: [
-                      Text('${timer.count}',
-                          style:
-                              DekapType.metricXl.copyWith(color: c.foreground)),
-                      Text('dari ${KickTimer.target} gerakan',
-                          style: DekapType.bodySm
-                              .copyWith(color: c.foregroundMuted)),
-                      Text('Ketuk di sini',
-                          style: DekapType.label.copyWith(color: c.primary)),
-                    ],
+            child: FocusRing(
+                circle: true,
+                child: InkWell(
+                  onTap: onTap,
+                  child: ProgressRing(
+                    progress: timer.count / KickTimer.target,
+                    color: c.primary,
+                    trackColor: c.primarySubtle,
+                    child: FittedBox(
+                      child: Column(
+                        children: [
+                          Text('${timer.count}',
+                              style: DekapType.metricXl
+                                  .copyWith(color: c.foreground)),
+                          Text('dari ${KickTimer.target} gerakan',
+                              style: DekapType.bodySm
+                                  .copyWith(color: c.foregroundMuted)),
+                          Text('Ketuk di sini',
+                              style:
+                                  DekapType.label.copyWith(color: c.primary)),
+                        ],
+                      ),
+                    ),
                   ),
-                ),
-              ),
-            ),
+                )),
           ),
         ),
         const SizedBox(height: DekapSpace.s4),

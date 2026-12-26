@@ -129,7 +129,7 @@ class _PromilHero extends StatelessWidget {
       final before = date.isBefore(forecast.periods.first.start);
       return _HeroLayout.empty(
         tint: d.clay,
-        overline: 'HARI KE',
+        overline: 'Hari ke',
         caption: before
             ? 'Sebelum haid pertama\nyang kamu catat'
             : 'Belum bisa\ndiperkirakan',
@@ -143,7 +143,7 @@ class _PromilHero extends StatelessWidget {
     return _HeroLayout(
       progress: cycle.day / len,
       tint: d.clay,
-      overline: 'HARI KE',
+      overline: 'Hari ke',
       metric: '${cycle.day}',
       caption: cycle.shortest == len
           ? 'dari siklus $len hari'
@@ -194,7 +194,7 @@ class _PregnancyHero extends StatelessWidget {
     if (elapsed < 0) {
       return _HeroLayout.empty(
         tint: tint,
-        overline: 'MINGGU',
+        overline: 'Minggu',
         caption: 'Sebelum hari pertama\nhaid terakhir',
         chip: 'Perkiraan lahir $dueDate',
       );
@@ -202,7 +202,7 @@ class _PregnancyHero extends StatelessWidget {
     if (elapsed > maxPregnancyDays) {
       return _HeroLayout.empty(
         tint: tint,
-        overline: 'MINGGU',
+        overline: 'Minggu',
         caption: 'Sudah melewati\nperkiraan lahir',
         chip: 'Perkiraan lahir $dueDate',
       );
@@ -213,7 +213,7 @@ class _PregnancyHero extends StatelessWidget {
     return _HeroLayout(
       progress: elapsed / pregnancyDays,
       tint: tint,
-      overline: 'MINGGU',
+      overline: 'Minggu',
       metric: '${age.weeks}',
       caption: age.days == 0
           ? 'Trimester $trimester'
@@ -239,7 +239,7 @@ class _BabyHero extends StatelessWidget {
     if (daysBetween(data.birthDate, date) < 0) {
       return _HeroLayout.empty(
         tint: tint,
-        overline: 'USIA SEJAK LAHIR',
+        overline: 'Usia sejak lahir',
         caption: 'Si kecil belum lahir\npada tanggal ini',
         chip: 'Lahir ${formatTanggal(data.birthDate)}',
       );
@@ -261,7 +261,7 @@ class _BabyHero extends StatelessWidget {
     return _HeroLayout(
       progress: daysBetween(data.birthDate, date) / 365,
       tint: tint,
-      overline: 'USIA SEJAK LAHIR',
+      overline: 'Usia sejak lahir',
       metric: '${chrono.weeks}',
       caption: chrono.days == 0 ? 'minggu' : 'minggu ${chrono.days} hari',
       chip: corrected != null

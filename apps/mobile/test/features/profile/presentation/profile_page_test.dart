@@ -84,7 +84,7 @@ void main() {
 
     await _tap(tester, find.widgetWithText(FilledButton, 'Ganti fase'));
     await _tap(tester, find.text('Ya, pindah'));
-    expect(find.text('MINGGU'), findsOneWidget);
+    expect(find.text('Minggu'), findsOneWidget);
     expect(_saved(store).phase, Phase.hamil);
     expect(_saved(store).history.single.data, _promil);
 
@@ -115,16 +115,14 @@ void main() {
     await _tap(tester, find.text('Ya, pindah'));
     final baby = _saved(store).data as BabyData;
     expect((baby.gestationalWeeks, baby.gestationalDays), (33, 2));
-    expect(find.text('USIA SEJAK LAHIR'), findsOneWidget);
+    expect(find.text('Usia sejak lahir'), findsOneWidget);
   });
 
-  testWidgets('izin analytics bisa diberikan dan dicabut', (tester) async {
-    final store = await _pumpProfile(tester, _promil);
-    await _tap(tester, find.byKey(const Key('profile-analytics')));
-    expect(_saved(store).consent.analytics, isTrue);
-    await _tap(tester, find.byKey(const Key('profile-analytics')));
-    expect(_saved(store).consent.analytics, isFalse);
-    expect(_saved(store).consent.analyticsChangedAt, isNotNull);
+  testWidgets('sakelar analytics tidak tampil selama belum ada pengiriman data',
+      (tester) async {
+    await _pumpProfile(tester, _promil);
+    expect(find.text('Izin data kesehatan'), findsOneWidget);
+    expect(find.byType(SwitchListTile), findsNothing);
   });
 
   testWidgets('atur ulang butuh konfirmasi', (tester) async {
@@ -177,16 +175,6 @@ void main() {
       await _tap(tester, find.text('Ya, pindah'));
       expect(_saved(store).phase, Phase.hamil);
       expect(_saved(store).history, hasLength(1));
-    });
-
-    testWidgets('izin analytics: sakelar tidak berubah', (tester) async {
-      final store = await _pumpProfile(tester, _promil);
-      store.failing = true;
-      final toggle = find.byKey(const Key('profile-analytics'));
-      await _tap(tester, toggle);
-      expect(find.textContaining('Izin belum berubah'), findsOneWidget);
-      expect(tester.widget<SwitchListTile>(toggle).value, isFalse);
-      expect(_saved(store).consent.analytics, isFalse);
     });
 
     testWidgets('atur ulang: tetap di Profil dan data masih ada',

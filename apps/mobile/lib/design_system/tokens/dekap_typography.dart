@@ -71,7 +71,7 @@ abstract final class DekapType {
       fontSize: 12,
       height: 16 / 12,
       fontWeight: FontWeight.w700,
-      letterSpacing: 0.8,
+      letterSpacing: 0.2,
       leadingDistribution: TextLeadingDistribution.even);
   static const metricXl = TextStyle(
       fontSize: 40,

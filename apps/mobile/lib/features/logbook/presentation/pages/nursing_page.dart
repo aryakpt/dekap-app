@@ -228,19 +228,22 @@ class _SideButton extends StatelessWidget {
         color: active ? c.primary : c.primarySubtle,
         borderRadius: const BorderRadius.all(Radius.circular(DekapRadius.xl)),
         clipBehavior: Clip.antiAlias,
-        child: InkWell(
-          onTap: active ? null : onTap,
-          child: Padding(
-            padding: const EdgeInsets.all(DekapSpace.s4),
-            child: Column(
-              children: [
-                Text(side.label, style: DekapType.title.copyWith(color: color)),
-                Text(time == null ? 'Mulai' : formatStopwatch(time!),
-                    style: DekapType.bodySm.copyWith(color: color)),
-              ],
-            ),
-          ),
-        ),
+        child: FocusRing(
+            radius: DekapRadius.xl,
+            child: InkWell(
+              onTap: active ? null : onTap,
+              child: Padding(
+                padding: const EdgeInsets.all(DekapSpace.s4),
+                child: Column(
+                  children: [
+                    Text(side.label,
+                        style: DekapType.title.copyWith(color: color)),
+                    Text(time == null ? 'Mulai' : formatStopwatch(time!),
+                        style: DekapType.bodySm.copyWith(color: color)),
+                  ],
+                ),
+              ),
+            )),
       ),
     );
   }

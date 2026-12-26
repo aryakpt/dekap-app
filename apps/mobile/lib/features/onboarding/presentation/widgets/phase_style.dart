@@ -15,7 +15,7 @@ class PhaseStyle {
   static PhaseStyle of(BuildContext context, Phase phase) {
     final d = context.dekapDecor;
     return switch (phase) {
-      Phase.promil => PhaseStyle(Icons.favorite_rounded, d.clay,
+      Phase.promil => PhaseStyle(Icons.calendar_month_rounded, d.clay,
           'Mencatat haid, masa subur, dan asam folat',
           formTitle: 'Ceritakan siklusmu',
           formDescription: 'Dipakai untuk memperkirakan masa subur.'),

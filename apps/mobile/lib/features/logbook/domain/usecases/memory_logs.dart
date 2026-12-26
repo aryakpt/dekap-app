@@ -11,9 +11,17 @@ bool belongsToRecord(LogEntry entry, PhaseRecord record) {
   return loss != null &&
       start != null &&
       entry.kind.phases.contains(record.data.phase) &&
+      _sameBaby(entry, record.data, loss) &&
       !entry.at.isBefore(start) &&
       !entry.at.isAfter(loss.closedAt);
 }
+
+/// Catatan ibu, seperti perah ASI, tetap aktif selama saudara kembarnya ada.
+bool _sameBaby(LogEntry entry, PhaseData data, Loss loss) =>
+    data is! BabyData ||
+    (entry.baby == null
+        ? !loss.siblingsRemain
+        : data.babyOf(entry.baby!) != null);
 
 List<LogEntry> logsOfMemory(
         List<LogEntry> entries, Iterable<PhaseRecord> records) =>

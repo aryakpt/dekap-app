@@ -154,49 +154,128 @@ class PregnancyData extends PhaseData {
   int get hashCode => Object.hash(basis, Object.hashAll(changes));
 }
 
+class Baby {
+  const Baby(
+      {required this.number,
+      this.name = '',
+      this.weightGram,
+      this.lengthCm,
+      this.headCircumferenceCm});
+
+  static const maxNameLength = 30;
+
+  /// Tetap sama walau saudaranya tidak aktif lagi, karena catatan harian
+  /// memakai nomor ini.
+  final int number;
+  final String name;
+  final int? weightGram;
+  final double? lengthCm;
+  final double? headCircumferenceCm;
+
+  String get label => name.isEmpty ? 'Bayi $number' : name;
+
+  @override
+  bool operator ==(Object other) =>
+      other is Baby &&
+      other.number == number &&
+      other.name == name &&
+      other.weightGram == weightGram &&
+      other.lengthCm == lengthCm &&
+      other.headCircumferenceCm == headCircumferenceCm;
+
+  @override
+  int get hashCode =>
+      Object.hash(number, name, weightGram, lengthCm, headCircumferenceCm);
+}
+
+String babyNames(Iterable<Baby> babies) {
+  final names = [for (final b in babies) b.label];
+  return switch (names.length) {
+    < 2 => names.join(),
+    2 => names.join(' dan '),
+    _ => '${names.take(names.length - 1).join(', ')}, dan ${names.last}',
+  };
+}
+
 class BabyData extends PhaseData {
-  const BabyData({
+  BabyData({
+    required DateTime birthDate,
+    required int weightGram,
+    int? gestationalWeeks,
+    int gestationalDays = 0,
+    double? lengthCm,
+    double? headCircumferenceCm,
+    int babyCount = 1,
+    bool? correctedAfterLimit,
+    DateTime? nursingEndedAt,
+  }) : this.of(
+          birthDate: birthDate,
+          gestationalWeeks: gestationalWeeks,
+          gestationalDays: gestationalDays,
+          babies: [
+            Baby(
+                number: 1,
+                weightGram: weightGram,
+                lengthCm: lengthCm,
+                headCircumferenceCm: headCircumferenceCm),
+            for (var i = 2; i <= babyCount; i++) Baby(number: i),
+          ],
+          correctedAfterLimit: correctedAfterLimit,
+          nursingEndedAt: nursingEndedAt,
+        );
+
+  const BabyData.of({
     required this.birthDate,
-    required this.weightGram,
+    required this.babies,
     this.gestationalWeeks,
     this.gestationalDays = 0,
-    this.lengthCm,
-    this.headCircumferenceCm,
-    this.babyCount = 1,
     this.correctedAfterLimit,
     this.nursingEndedAt,
   });
 
   final DateTime birthDate;
+  final List<Baby> babies;
   final int? gestationalWeeks;
   final int gestationalDays;
-  final int weightGram;
-  final double? lengthCm;
-  final double? headCircumferenceCm;
-  final int babyCount;
 
   /// Pilihan orang tua setelah usia 24 bulan; null berarti belum memilih.
   final bool? correctedAfterLimit;
 
   final DateTime? nursingEndedAt;
 
-  BabyData withCorrectedAfterLimit(bool? value) =>
-      _copy(correctedAfterLimit: value, nursingEndedAt: nursingEndedAt);
+  int get babyCount => babies.length;
 
-  BabyData withNursingEndedAt(DateTime? value) =>
-      _copy(correctedAfterLimit: correctedAfterLimit, nursingEndedAt: value);
+  Baby? babyOf(int number) {
+    for (final b in babies) {
+      if (b.number == number) return b;
+    }
+    return null;
+  }
+
+  BabyData withBabies(List<Baby> babies) => _copy(
+      babies: babies,
+      correctedAfterLimit: correctedAfterLimit,
+      nursingEndedAt: nursingEndedAt);
+
+  BabyData withCorrectedAfterLimit(bool? value) => _copy(
+      babies: babies,
+      correctedAfterLimit: value,
+      nursingEndedAt: nursingEndedAt);
+
+  BabyData withNursingEndedAt(DateTime? value) => _copy(
+      babies: babies,
+      correctedAfterLimit: correctedAfterLimit,
+      nursingEndedAt: value);
 
   BabyData _copy(
-          {required bool? correctedAfterLimit,
+          {required List<Baby> babies,
+          required bool? correctedAfterLimit,
           required DateTime? nursingEndedAt}) =>
-      BabyData(
+      BabyData.of(
         birthDate: birthDate,
+        babies: babies,
         gestationalWeeks: gestationalWeeks,
         gestationalDays: gestationalDays,
-        weightGram: weightGram,
-        lengthCm: lengthCm,
-        headCircumferenceCm: headCircumferenceCm,
-        babyCount: babyCount,
         correctedAfterLimit: correctedAfterLimit,
         nursingEndedAt: nursingEndedAt,
       );
@@ -213,24 +292,14 @@ class BabyData extends PhaseData {
       other.birthDate == birthDate &&
       other.gestationalWeeks == gestationalWeeks &&
       other.gestationalDays == gestationalDays &&
-      other.weightGram == weightGram &&
-      other.lengthCm == lengthCm &&
-      other.headCircumferenceCm == headCircumferenceCm &&
-      other.babyCount == babyCount &&
       other.correctedAfterLimit == correctedAfterLimit &&
-      other.nursingEndedAt == nursingEndedAt;
+      other.nursingEndedAt == nursingEndedAt &&
+      other.babies.length == babies.length &&
+      babies.indexed.every((b) => other.babies[b.$1] == b.$2);
 
   @override
-  int get hashCode => Object.hash(
-      birthDate,
-      gestationalWeeks,
-      gestationalDays,
-      weightGram,
-      lengthCm,
-      headCircumferenceCm,
-      babyCount,
-      correctedAfterLimit,
-      nursingEndedAt);
+  int get hashCode => Object.hash(birthDate, gestationalWeeks, gestationalDays,
+      correctedAfterLimit, nursingEndedAt, Object.hashAll(babies));
 }
 
 class RecoveryData extends PhaseData {
@@ -255,12 +324,19 @@ class RecoveryData extends PhaseData {
 }
 
 class Loss {
-  const Loss({required this.closedAt, this.date, this.note = ''});
+  const Loss(
+      {required this.closedAt,
+      this.date,
+      this.note = '',
+      this.siblingsRemain = false});
 
   /// Saat pengguna menutup fase; juga penanda satu Kenangan.
   final DateTime closedAt;
   final DateTime? date;
   final String note;
+
+  /// Hanya sebagian bayi kembar yang ditutup; fasenya tetap berjalan.
+  final bool siblingsRemain;
 }
 
 class PhaseRecord {

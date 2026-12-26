@@ -116,7 +116,7 @@ class _LogFormPageState extends ConsumerState<LogFormPage> {
   Widget build(BuildContext context) {
     final kind = widget.kind;
     final now = ref.watch(clockProvider)();
-    final count = ref.watch(babyCountProvider);
+    final babies = ref.watch(babiesProvider);
     final birth = ref.watch(savedProfileProvider)?.baby?.birthDate;
     final c = context.dekapColors;
     return UnsavedGuard(
@@ -134,10 +134,10 @@ class _LogFormPageState extends ConsumerState<LogFormPage> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  if (kind.perBaby && count > 1) ...[
+                  if (kind.perBaby && babies.length > 1) ...[
                     const _FieldLabel('Untuk'),
                     BabyChoice(
-                      count: count,
+                      babies: babies,
                       selected: _babies,
                       allowAll:
                           widget.editing == null && kind != LogKind.growth,

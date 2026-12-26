@@ -50,13 +50,15 @@ class ProfileActions {
     await _stopHiddenTimers();
   }
 
-  Future<void> endWithLoss({DateTime? date, String note = ''}) async {
+  Future<void> endWithLoss(
+      {DateTime? date, String note = '', Set<int>? babies}) async {
     _publish(await _ref.read(endWithLossProvider)(_current,
         today: _ref.read(todayProvider),
         now: _ref.read(clockProvider)(),
         date: date,
-        note: note));
-    await _stopHiddenTimers();
+        note: note,
+        babies: babies));
+    await _stopHiddenTimers(closed: babies ?? const {});
   }
 
   Future<void> undoSwitch() async {
@@ -81,20 +83,29 @@ class ProfileActions {
     await _ref
         .read(logbookProvider.notifier)
         .apply(delete: [for (final e in logs) e.id]);
-    if (_current.baby == null && records.any((r) => r.data is BabyData)) {
-      await _ref.read(careTargetsProvider.notifier).clear();
+    final active = _current.baby;
+    final closed = {
+      for (final r in records)
+        if (r.data case final BabyData data)
+          for (final b in data.babies)
+            if (active?.babyOf(b.number) == null) b.number
+    };
+    if (closed.isNotEmpty) {
+      await _ref.read(careTargetsProvider.notifier).remove(closed);
     }
     _publish(await _ref.read(deleteMemoryProvider)(_current, memory));
   }
 
   /// Fasenya sudah tersimpan, jadi timer yang gagal dihentikan tidak
   /// membatalkannya. Timer itu juga tidak tampil di fase baru.
-  Future<void> _stopHiddenTimers() async {
+  Future<void> _stopHiddenTimers({Set<int> closed = const {}}) async {
     final visible = _ref.read(visibleKindsProvider);
-    for (final kind in _ref.read(timersProvider).keys.toList()) {
-      if (visible.contains(kind)) continue;
+    final notifier = _ref.read(timersProvider.notifier);
+    for (final timer in _ref.read(timersProvider).values.toList()) {
+      final next = visible.contains(timer.kind) ? timer.without(closed) : null;
+      if (next != null && closed.isEmpty) continue;
       try {
-        await _ref.read(timersProvider.notifier).cancel(kind);
+        await (next == null ? notifier.cancel(timer.kind) : notifier.put(next));
       } on StorageException {
         return;
       }

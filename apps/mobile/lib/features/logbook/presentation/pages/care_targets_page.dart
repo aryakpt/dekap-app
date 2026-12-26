@@ -63,13 +63,16 @@ class _CareTargetsPageState extends ConsumerState<CareTargetsPage> {
 
   @override
   Widget build(BuildContext context) {
-    final baby = ref.watch(selectedBabyProvider);
+    final selected = ref.watch(selectedBabyProvider);
+    final babies = ref.watch(babiesProvider);
+    final name = babies.length > 1
+        ? babies.where((b) => b.number == selected).firstOrNull?.label
+        : null;
     final weight = ref.watch(latestWeightProvider);
-    final twins = ref.watch(babyCountProvider) > 1;
     return UnsavedGuard(
       dirty: _dirty,
       child: LogScaffold(
-        title: twins ? 'Target harian Bayi $baby' : 'Target harian',
+        title: name == null ? 'Target harian' : 'Target harian $name',
         primaryLabel: 'Simpan',
         onPrimary: _saving ? null : _save,
         children: [

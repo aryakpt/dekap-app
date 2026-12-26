@@ -270,7 +270,11 @@ class _BabyHero extends StatelessWidget {
           ? date.isBefore(correctedFrom!)
               ? 'Usia koreksi dihitung mulai ${formatTanggal(correctedFrom)}'
               : 'Usia koreksi ${corrected.label}'
-          : 'Lahir ${formatTanggal(data.birthDate)} · ${formatGram(data.weightGram)}',
+          : [
+              'Lahir ${formatTanggal(data.birthDate)}',
+              if (data.babies case [Baby(:final weightGram?)])
+                formatGram(weightGram),
+            ].join(' · '),
     );
   }
 }

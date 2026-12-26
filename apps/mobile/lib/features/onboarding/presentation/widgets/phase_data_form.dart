@@ -5,6 +5,7 @@ import 'package:dekap/design_system/design_system.dart';
 import 'package:dekap/features/onboarding/domain/entities/onboarding_profile.dart';
 import 'package:dekap/features/onboarding/domain/usecases/corrected_age_policy.dart';
 import 'package:dekap/features/onboarding/domain/validators/onboarding_validators.dart';
+import 'package:dekap/features/onboarding/presentation/providers/onboarding_providers.dart';
 import 'package:dekap/features/onboarding/presentation/widgets/date_field.dart';
 import 'package:dekap/features/onboarding/presentation/widgets/due_date_fields.dart';
 import 'package:dekap/features/onboarding/presentation/widgets/field_pair.dart';
@@ -38,13 +39,13 @@ class PhaseDataFormState extends ConsumerState<PhaseDataForm> {
   final _cycle = TextEditingController(text: '28');
   final _gaWeeks = TextEditingController();
   final _gaDays = TextEditingController();
-  final _weight = TextEditingController();
-  final _length = TextEditingController();
-  final _head = TextEditingController();
+  static const _maxBabies = 3;
+  final _babies = <_BabyFields>[];
   DateTime? _date;
   bool _gaUnknown = false;
   bool _gaEdited = false;
   int _babyCount = 1;
+  bool _countLocked = false;
   bool? _correctedAfterLimit;
   DateTime? _nursingEndedAt;
 
@@ -65,21 +66,32 @@ class PhaseDataFormState extends ConsumerState<PhaseDataForm> {
           _gaWeeks.text = '${data.gestationalWeeks}';
           _gaDays.text = '${data.gestationalDays}';
         }
-        _weight.text = '${data.weightGram}';
-        _length.text = formatUkuran(data.lengthCm);
-        _head.text = formatUkuran(data.headCircumferenceCm);
+        _babies.addAll(data.babies.map(_BabyFields.from));
         _babyCount = data.babyCount;
+        // Nomor saudara di Kenangan tidak boleh dipakai bayi lain.
+        _countLocked = ref.read(savedProfileProvider)?.memories.any((r) =>
+                r.loss!.siblingsRemain &&
+                !r.endedAt.isBefore(data.birthDate)) ??
+            false;
         _correctedAfterLimit = data.correctedAfterLimit;
         _nursingEndedAt = data.nursingEndedAt;
       case PregnancyData() || RecoveryData() || null:
         break;
     }
+    for (var n = 1; _babies.length < _maxBabies; n++) {
+      if (!_babies.any((b) => b.number == n)) _babies.add(_BabyFields(n));
+    }
   }
+
+  Iterable<_BabyFields> get _shown => _babies.take(_babyCount);
 
   @override
   void dispose() {
-    for (final c in [_cycle, _gaWeeks, _gaDays, _weight, _length, _head]) {
+    for (final c in [_cycle, _gaWeeks, _gaDays]) {
       c.dispose();
+    }
+    for (final b in _babies) {
+      b.dispose();
     }
     super.dispose();
   }
@@ -93,19 +105,20 @@ class PhaseDataFormState extends ConsumerState<PhaseDataForm> {
       case Phase.hamil:
         return PregnancyData.from(_dueDate.currentState!.basis!);
       case Phase.melahirkan:
-        final weight = int.parse(_weight.text);
-        if (isUnusualBirthWeight(weight) &&
-            !await _confirmUnusualWeight(weight)) {
-          return null;
+        final babies = [for (final b in _shown) b.toBaby()];
+        for (final b in babies) {
+          if (b.weightGram case final gram?
+              when isUnusualBirthWeight(gram) &&
+                  !await _confirmUnusualWeight(b)) {
+            return null;
+          }
         }
-        final baby = BabyData(
+        if (!mounted) return null;
+        final baby = BabyData.of(
           birthDate: _date!,
           gestationalWeeks: _gaUnknown ? null : int.parse(_gaWeeks.text),
           gestationalDays: _gaUnknown ? 0 : int.tryParse(_gaDays.text) ?? 0,
-          weightGram: weight,
-          lengthCm: parseMeasure(_length.text),
-          headCircumferenceCm: parseMeasure(_head.text),
-          babyCount: _babyCount,
+          babies: babies,
           correctedAfterLimit: _correctedAfterLimit,
           nursingEndedAt: _nursingEndedAt,
         );
@@ -197,28 +210,33 @@ class PhaseDataFormState extends ConsumerState<PhaseDataForm> {
   List<Widget> _babyFields(DateTime today) {
     final c = context.dekapColors;
     return [
-      Align(
-        alignment: Alignment.centerLeft,
-        child: Text('Jumlah bayi',
-            style: DekapType.label.copyWith(color: c.inputLabel)),
-      ),
-      const SizedBox(height: DekapSpace.s2),
-      DekapSegmented<int>(
-        options: const {1: 'Tunggal', 2: 'Kembar 2', 3: 'Kembar 3'},
-        value: _babyCount,
-        onChanged: (v) {
-          setState(() => _babyCount = v);
-          widget.onChanged?.call();
-        },
-      ),
-      if (_babyCount > 1) ...[
-        const SizedBox(height: DekapSpace.s2),
-        Text(
-          'Isi data bayi pertama. Catatan harian nanti dipisah untuk setiap bayi.',
-          style: DekapType.bodySm.copyWith(color: c.foregroundMuted),
+      if (!_countLocked) ...[
+        Align(
+          alignment: Alignment.centerLeft,
+          child: Text('Jumlah bayi',
+              style: DekapType.label.copyWith(color: c.inputLabel)),
         ),
+        const SizedBox(height: DekapSpace.s2),
+        DekapSegmented<int>(
+          options: const {1: 'Tunggal', 2: 'Kembar 2', 3: 'Kembar 3'},
+          value: _babyCount,
+          onChanged: (v) {
+            setState(() => _babyCount = v);
+            widget.onChanged?.call();
+          },
+        ),
+        if (_babyCount > 1) ...[
+          const SizedBox(height: DekapSpace.s2),
+          Align(
+            alignment: Alignment.centerLeft,
+            child: Text(
+              'Catatan harian dipisah untuk setiap bayi.',
+              style: DekapType.bodySm.copyWith(color: c.foregroundMuted),
+            ),
+          ),
+        ],
+        const SizedBox(height: DekapSpace.s5),
       ],
-      const SizedBox(height: DekapSpace.s5),
       DateField(
         key: const Key('date-field'),
         label: 'Tanggal lahir',
@@ -293,22 +311,61 @@ class PhaseDataFormState extends ConsumerState<PhaseDataForm> {
               style: DekapType.bodySm.copyWith(color: c.foreground)),
         )),
       const SizedBox(height: DekapSpace.s2),
+      for (final (i, baby) in _shown.indexed) ..._sizeFields(i, baby),
+    ];
+  }
+
+  List<Widget> _sizeFields(int index, _BabyFields baby) {
+    final c = context.dekapColors;
+    final suffix = index == 0 ? '' : '-${index + 1}';
+    return [
+      if (_babyCount > 1) ...[
+        const SizedBox(height: DekapSpace.s4),
+        Align(
+          alignment: Alignment.centerLeft,
+          child: Semantics(
+            header: true,
+            child: Text('Bayi ${baby.number}',
+                style: DekapType.title.copyWith(color: c.foreground)),
+          ),
+        ),
+        const SizedBox(height: DekapSpace.s3),
+      ],
+      if (_babyCount > 1 || baby.hadName) ...[
+        TextFormField(
+          key: Key('baby-name$suffix'),
+          controller: baby.name,
+          maxLength: Baby.maxNameLength,
+          textCapitalization: TextCapitalization.words,
+          decoration: const InputDecoration(
+              labelText: 'Nama panggilan', hintText: 'Opsional'),
+          validator: (_) => _nameTaken(baby)
+              ? 'Nama ini sama dengan saudaranya. Pakai nama lain.'
+              : null,
+        ),
+        const SizedBox(height: DekapSpace.s2),
+      ],
       TextFormField(
-        key: const Key('weight'),
-        controller: _weight,
+        key: Key('weight$suffix'),
+        controller: baby.weight,
         keyboardType: TextInputType.number,
         inputFormatters: [FilteringTextInputFormatter.digitsOnly],
-        decoration: const InputDecoration(
+        decoration: InputDecoration(
             labelText: 'Berat lahir',
             hintText: 'Contoh: 1350',
             hintMaxLines: 2,
+            helperText: baby.weightOptional ? 'Bisa dilengkapi nanti' : null,
             suffixText: 'gram'),
-        validator: validateBirthWeight,
+        validator: (value) =>
+            baby.weightOptional && (value ?? '').trim().isEmpty
+                ? null
+                : validateBirthWeight(value),
       ),
       const SizedBox(height: DekapSpace.s4),
       FieldPair(
         first: TextFormField(
-          controller: _length,
+          key: Key('length$suffix'),
+          controller: baby.length,
           keyboardType: const TextInputType.numberWithOptions(decimal: true),
           decoration: const InputDecoration(
               labelText: 'Panjang lahir',
@@ -317,7 +374,8 @@ class PhaseDataFormState extends ConsumerState<PhaseDataForm> {
           validator: validateOptionalMeasure,
         ),
         second: TextFormField(
-          controller: _head,
+          key: Key('head$suffix'),
+          controller: baby.head,
           keyboardType: const TextInputType.numberWithOptions(decimal: true),
           decoration: const InputDecoration(
               labelText: 'Lingkar kepala',
@@ -329,13 +387,19 @@ class PhaseDataFormState extends ConsumerState<PhaseDataForm> {
     ];
   }
 
-  Future<bool> _confirmUnusualWeight(int gram) async {
+  bool _nameTaken(_BabyFields baby) {
+    final label = baby.toBaby().label.toLowerCase();
+    return _shown
+        .any((b) => b != baby && b.toBaby().label.toLowerCase() == label);
+  }
+
+  Future<bool> _confirmUnusualWeight(Baby baby) async {
     final ok = await showDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
         title: const Text('Apakah data ini benar?'),
         content: Text(
-            'Berat lahir ${formatGram(gram)} jarang ditemui. Periksa lagi, atau simpan bila sudah benar.'),
+            'Berat lahir ${_babyCount > 1 ? '${baby.label} ' : ''}${formatGram(baby.weightGram!)} jarang ditemui. Periksa lagi, atau simpan bila sudah benar.'),
         actions: [
           TextButton(
               onPressed: () => Navigator.pop(context, false),
@@ -347,5 +411,43 @@ class PhaseDataFormState extends ConsumerState<PhaseDataForm> {
       ),
     );
     return ok ?? false;
+  }
+}
+
+class _BabyFields {
+  _BabyFields(this.number);
+
+  _BabyFields.from(Baby baby)
+      : number = baby.number,
+        hadName = baby.name.isNotEmpty,
+        weightOptional = baby.weightGram == null {
+    name.text = baby.name;
+    weight.text = '${baby.weightGram ?? ''}';
+    length.text = formatUkuran(baby.lengthCm);
+    head.text = formatUkuran(baby.headCircumferenceCm);
+  }
+
+  final int number;
+  bool hadName = false;
+
+  /// Profil kembar versi lama hanya punya ukuran bayi pertama.
+  bool weightOptional = false;
+  final name = TextEditingController();
+  final weight = TextEditingController();
+  final length = TextEditingController();
+  final head = TextEditingController();
+
+  Baby toBaby() => Baby(
+        number: number,
+        name: name.text.trim(),
+        weightGram: int.tryParse(weight.text),
+        lengthCm: parseMeasure(length.text),
+        headCircumferenceCm: parseMeasure(head.text),
+      );
+
+  void dispose() {
+    for (final c in [name, weight, length, head]) {
+      c.dispose();
+    }
   }
 }

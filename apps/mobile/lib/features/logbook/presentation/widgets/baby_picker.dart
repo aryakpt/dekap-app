@@ -1,5 +1,6 @@
 import 'package:dekap/design_system/design_system.dart';
 import 'package:dekap/features/logbook/presentation/providers/logbook_providers.dart';
+import 'package:dekap/features/onboarding/domain/entities/onboarding_profile.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -9,8 +10,8 @@ class BabyFilter extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final count = ref.watch(babyCountProvider);
-    if (count < 2) return const SizedBox.shrink();
+    final babies = ref.watch(babiesProvider);
+    if (babies.length < 2) return const SizedBox.shrink();
     final selected = ref.watch(selectedBabyProvider);
     return Padding(
       padding: const EdgeInsets.only(bottom: DekapSpace.s4),
@@ -18,12 +19,12 @@ class BabyFilter extends ConsumerWidget {
         spacing: DekapSpace.s2,
         runSpacing: DekapSpace.s2,
         children: [
-          for (var i = 1; i <= count; i++)
+          for (final baby in babies)
             ChoiceChip(
-              label: Text('Bayi $i'),
-              selected: selected == i,
+              label: Text(baby.label),
+              selected: selected == baby.number,
               onSelected: (_) =>
-                  ref.read(selectedBabyProvider.notifier).select(i),
+                  ref.read(selectedBabyProvider.notifier).select(baby.number),
             ),
         ],
       ),
@@ -34,33 +35,33 @@ class BabyFilter extends ConsumerWidget {
 class BabyChoice extends StatelessWidget {
   const BabyChoice(
       {super.key,
-      required this.count,
+      required this.babies,
       required this.selected,
       required this.onChanged,
       this.allowAll = true});
 
-  final int count;
+  final List<Baby> babies;
   final List<int> selected;
   final ValueChanged<List<int>> onChanged;
   final bool allowAll;
 
   @override
   Widget build(BuildContext context) {
-    final all = [for (var i = 1; i <= count; i++) i];
+    final all = [for (final b in babies) b.number];
     return Wrap(
       spacing: DekapSpace.s2,
       runSpacing: DekapSpace.s2,
       children: [
-        for (final i in all)
+        for (final baby in babies)
           ChoiceChip(
-            label: Text('Bayi $i'),
-            selected: selected.length == 1 && selected.first == i,
-            onSelected: (_) => onChanged([i]),
+            label: Text(baby.label),
+            selected: selected.length == 1 && selected.first == baby.number,
+            onSelected: (_) => onChanged([baby.number]),
           ),
         if (allowAll)
           ChoiceChip(
-            label: Text(count == 2 ? 'Keduanya' : 'Semua'),
-            selected: selected.length == count,
+            label: Text(allBabiesLabel(babies)),
+            selected: selected.length == babies.length,
             onSelected: (_) => onChanged(all),
           ),
       ],
@@ -68,22 +69,25 @@ class BabyChoice extends StatelessWidget {
   }
 }
 
+String allBabiesLabel(List<Baby> babies) =>
+    babies.length == 2 ? 'Keduanya' : 'Semua';
+
 Future<List<int>?> pickBabies(BuildContext context, WidgetRef ref) async {
-  final count = ref.read(babyCountProvider);
-  if (count < 2) return const [1];
+  final babies = ref.read(babiesProvider);
+  if (babies.length < 2) return [babies.first.number];
   return showDialog<List<int>>(
     context: context,
     builder: (context) => SimpleDialog(
       title: const Text('Untuk siapa?'),
       children: [
-        for (var i = 1; i <= count; i++)
+        for (final baby in babies)
           SimpleDialogOption(
-              onPressed: () => Navigator.pop(context, [i]),
-              child: Text('Bayi $i')),
+              onPressed: () => Navigator.pop(context, [baby.number]),
+              child: Text(baby.label)),
         SimpleDialogOption(
           onPressed: () =>
-              Navigator.pop(context, [for (var i = 1; i <= count; i++) i]),
-          child: Text(count == 2 ? 'Keduanya' : 'Semua'),
+              Navigator.pop(context, [for (final b in babies) b.number]),
+          child: Text(allBabiesLabel(babies)),
         ),
       ],
     ),

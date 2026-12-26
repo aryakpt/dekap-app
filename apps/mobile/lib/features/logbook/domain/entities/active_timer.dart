@@ -8,6 +8,9 @@ sealed class ActiveTimer {
   final DateTime startedAt;
 
   LogKind get kind;
+
+  /// Timer tanpa bayi [numbers]; null bila tidak ada bayi tersisa.
+  ActiveTimer? without(Set<int> numbers) => this;
 }
 
 class KickTimer extends ActiveTimer {
@@ -56,6 +59,12 @@ class KmcTimer extends ActiveTimer {
   static const maxLength = Duration(hours: 24);
 
   final List<int> babies;
+
+  @override
+  KmcTimer? without(Set<int> numbers) {
+    final rest = babies.where((b) => !numbers.contains(b)).toList();
+    return rest.isEmpty ? null : KmcTimer(startedAt: startedAt, babies: rest);
+  }
 
   List<KmcSession> finish(DateTime now) {
     final latest = startedAt.add(maxLength);
@@ -121,6 +130,20 @@ class NursingTimer extends ActiveTimer {
         left: elapsed(BreastSide.left, now),
         right: elapsed(BreastSide.right, now),
       );
+
+  @override
+  NursingTimer? without(Set<int> numbers) {
+    final rest = babies.where((b) => !numbers.contains(b)).toList();
+    return rest.isEmpty
+        ? null
+        : NursingTimer(
+            startedAt: startedAt,
+            babies: rest,
+            side: side,
+            runningSince: runningSince,
+            left: left,
+            right: right);
+  }
 
   List<Nursing> finish(DateTime now) => [
         for (final baby in babies)

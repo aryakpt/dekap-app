@@ -9,6 +9,7 @@ enum DekapArt {
   thermometer,
   vitamin,
   mood,
+  neutralFace,
   vaccine,
   foot,
   timer,
@@ -87,7 +88,9 @@ class _ArtPainter extends CustomPainter {
       case DekapArt.vitamin:
         _vitamin();
       case DekapArt.mood:
-        _mood();
+        _emotion('M35 61 Q50 74 65 61');
+      case DekapArt.neutralFace:
+        _emotion('M38 64 L62 64');
       case DekapArt.vaccine:
         _vaccine();
       case DekapArt.foot:
@@ -314,11 +317,11 @@ class _ArtPainter extends CustomPainter {
     _line('M61 79 L79 67', _Ink.butterDeep, 3);
   }
 
-  void _mood() {
+  void _emotion(String mouth) {
     _dot(50, 50, 36, _Ink.butter);
     _dot(37, 45, 4.5, _Ink.line);
     _dot(63, 45, 4.5, _Ink.line);
-    _line('M35 61 Q50 74 65 61', _Ink.line, 4.5);
+    _line(mouth, _Ink.line, 4.5);
     _dot(28, 56, 5, _Ink.cheek.withValues(alpha: 0.6));
     _dot(72, 56, 5, _Ink.cheek.withValues(alpha: 0.6));
   }

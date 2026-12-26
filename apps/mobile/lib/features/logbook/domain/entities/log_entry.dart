@@ -13,7 +13,7 @@ enum LogKind {
   growth('Pertumbuhan', {Phase.melahirkan}, perBaby: true),
   temperature('Suhu basal', {Phase.promil}),
   testResult('Hasil tes', {Phase.promil}),
-  symptom('Gejala', {Phase.promil});
+  symptom('Gejala', {Phase.promil, Phase.pemulihan});
 
   const LogKind(this.label, this.phases, {this.perBaby = false});
 

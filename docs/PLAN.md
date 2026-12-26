@@ -46,7 +46,11 @@
 - [x] T7 — HPL dari USG, koreksi manual, dan riwayat perubahan (F-07); batas usia koreksi 24 bulan (F-19). Branch `feat/usg-due-date`.
   - Selesai bila: HPL bisa dihitung dari haid terakhir, hasil USG, atau tanggal dokter; setiap perubahan tercatat di Profil; profil versi lama tetap terbaca; koreksi HPL tidak menyembunyikan catatan harian; setelah 24 bulan Dekap memakai usia sejak lahir, memberi tahu di Profil, dan usia koreksi bisa tetap ditampilkan.
   - [VALIDASI MEDIS]: batas isian USG 4–42 minggu, HPL paling lama 4 minggu lewat, dan teks peralihan usia koreksi.
-- [ ] T8 — Kehamilan berakhir, mode Pemulihan, Kenangan, batalkan ganti fase 7 hari, selesai menyusui (F-24, PRD 6.1–6.2).
+- [x] T8 — Kehamilan berakhir, mode Pemulihan, Kenangan, batalkan ganti fase 7 hari, selesai menyusui (F-24, PRD 6.1). Branch `feat/pregnancy-ended`.
+  - Selesai bila: kehamilan atau bayi bisa ditutup lewat Ganti fase dengan tanggal dan catatan opsional; Beranda Pemulihan tidak memuat info janin, bayi, atau ajakan hamil lagi; data masuk Kenangan yang terpisah dari Riwayat dan bisa dihapus permanen lewat dua langkah; ganti fase bisa dibatalkan sampai 7 hari; selesai menyusui menyembunyikan catatan menyusui dan perah ASI, stok tampil sampai habis.
+  - Belum termasuk: menutup catatan satu bayi kembar (T9), pengingat kontrol (T10), ekspor Kenangan (T13).
+  - [VALIDASI MEDIS]: daftar tanda bahaya di Pemulihan, batas tampilnya sampai 6 minggu setelah melahirkan, dan rujukan Healing119.
+- [ ] T8b — Tampilan bayi di NICU dan tombol "Bayi sudah pulang" (PRD 6.2).
 - [ ] T9 — Profil per bayi kembar (F-02, PRD 6.3).
 - [ ] T10 — Jadwal dan pengingat (F-05, F-11, F-14, F-18, F-23). Paket notifikasi sudah diizinkan. Tampilkan lagi tab Jadwal.
 - [ ] T11 — Kurva WHO dan Fenton (F-16, F-20). Butuh izin tertulis untuk pemakaian komersial. Tampilkan lagi tab Grafik.

@@ -26,13 +26,15 @@ class _ChoosePhasePageState extends ConsumerState<ChoosePhasePage> {
       title: 'Ganti fase',
       description: current == null
           ? null
-          : 'Sekarang kamu di fase ${current.label}. Data fase ini tetap tersimpan di riwayat.',
+          : current == Phase.pemulihan
+              ? 'Pilih kalau kamu sudah siap. Tidak perlu buru-buru.'
+              : 'Sekarang kamu di fase ${current.label}. Data fase ini tetap tersimpan di riwayat.',
       primaryLabel: 'Lanjut',
       onPrimary: selected == null
           ? null
           : () => context.push(Routes.switchPhaseData(selected.name)),
       children: [
-        for (final phase in Phase.values)
+        for (final phase in Phase.selectable)
           if (phase != current) ...[
             PhaseOption(
               phase: phase,
@@ -41,6 +43,15 @@ class _ChoosePhasePageState extends ConsumerState<ChoosePhasePage> {
             ),
             const SizedBox(height: DekapSpace.s3),
           ],
+        if (current == Phase.hamil || current == Phase.melahirkan)
+          Align(
+            alignment: Alignment.centerLeft,
+            child: TextButton(
+                onPressed: () => context.push(Routes.endPhase),
+                child: Text(current == Phase.hamil
+                    ? 'Kehamilan berakhir'
+                    : 'Kami kehilangan bayi kami')),
+          ),
       ],
     );
   }

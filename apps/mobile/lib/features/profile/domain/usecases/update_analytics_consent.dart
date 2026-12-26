@@ -12,6 +12,7 @@ class UpdateAnalyticsConsent {
       consent: current.consent.withAnalytics(allowed, at: at),
       data: current.data,
       history: current.history,
+      undo: current.undo,
     );
     await _repository.saveProfile(updated);
     return updated;

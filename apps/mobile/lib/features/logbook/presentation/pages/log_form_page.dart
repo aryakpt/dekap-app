@@ -15,6 +15,7 @@ import 'package:dekap/features/logbook/presentation/widgets/log_history.dart';
 import 'package:dekap/features/logbook/presentation/widgets/log_scaffold.dart';
 import 'package:dekap/features/onboarding/presentation/providers/onboarding_providers.dart';
 import 'package:flutter/services.dart';
+import 'package:dekap/features/onboarding/domain/entities/onboarding_profile.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
@@ -275,12 +276,14 @@ class _LogFormPageState extends ConsumerState<LogFormPage> {
               runSpacing: DekapSpace.s2,
               children: [
                 for (final s in Symptom.values)
-                  FilterChip(
-                    label: Text(s.label),
-                    selected: _symptoms.contains(s),
-                    onSelected: (on) => _change(
-                        () => on ? _symptoms.add(s) : _symptoms.remove(s)),
-                  ),
+                  if (s != Symptom.clearMucus ||
+                      ref.read(savedProfileProvider)?.phase != Phase.pemulihan)
+                    FilterChip(
+                      label: Text(s.label),
+                      selected: _symptoms.contains(s),
+                      onSelected: (on) => _change(
+                          () => on ? _symptoms.add(s) : _symptoms.remove(s)),
+                    ),
               ],
             ),
             _gap,

@@ -24,7 +24,8 @@ PhaseSuggestion suggestPhaseData(OnboardingProfile current, Phase target,
     case Phase.promil:
       final last = current.lastDataOf(Phase.promil) as PromilData?;
       if (last == null) return const PhaseSuggestion();
-      final recent = daysBetween(last.lastPeriodStart, today) <= maxCycleLength;
+      final recent = current.phase != Phase.pemulihan &&
+          daysBetween(last.lastPeriodStart, today) <= maxCycleLength;
       return PhaseSuggestion(
         date: recent ? last.lastPeriodStart : null,
         cycleLength: last.cycleLength,
@@ -43,6 +44,8 @@ PhaseSuggestion suggestPhaseData(OnboardingProfile current, Phase target,
       }
       return PhaseSuggestion(
           baby: current.lastDataOf(Phase.melahirkan) as BabyData?);
+    case Phase.pemulihan:
+      return const PhaseSuggestion();
   }
 }
 

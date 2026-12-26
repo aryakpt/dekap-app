@@ -11,12 +11,9 @@ class UpdatePhaseData {
     if (data.phase != current.phase) {
       throw ArgumentError('Data bukan milik fase aktif');
     }
-    final updated = OnboardingProfile.withData(
-        consent: current.consent,
-        data: data is PregnancyData
-            ? current.pregnancy!.revise(data.basis, at: today)
-            : data,
-        history: current.history);
+    final updated = current.withCurrentData(data is PregnancyData
+        ? current.pregnancy!.revise(data.basis, at: today)
+        : data);
     await _repository.saveProfile(updated);
     return updated;
   }

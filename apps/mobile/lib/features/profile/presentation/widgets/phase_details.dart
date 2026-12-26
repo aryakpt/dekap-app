@@ -26,6 +26,7 @@ List<(String, String)> phaseDetails(PhaseData data) => switch (data) {
             ('Lingkar kepala', '${formatUkuran(data.headCircumferenceCm)} cm'),
           if (data.babyCount > 1) ('Jumlah bayi', 'Kembar ${data.babyCount}'),
         ],
+      RecoveryData() => [('Sejak', formatTanggal(data.startedAt))],
     };
 
 String basisLabel(DueDateBasis basis) => switch (basis.source) {
@@ -39,4 +40,5 @@ String phaseSummary(PhaseData data) => switch (data) {
       PromilData() => 'Haid terakhir ${formatTanggal(data.lastPeriodStart)}',
       PregnancyData() => 'Perkiraan lahir ${formatTanggal(data.dueDate)}',
       BabyData() => 'Lahir ${formatTanggal(data.birthDate)}',
+      RecoveryData() => 'Sejak ${formatTanggal(data.startedAt)}',
     };

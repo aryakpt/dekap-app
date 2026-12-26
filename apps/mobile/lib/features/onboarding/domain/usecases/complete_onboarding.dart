@@ -17,7 +17,7 @@ class CompleteOnboarding {
       throw const IncompleteOnboardingException('Consent belum disetujui');
     }
     final dataMissing = switch (phase) {
-      null => true,
+      null || Phase.pemulihan => true,
       Phase.promil => promil == null,
       Phase.hamil => pregnancy == null,
       Phase.melahirkan => baby == null,

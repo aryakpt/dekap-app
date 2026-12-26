@@ -7,6 +7,7 @@ import 'package:dekap/features/logbook/domain/entities/active_timer.dart';
 import 'package:dekap/features/logbook/domain/entities/care_targets.dart';
 import 'package:dekap/features/logbook/domain/entities/log_entry.dart';
 import 'package:dekap/features/logbook/domain/repositories/logbook_repository.dart';
+import 'package:dekap/features/logbook/domain/usecases/memory_logs.dart';
 import 'package:dekap/features/onboarding/domain/entities/onboarding_profile.dart';
 import 'package:dekap/features/onboarding/presentation/providers/onboarding_providers.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -68,20 +69,29 @@ class SelectedBabyNotifier extends Notifier<int> {
 
 /// Catatan milik kehamilan atau bayi yang aktif saja, terbaru lebih dulu.
 final activeLogsProvider = Provider<List<LogEntry>>((ref) {
-  final data = ref.watch(savedProfileProvider)?.data;
+  final profile = ref.watch(savedProfileProvider);
+  final data = profile?.data;
+  final memories = [...?profile?.memories];
   final entries = ref.watch(logbookProvider);
   final since = switch (data) {
     PregnancyData(:final earliestStart) => earliestStart,
     BabyData(:final birthDate) => birthDate,
+    RecoveryData(:final startedAt) => startedAt,
     _ => null,
   };
   return [
     for (final e in entries)
       if (e.kind.phases.contains(data?.phase) &&
-          (since == null || !e.at.isBefore(since)))
+          (since == null || !e.at.isBefore(since)) &&
+          !memories.any((r) => belongsToRecord(e, r)))
         e
   ];
 });
+
+final visibleKindsProvider = Provider<Set<LogKind>>((ref) => visibleKinds(
+    ref.watch(savedProfileProvider)?.data,
+    hasStoredMilk:
+        ref.watch(activeLogsProvider).any((e) => e is MilkBag && e.isStored)));
 
 final kindLogsProvider = Provider.family<List<LogEntry>, LogKind>((ref, kind) {
   final baby = ref.watch(selectedBabyProvider);
@@ -154,7 +164,12 @@ class CareTargetsNotifier extends Notifier<Map<int, CareTargets>> {
       ref.watch(logbookRepositoryProvider).getTargets();
 
   Future<void> set(int baby, CareTargets targets) async {
-    final next = {...state, baby: targets};
+    await _save({...state, baby: targets});
+  }
+
+  Future<void> clear() => _save(const {});
+
+  Future<void> _save(Map<int, CareTargets> next) async {
     await ref.read(logbookRepositoryProvider).saveTargets(next);
     state = next;
   }

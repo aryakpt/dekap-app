@@ -73,12 +73,8 @@ class PeriodLog {
       await writeLog();
       return profile;
     }
-    final updated = OnboardingProfile.withData(
-      consent: profile.consent,
-      data:
-          PromilData(lastPeriodStart: latest, cycleLength: current.cycleLength),
-      history: profile.history,
-    );
+    final updated = profile.withCurrentData(
+        PromilData(lastPeriodStart: latest, cycleLength: current.cycleLength));
     final backwards = latest.isBefore(current.lastPeriodStart);
     if (backwards) await _profiles.saveProfile(updated);
     await writeLog();

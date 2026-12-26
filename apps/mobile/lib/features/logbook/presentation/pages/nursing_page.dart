@@ -30,11 +30,13 @@ class NursingPage extends ConsumerWidget {
     final milkTarget =
         targets.dailyMilk(weightGram: ref.watch(latestWeightProvider));
     final latest = nursing.firstOrNull;
+    final ended = !ref.watch(visibleKindsProvider).contains(LogKind.nursing);
+    final kind = ended ? LogKind.bottle : LogKind.nursing;
     const gap = SizedBox(height: DekapSpace.s4);
 
     return LogScaffold(
-      title: 'Menyusui',
-      kind: LogKind.nursing,
+      title: kind.label,
+      kind: kind,
       children: [
         const BabyFilter(),
         ClockBuilder(
@@ -44,8 +46,10 @@ class NursingPage extends ConsumerWidget {
             return Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                _TimerCard(timer: timer, latest: latest, now: now),
-                gap,
+                if (!ended) ...[
+                  _TimerCard(timer: timer, latest: latest, now: now),
+                  gap,
+                ],
                 LogSummaryCard(
                   title: 'Minum dari botol hari ini',
                   value: milkTarget == null
@@ -73,14 +77,16 @@ class NursingPage extends ConsumerWidget {
           child: Row(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              Expanded(
-                child: OutlinedButton(
-                    onPressed: () =>
-                        context.push(Routes.logForm(LogKind.nursing.name)),
-                    child:
-                        const Text('Isi manual', textAlign: TextAlign.center)),
-              ),
-              const SizedBox(width: DekapSpace.s3),
+              if (!ended) ...[
+                Expanded(
+                  child: OutlinedButton(
+                      onPressed: () =>
+                          context.push(Routes.logForm(LogKind.nursing.name)),
+                      child: const Text('Isi manual',
+                          textAlign: TextAlign.center)),
+                ),
+                const SizedBox(width: DekapSpace.s3),
+              ],
               Expanded(
                 child: OutlinedButton(
                     onPressed: () =>

@@ -14,15 +14,58 @@ abstract final class OnboardingProfileModel {
         'promil': p.promil == null ? null : _dataToJson(p.promil!),
         'pregnancy': p.pregnancy == null ? null : _dataToJson(p.pregnancy!),
         'baby': p.baby == null ? null : _dataToJson(p.baby!),
-        'history': [
-          for (final r in p.history)
-            {
-              'phase': r.data.phase.name,
-              'data': _dataToJson(r.data),
-              'endedAt': _date(r.endedAt),
-            },
-        ],
+        'recovery': p.recovery == null ? null : _dataToJson(p.recovery!),
+        'history': _historyToJson(p.history),
+        if (p.undo case final undo?)
+          'undo': {
+            'at': _date(undo.at),
+            'phase': undo.data.phase.name,
+            'data': _dataToJson(undo.data),
+            'history': _historyToJson(undo.history),
+          },
       };
+
+  static List<Object?> _historyToJson(List<PhaseRecord> history) => [
+        for (final r in history)
+          {
+            'phase': r.data.phase.name,
+            'data': _dataToJson(r.data),
+            'endedAt': _date(r.endedAt),
+            if (r.loss case final loss?)
+              'loss': {
+                'closedAt': loss.closedAt.toUtc().toIso8601String(),
+                if (loss.date case final date?) 'date': _date(date),
+                'note': loss.note,
+              },
+          },
+      ];
+
+  static List<PhaseRecord> _history(Object? json) => [
+        for (final r in (json as List<Object?>? ?? const [])
+            .cast<Map<String, Object?>>())
+          PhaseRecord(
+            data: _dataFromJson(Phase.values.byName(r['phase']! as String),
+                r['data']! as Map<String, Object?>),
+            endedAt: DateTime.parse(r['endedAt']! as String),
+            loss: switch (r['loss']) {
+              final Map<String, Object?> loss => Loss(
+                  closedAt: DateTime.parse(loss['closedAt']! as String),
+                  date: _optionalDate(loss['date']),
+                  note: loss['note']! as String),
+              _ => null,
+            },
+          ),
+      ];
+
+  static PhaseUndo _undo(Map<String, Object?> j) => PhaseUndo(
+        at: DateTime.parse(j['at']! as String),
+        data: _dataFromJson(Phase.values.byName(j['phase']! as String),
+            j['data']! as Map<String, Object?>),
+        history: _history(j['history']),
+      );
+
+  static DateTime? _optionalDate(Object? value) =>
+      value == null ? null : DateTime.parse(value as String);
 
   static OnboardingProfile fromJson(Map<String, Object?> j) {
     final consent = j['consent']! as Map<String, Object?>;
@@ -30,7 +73,8 @@ abstract final class OnboardingProfileModel {
     final promil = j['promil'] as Map<String, Object?>?;
     final pregnancy = j['pregnancy'] as Map<String, Object?>?;
     final baby = j['baby'] as Map<String, Object?>?;
-    final history = j['history'] as List<Object?>? ?? const [];
+    final recovery = j['recovery'] as Map<String, Object?>?;
+    final undo = j['undo'] as Map<String, Object?>?;
     return OnboardingProfile(
       consent: Consent(
         acceptedAt: DateTime.parse(consent['acceptedAt']! as String),
@@ -44,14 +88,9 @@ abstract final class OnboardingProfileModel {
       promil: promil == null ? null : _promil(promil),
       pregnancy: pregnancy == null ? null : _pregnancy(pregnancy),
       baby: baby == null ? null : _baby(baby),
-      history: [
-        for (final r in history.cast<Map<String, Object?>>())
-          PhaseRecord(
-            data: _dataFromJson(Phase.values.byName(r['phase']! as String),
-                r['data']! as Map<String, Object?>),
-            endedAt: DateTime.parse(r['endedAt']! as String),
-          ),
-      ],
+      recovery: recovery == null ? null : _recovery(recovery),
+      history: _history(j['history']),
+      undo: undo == null ? null : _undo(undo),
     );
   }
 
@@ -79,6 +118,12 @@ abstract final class OnboardingProfileModel {
             'headCircumferenceCm': data.headCircumferenceCm,
             'babyCount': data.babyCount,
             'correctedAfterLimit': data.correctedAfterLimit,
+            if (data.nursingEndedAt case final date?)
+              'nursingEndedAt': _date(date),
+          },
+        RecoveryData() => {
+            'startedAt': _date(data.startedAt),
+            'bodyCare': data.bodyCare,
           },
       };
 
@@ -87,7 +132,13 @@ abstract final class OnboardingProfileModel {
         Phase.promil => _promil(j),
         Phase.hamil => _pregnancy(j),
         Phase.melahirkan => _baby(j),
+        Phase.pemulihan => _recovery(j),
       };
+
+  static RecoveryData _recovery(Map<String, Object?> j) => RecoveryData(
+        startedAt: DateTime.parse(j['startedAt']! as String),
+        bodyCare: j['bodyCare']! as bool,
+      );
 
   static PromilData _promil(Map<String, Object?> j) => PromilData(
         lastPeriodStart: DateTime.parse(j['lastPeriodStart']! as String),
@@ -131,6 +182,7 @@ abstract final class OnboardingProfileModel {
         headCircumferenceCm: (j['headCircumferenceCm'] as num?)?.toDouble(),
         babyCount: j['babyCount']! as int,
         correctedAfterLimit: j['correctedAfterLimit'] as bool?,
+        nursingEndedAt: _optionalDate(j['nursingEndedAt']),
       );
 
   static String _date(DateTime d) =>

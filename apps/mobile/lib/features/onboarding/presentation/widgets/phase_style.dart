@@ -28,6 +28,8 @@ class PhaseStyle {
           DekapArt.baby, d.sky, 'Termasuk bayi prematur, kembar, atau adopsi',
           formTitle: 'Kenalkan si kecil',
           formDescription: 'Sesuai catatan saat lahir, misalnya di buku KIA.'),
+      Phase.pemulihan => PhaseStyle(DekapArt.neutralFace, d.sky, '',
+          formTitle: '', formDescription: ''),
     };
   }
 }

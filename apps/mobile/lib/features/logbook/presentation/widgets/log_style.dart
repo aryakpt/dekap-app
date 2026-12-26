@@ -16,7 +16,7 @@ DekapArt logArt(LogKind kind) => switch (kind) {
       LogKind.growth => DekapArt.scale,
       LogKind.temperature => DekapArt.thermometer,
       LogKind.testResult => DekapArt.testPack,
-      LogKind.symptom => DekapArt.mood,
+      LogKind.symptom => DekapArt.neutralFace,
     };
 
 DekapTint logTint(BuildContext context, LogKind kind) {

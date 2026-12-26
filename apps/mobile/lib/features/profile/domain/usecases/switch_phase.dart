@@ -8,8 +8,8 @@ class SwitchPhase {
 
   Future<OnboardingProfile> call(OnboardingProfile current, PhaseData target,
       {required DateTime today}) async {
-    if (target.phase == current.phase) {
-      throw ArgumentError('Fase tujuan sama dengan fase aktif');
+    if (target.phase == current.phase || target is RecoveryData) {
+      throw ArgumentError('Fase tujuan tidak sah');
     }
     final next = _resume(current, target);
     final updated = OnboardingProfile.withData(
@@ -17,9 +17,11 @@ class SwitchPhase {
       data: next,
       history: [
         for (final r in current.history)
-          if (r.data != next) r,
-        PhaseRecord(data: current.data, endedAt: today),
+          if (r.isMemory || r.data != next) r,
+        if (current.data is! RecoveryData)
+          PhaseRecord(data: current.data, endedAt: today),
       ],
+      undo: PhaseUndo.of(current, at: today),
     );
     await _repository.saveProfile(updated);
     return updated;
@@ -29,7 +31,8 @@ class SwitchPhase {
   static PhaseData _resume(OnboardingProfile current, PhaseData target) {
     if (target is! PregnancyData) return target;
     for (final r in current.history.reversed) {
-      if (r.data case final PregnancyData old when old.basis == target.basis) {
+      if (r.data case final PregnancyData old
+          when !r.isMemory && old.basis == target.basis) {
         return old;
       }
     }

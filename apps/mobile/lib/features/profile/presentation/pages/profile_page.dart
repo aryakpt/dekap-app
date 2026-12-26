@@ -1,6 +1,7 @@
 import 'package:dekap/app/routes.dart';
 import 'package:dekap/core/clinical/clinical_dates.dart';
 import 'package:dekap/core/providers/core_providers.dart';
+import 'package:dekap/core/widgets/confirm_action.dart';
 import 'package:dekap/core/widgets/disclaimer_banner.dart';
 import 'package:dekap/core/widgets/emergency_call.dart';
 import 'package:dekap/core/widgets/try_save.dart';
@@ -26,6 +27,10 @@ class ProfilePage extends ConsumerWidget {
     final profile = ref.watch(savedProfileProvider);
     if (profile == null) return const Scaffold();
     final c = context.dekapColors;
+    final history = [
+      for (final r in profile.history.reversed)
+        if (!r.isMemory) r
+    ];
     const gap = SizedBox(height: DekapSpace.s3);
     const section = SizedBox(height: DekapSpace.s8);
 
@@ -42,11 +47,22 @@ class ProfilePage extends ConsumerWidget {
             Text('Profil', style: DekapType.h2.copyWith(color: c.foreground)),
             const SizedBox(height: DekapSpace.s5),
             FadeSlideIn(child: _PhaseCard(data: profile.data)),
+            if (profile.undo case final undo?
+                when undo.isAvailable(ref.watch(todayProvider))) ...[
+              const SizedBox(height: DekapSpace.s4),
+              _UndoCard(current: profile.data, undo: undo),
+            ],
             if (profile.baby case final baby?
                 when needsCorrectedAgeDecision(
                     baby, ref.watch(todayProvider))) ...[
               section,
               const _CorrectedAgeCard(),
+            ],
+            if (profile.baby case final baby?) ...[
+              section,
+              const SectionHeader('Menyusui'),
+              gap,
+              _NursingCard(endedAt: baby.nursingEndedAt),
             ],
             if (profile.pregnancy case final pregnancy?
                 when pregnancy.changes.isNotEmpty) ...[
@@ -55,18 +71,20 @@ class ProfilePage extends ConsumerWidget {
               gap,
               _DueDateHistoryCard(changes: pregnancy.changes.reversed.toList()),
             ],
-            if (profile.history.isNotEmpty) ...[
+            if (history.isNotEmpty) ...[
               section,
               const SectionHeader('Riwayat fase'),
               gap,
-              _HistoryCard(records: profile.history.reversed.toList()),
+              _HistoryCard(records: history),
             ],
             section,
             const EmergencyCard(),
             section,
             const SectionHeader('Privasi'),
             gap,
-            _PrivacyCard(consent: profile.consent),
+            _PrivacyCard(
+                consent: profile.consent,
+                hasMemories: profile.memories.isNotEmpty),
             if (kDebugMode) ...[
               section,
               const SectionHeader('Pengembang'),
@@ -111,8 +129,10 @@ class _PhaseCard extends StatelessWidget {
                   ],
                 ),
               ),
-              const SizedBox(width: DekapSpace.s3),
-              ArtImage(style.art, size: DekapSize.artLg),
+              if (data is! RecoveryData) ...[
+                const SizedBox(width: DekapSpace.s3),
+                ArtImage(style.art, size: DekapSize.artLg),
+              ],
             ],
           ),
           const SizedBox(height: DekapSpace.s4),
@@ -141,13 +161,15 @@ class _PhaseCard extends StatelessWidget {
               child: Row(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              Expanded(
-                child: OutlinedButton(
-                  onPressed: () => context.push(Routes.editPhase),
-                  child: const Text('Ubah data'),
+              if (data is! RecoveryData) ...[
+                Expanded(
+                  child: OutlinedButton(
+                    onPressed: () => context.push(Routes.editPhase),
+                    child: const Text('Ubah data'),
+                  ),
                 ),
-              ),
-              const SizedBox(width: DekapSpace.s3),
+                const SizedBox(width: DekapSpace.s3),
+              ],
               Expanded(
                 child: FilledButton(
                   onPressed: () => context.push(Routes.switchPhase),
@@ -156,6 +178,114 @@ class _PhaseCard extends StatelessWidget {
               ),
             ],
           )),
+        ],
+      ),
+    );
+  }
+}
+
+class _UndoCard extends ConsumerStatefulWidget {
+  const _UndoCard({required this.current, required this.undo});
+
+  final PhaseData current;
+  final PhaseUndo undo;
+
+  @override
+  ConsumerState<_UndoCard> createState() => _UndoCardState();
+}
+
+class _UndoCardState extends ConsumerState<_UndoCard> {
+  bool _saving = false;
+
+  String get _previous => widget.undo.data.phase.label;
+
+  Future<void> _undo() async {
+    final current = widget.current;
+    final ok = await confirmAction(
+      context,
+      title: 'Kembali ke fase $_previous?',
+      body: current is RecoveryData
+          ? 'Info fase $_previous akan tampil lagi di Beranda. Tanggal dan '
+              'catatan pribadi yang kamu isi saat menutupnya akan dihapus.'
+          : 'Data fase ${current.phase.label} yang baru kamu isi akan dihapus. '
+              'Catatan harian tetap tersimpan.',
+      confirm: 'Ya, kembali',
+    );
+    if (!ok || !mounted) return;
+    setState(() => _saving = true);
+    await trySave(context, () => ref.read(profileActionsProvider).undoSwitch());
+    if (mounted) setState(() => _saving = false);
+  }
+
+  @override
+  Widget build(BuildContext context) => DekapSurfaceCard(
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Text(
+                'Salah ganti fase? Kamu bisa kembali ke $_previous sampai '
+                '${formatTanggal(widget.undo.lastDay)}.',
+                style: DekapType.bodySm
+                    .copyWith(color: context.dekapColors.foreground)),
+            const SizedBox(height: DekapSpace.s3),
+            OutlinedButton(
+                onPressed: _saving ? null : _undo,
+                child: Text('Kembali ke $_previous')),
+          ],
+        ),
+      );
+}
+
+class _NursingCard extends ConsumerStatefulWidget {
+  const _NursingCard({required this.endedAt});
+
+  final DateTime? endedAt;
+
+  @override
+  ConsumerState<_NursingCard> createState() => _NursingCardState();
+}
+
+class _NursingCardState extends ConsumerState<_NursingCard> {
+  bool _saving = false;
+
+  Future<void> _set(bool ended) async {
+    if (ended) {
+      final ok = await confirmAction(
+        context,
+        title: 'Selesai menyusui?',
+        body: 'Menyusui dan perah ASI tidak tampil lagi di Beranda dan Catat. '
+            'Catatannya tetap tersimpan. Stok ASI perah tetap tampil sampai '
+            'habis, dan minum dari botol tetap bisa dicatat.',
+        confirm: 'Ya, selesai',
+      );
+      if (!ok || !mounted) return;
+    }
+    setState(() => _saving = true);
+    await trySave(
+        context, () => ref.read(profileActionsProvider).setNursingEnded(ended));
+    if (mounted) setState(() => _saving = false);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final endedAt = widget.endedAt;
+    return DekapSurfaceCard(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Text(
+              endedAt == null
+                  ? 'Kalau sudah tidak menyusui, Dekap bisa menyembunyikan '
+                      'catatan menyusui dan perah ASI.'
+                  : 'Selesai menyusui sejak ${formatTanggal(endedAt)}.',
+              style: DekapType.bodySm
+                  .copyWith(color: context.dekapColors.foreground)),
+          const SizedBox(height: DekapSpace.s3),
+          OutlinedButton(
+              onPressed: _saving ? null : () => _set(endedAt == null),
+              child: Text(endedAt == null
+                  ? 'Selesai menyusui'
+                  : 'Mulai menyusui lagi')),
         ],
       ),
     );
@@ -251,9 +381,10 @@ class _HistoryCard extends StatelessWidget {
 }
 
 class _PrivacyCard extends StatelessWidget {
-  const _PrivacyCard({required this.consent});
+  const _PrivacyCard({required this.consent, required this.hasMemories});
 
   final Consent consent;
+  final bool hasMemories;
 
   @override
   Widget build(BuildContext context) => _ListCard(
@@ -265,6 +396,14 @@ class _PrivacyCard extends StatelessWidget {
             trailing: Icon(DekapIcons.shieldCheckFill,
                 color: context.dekapColors.success),
           ),
+          if (hasMemories)
+            FocusRing(
+                child: ListTile(
+              title: const Text('Kenangan'),
+              subtitle: const Text('Disimpan terpisah dari riwayat'),
+              trailing: const Icon(DekapIcons.caretRight),
+              onTap: () => context.push(Routes.memories),
+            )),
           FocusRing(
               child: ListTile(
             title: Text('Hapus semua data',

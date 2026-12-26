@@ -1,4 +1,5 @@
 import 'package:dekap/app/app.dart';
+import 'package:dekap/app/erasing_page.dart';
 import 'package:dekap/app/splash_page.dart';
 import 'package:dekap/app/storage_error_page.dart';
 import 'package:dekap/core/providers/core_providers.dart';
@@ -22,6 +23,7 @@ class _BootstrapState extends State<Bootstrap> {
   LocalStores? _stores;
   StorageFailure? _failure;
   bool _splashDone = false;
+  bool _erasing = false;
 
   @override
   void initState() {
@@ -43,12 +45,21 @@ class _BootstrapState extends State<Bootstrap> {
     setState(() {
       _stores = stores;
       _failure = failure;
+      _erasing = false;
     });
   }
 
-  Future<LocalStores> _eraseAndOpen() async {
-    await widget.erase();
-    return widget.open();
+  Future<void> _erase() async {
+    if (_erasing) return;
+    setState(() {
+      _erasing = true;
+      _stores = null;
+      _failure = null;
+    });
+    await _run(() async {
+      await widget.erase();
+      return widget.open();
+    });
   }
 
   @override
@@ -63,11 +74,12 @@ class _BootstrapState extends State<Bootstrap> {
     final stores = _stores;
     if (_splashDone && stores != null) {
       return ProviderScope(
-        key: const ValueKey('app'),
+        key: ObjectKey(stores),
         overrides: [
           documentStoreProvider.overrideWithValue(stores.documents),
           periodStoreProvider.overrideWithValue(stores.periods),
           logStoreProvider.overrideWithValue(stores.logs),
+          eraseAllDataProvider.overrideWithValue(_erase),
         ],
         child: const DekapApp(),
       );
@@ -78,13 +90,15 @@ class _BootstrapState extends State<Bootstrap> {
       debugShowCheckedModeBanner: false,
       theme: DekapTheme.light,
       darkTheme: DekapTheme.dark,
-      home: failure == null
-          ? SplashPage(onDone: () => setState(() => _splashDone = true))
-          : StorageErrorPage(
-              failure: failure,
-              onRetry: () => _run(widget.open),
-              onErase: () => _run(_eraseAndOpen),
-            ),
+      home: _erasing
+          ? const ErasingPage()
+          : failure == null
+              ? SplashPage(onDone: () => setState(() => _splashDone = true))
+              : StorageErrorPage(
+                  failure: failure,
+                  onRetry: () => _run(widget.open),
+                  onErase: _erase,
+                ),
     );
   }
 }

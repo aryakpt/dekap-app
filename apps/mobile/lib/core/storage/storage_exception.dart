@@ -5,6 +5,7 @@ enum StorageFailure {
   databaseUnreadable,
   migrationFailed,
   writeFailed,
+  eraseFailed,
 }
 
 /// Sengaja tidak membawa error asli: pesan SQLite bisa memuat kunci dan isi data.

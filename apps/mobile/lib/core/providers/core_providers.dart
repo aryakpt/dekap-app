@@ -14,6 +14,9 @@ final periodStoreProvider =
 final logStoreProvider =
     Provider<LogStore>((ref) => throw UnimplementedError());
 
+final eraseAllDataProvider =
+    Provider<Future<void> Function()>((ref) => throw UnimplementedError());
+
 final clockProvider = Provider<DateTime Function()>((ref) => DateTime.now);
 
 final todayProvider =

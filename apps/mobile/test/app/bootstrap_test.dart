@@ -1,6 +1,10 @@
+import 'dart:async';
+
 import 'package:dekap/app/bootstrap.dart';
+import 'package:dekap/app/splash_page.dart';
 import 'package:dekap/core/storage/local_stores.dart';
 import 'package:dekap/core/storage/storage_exception.dart';
+import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../support/in_memory_document_store.dart';
@@ -59,5 +63,49 @@ void main() {
     await tester.pumpAndSettle();
     expect(erased, isTrue);
     expect(find.text('Mulai'), findsOneWidget);
+  });
+
+  testWidgets('layar pembuka tampil dulu, lalu berganti ke aplikasi',
+      (tester) async {
+    await tester
+        .pumpWidget(Bootstrap(open: () async => _stores(), erase: () async {}));
+    await tester.pump(const Duration(milliseconds: 600));
+    expect(find.byType(SplashPage), findsOneWidget);
+    expect(find.text('Mulai'), findsNothing);
+
+    await tester.pumpAndSettle();
+    expect(find.byType(SplashPage), findsNothing);
+    expect(find.text('Mulai'), findsOneWidget);
+  });
+
+  testWidgets('layar pembuka menunggu penyimpanan yang lambat', (tester) async {
+    final opening = Completer<LocalStores>();
+    await tester
+        .pumpWidget(Bootstrap(open: () => opening.future, erase: () async {}));
+    await tester.pumpAndSettle();
+    expect(find.byType(SplashPage), findsOneWidget);
+
+    opening.complete(_stores());
+    await tester.pumpAndSettle();
+    expect(find.text('Mulai'), findsOneWidget);
+  });
+
+  testWidgets('layar pembuka muat di layar kecil dengan huruf besar',
+      (tester) async {
+    tester.view
+      ..physicalSize = const Size(320, 480)
+      ..devicePixelRatio = 1;
+    tester.platformDispatcher
+      ..textScaleFactorTestValue = 2
+      ..accessibilityFeaturesTestValue =
+          const FakeAccessibilityFeatures(disableAnimations: true);
+    addTearDown(tester.view.reset);
+    addTearDown(tester.platformDispatcher.clearAllTestValues);
+    final opening = Completer<LocalStores>();
+    await tester
+        .pumpWidget(Bootstrap(open: () => opening.future, erase: () async {}));
+    await tester.pumpAndSettle();
+    expect(tester.takeException(), isNull);
+    expect(find.byType(SplashPage), findsOneWidget);
   });
 }

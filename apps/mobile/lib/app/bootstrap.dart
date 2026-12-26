@@ -1,4 +1,5 @@
 import 'package:dekap/app/app.dart';
+import 'package:dekap/app/splash_page.dart';
 import 'package:dekap/app/storage_error_page.dart';
 import 'package:dekap/core/providers/core_providers.dart';
 import 'package:dekap/core/storage/local_stores.dart';
@@ -20,6 +21,7 @@ class Bootstrap extends StatefulWidget {
 class _BootstrapState extends State<Bootstrap> {
   LocalStores? _stores;
   StorageFailure? _failure;
+  bool _splashDone = false;
 
   @override
   void initState() {
@@ -50,9 +52,16 @@ class _BootstrapState extends State<Bootstrap> {
   }
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => AnimatedSwitcher(
+        duration: DekapMotion.duration(context, DekapDuration.slow),
+        switchInCurve: DekapEasing.standard,
+        switchOutCurve: const Threshold(0),
+        child: _content(),
+      );
+
+  Widget _content() {
     final stores = _stores;
-    if (stores != null) {
+    if (_splashDone && stores != null) {
       return ProviderScope(
         overrides: [
           documentStoreProvider.overrideWithValue(stores.documents),
@@ -62,13 +71,13 @@ class _BootstrapState extends State<Bootstrap> {
         child: const DekapApp(),
       );
     }
-    final failure = _failure;
+    final failure = _splashDone ? _failure : null;
     return MaterialApp(
       debugShowCheckedModeBanner: false,
       theme: DekapTheme.light,
       darkTheme: DekapTheme.dark,
       home: failure == null
-          ? const Scaffold(body: SizedBox.expand())
+          ? SplashPage(onDone: () => setState(() => _splashDone = true))
           : StorageErrorPage(
               failure: failure,
               onRetry: () => _run(widget.open),

@@ -157,6 +157,7 @@ abstract final class DekapSize {
   static const double artMd = 72;
   static const double artLg = 88;
   static const double artXl = 112;
+  static const double splashMark = 160;
   static const double contentMax = 600;
 }
 
@@ -172,6 +173,7 @@ abstract final class DekapDuration {
   static const base = Duration(milliseconds: 250);
   static const slow = Duration(milliseconds: 400);
   static const slower = Duration(milliseconds: 700);
+  static const splash = Duration(milliseconds: 1200);
   static const stagger = Duration(milliseconds: 70);
 }
 

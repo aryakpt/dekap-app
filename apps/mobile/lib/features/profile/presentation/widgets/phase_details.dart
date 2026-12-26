@@ -21,8 +21,12 @@ List<(String, String)> phaseDetails(PhaseData data) => switch (data) {
           ),
           if (data.babies case [final baby]) ...[
             if (baby.name.isNotEmpty) ('Nama panggilan', baby.name),
-            if (baby.weightGram case final gram?)
-              ('Berat lahir', formatGram(gram)),
+            (
+              'Berat lahir',
+              baby.weightGram == null
+                  ? 'Belum diisi'
+                  : formatGram(baby.weightGram!)
+            ),
             if (baby.lengthCm case final cm?)
               ('Panjang lahir', '${formatUkuran(cm)} cm'),
             if (baby.headCircumferenceCm case final cm?)

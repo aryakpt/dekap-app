@@ -2,7 +2,7 @@ import 'package:dekap/core/clinical/clinical_dates.dart';
 
 const minCycleLength = 20;
 const maxCycleLength = 45;
-const minGestationalWeeks = 22;
+const minGestationalWeeks = 20;
 const maxGestationalWeeks = 44;
 const maxLmpWeeksAgo = 44;
 const minScanWeeks = 4;

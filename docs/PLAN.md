@@ -52,4 +52,6 @@
 - [ ] T11 — Kurva WHO dan Fenton (F-16, F-20). Butuh izin tertulis untuk pemakaian komersial. Tampilkan lagi tab Grafik.
 - [ ] T12 — Info janin mingguan dan milestone (F-08, F-17, F-21). Butuh sumber isi dari tenaga medis.
 - [ ] T13 — Ekspor PDF (F-25). Paket PDF sudah diizinkan.
-- [ ] T14 — Hapus semua data di HP (bagian lokal F-27).
+- [x] T14 — Hapus semua data di HP (bagian lokal F-27). Branch `feat/delete-local-data`.
+  - Selesai bila: menu ada di Profil bagian Privasi; konfirmasi dua langkah menyebut apa saja yang terhapus; database, kunci enkripsi, dan salinan lama ikut terhapus; aplikasi kembali ke layar awal; penghapusan yang gagal di tengah memberi tahu dan bisa dicoba lagi.
+  - Di luar scope: ekspor sebelum hapus (T13), hapus akun di server.

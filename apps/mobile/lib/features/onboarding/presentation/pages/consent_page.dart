@@ -31,7 +31,7 @@ class _ConsentPageState extends ConsumerState<ConsentPage> {
         child: IconBubble(
             icon: Icons.health_and_safety_rounded,
             tint: d.sage,
-            size: 72,
+            size: 56,
             halo: true),
       ),
       title: 'Sebelum kita mulai',
@@ -53,7 +53,7 @@ class _ConsentPageState extends ConsumerState<ConsentPage> {
             children: [
               Text(
                 'Dekap adalah alat pencatatan dan edukasi, bukan pengganti diagnosis, saran, atau perawatan dari tenaga kesehatan.',
-                style: DekapType.body.copyWith(color: d.clay.foreground),
+                style: DekapType.bodySm.copyWith(color: d.clay.foreground),
               ),
             ],
           ),
@@ -70,8 +70,9 @@ class _ConsentPageState extends ConsumerState<ConsentPage> {
                 controlAffinity: ListTileControlAffinity.leading,
                 value: _disclaimer,
                 onChanged: (v) => setState(() => _disclaimer = v ?? false),
-                title: const Text(
-                    'Saya mengerti bahwa Dekap tidak menggantikan dokter atau bidan'),
+                title: Text(
+                    'Saya mengerti bahwa Dekap tidak menggantikan dokter atau bidan',
+                    style: DekapType.label.copyWith(color: c.foreground)),
                 subtitle: const Text('Wajib'),
               )),
               Divider(
@@ -84,8 +85,9 @@ class _ConsentPageState extends ConsumerState<ConsentPage> {
                 controlAffinity: ListTileControlAffinity.leading,
                 value: _healthData,
                 onChanged: (v) => setState(() => _healthData = v ?? false),
-                title: const Text(
-                    'Data kesehatan saya dan anak boleh diproses untuk fitur Dekap'),
+                title: Text(
+                    'Data kesehatan saya dan anak boleh diproses untuk fitur Dekap',
+                    style: DekapType.label.copyWith(color: c.foreground)),
                 subtitle: const Text('Wajib · Tidak dijual, tidak untuk iklan'),
               )),
             ],

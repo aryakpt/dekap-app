@@ -34,7 +34,7 @@ class _EditPhasePageState extends ConsumerState<EditPhasePage> {
           hero: Align(
             alignment: Alignment.centerLeft,
             child: IconBubble(
-                icon: style.icon, tint: style.tint, size: 72, halo: true),
+                icon: style.icon, tint: style.tint, size: 56, halo: true),
           ),
           title: 'Ubah data',
           description: style.formDescription,

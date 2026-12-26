@@ -77,11 +77,11 @@ class OnboardingScaffold extends StatelessWidget {
                       const SizedBox(height: DekapSpace.s6)
                     ],
                     Text(title,
-                        style: DekapType.h1.copyWith(color: c.foreground)),
+                        style: DekapType.h2.copyWith(color: c.foreground)),
                     if (description != null) ...[
                       const SizedBox(height: DekapSpace.s2),
                       Text(description!,
-                          style: DekapType.body
+                          style: DekapType.bodySm
                               .copyWith(color: c.foregroundMuted)),
                     ],
                     const SizedBox(height: DekapSpace.s6),

@@ -35,6 +35,7 @@ class QuickActionTile extends StatelessWidget {
             const SizedBox(width: DekapSpace.s3),
             Expanded(
               child: Column(
+                mainAxisSize: MainAxisSize.min,
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(label,

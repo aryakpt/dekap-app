@@ -136,7 +136,7 @@ class PhaseDataFormState extends ConsumerState<PhaseDataForm> {
         if (widget.lastPeriodFromLog)
           InputDecorator(
             decoration: const InputDecoration(
-              labelText: 'Hari pertama haid terakhir',
+              label: FieldLabel('Hari pertama haid terakhir'),
               helperText: 'Diambil dari catatan haid. Ubah lewat tab Catat.',
             ),
             child: Text(formatTanggal(_date!)),
@@ -157,7 +157,7 @@ class PhaseDataFormState extends ConsumerState<PhaseDataForm> {
           keyboardType: TextInputType.number,
           inputFormatters: [FilteringTextInputFormatter.digitsOnly],
           decoration: const InputDecoration(
-            labelText: 'Rata-rata panjang siklus',
+            label: FieldLabel('Rata-rata panjang siklus'),
             suffixText: 'hari',
             helperText:
                 'Tidak tahu? Biarkan 28 hari. Perkiraan mengikuti siklusmu setelah beberapa siklus tercatat.',
@@ -225,7 +225,8 @@ class PhaseDataFormState extends ConsumerState<PhaseDataForm> {
           keyboardType: TextInputType.number,
           inputFormatters: [FilteringTextInputFormatter.digitsOnly],
           decoration: const InputDecoration(
-              labelText: 'Usia kehamilan saat lahir', suffixText: 'minggu'),
+              label: FieldLabel('Usia kehamilan saat lahir'),
+              suffixText: 'minggu'),
           onChanged: (_) => _gaEdited = true,
           validator: _gaUnknown ? null : validateGestationalWeeks,
         ),
@@ -274,6 +275,7 @@ class PhaseDataFormState extends ConsumerState<PhaseDataForm> {
         decoration: const InputDecoration(
             labelText: 'Berat lahir',
             hintText: 'Contoh: 1350',
+            hintMaxLines: 2,
             suffixText: 'gram'),
         validator: validateBirthWeight,
       ),

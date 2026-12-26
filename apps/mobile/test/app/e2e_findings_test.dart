@@ -3,6 +3,7 @@ import 'dart:io';
 import 'package:dekap/app/app.dart';
 import 'package:dekap/core/clinical/clinical_dates.dart';
 import 'package:dekap/core/providers/core_providers.dart';
+import 'package:dekap/features/home/presentation/widgets/quick_action_tile.dart';
 import 'package:dekap/features/logbook/domain/entities/active_timer.dart';
 import 'package:dekap/features/logbook/domain/entities/log_entry.dart';
 import 'package:dekap/features/logbook/presentation/providers/logbook_providers.dart';
@@ -206,6 +207,69 @@ void main() {
     await _tap(tester, find.text('Popok').last);
     expect(find.textContaining('setelah usia 3 hari perlu diperiksa'),
         findsOneWidget);
+  });
+
+  for (final scale in [1.0, 2.0]) {
+    testWidgets('tanda "Perlu perhatian" terlihat di Beranda, huruf ${scale}x',
+        (tester) async {
+      final container =
+          await _pump(tester, _baby(DateTime(2026, 12, 16)), textScale: scale);
+      double left(String label) => tester
+          .getRect(find.ancestor(
+              of: find.text(label), matching: find.byType(QuickActionTile)))
+          .left;
+      expect(left('Menyusui'), lessThan(left('Popok')));
+      await container.read(logbookProvider.notifier).apply(save: [
+        Diaper(
+            id: 'd',
+            at: DateTime(2026, 12, 26, 9),
+            baby: 1,
+            type: DiaperType.dirty,
+            color: StoolColor.red)
+      ]);
+      await tester.pumpAndSettle();
+      expect(left('Popok'), lessThan(left('Menyusui')));
+      final warning = tester.getRect(find.text('Perlu perhatian'));
+      expect(warning.left, greaterThanOrEqualTo(0));
+      expect(warning.right, lessThanOrEqualTo(360));
+    });
+  }
+
+  testWidgets('kartu HPL lewat: judul, isi, dan tombol dibaca terpisah',
+      (tester) async {
+    final handle = tester.ensureSemantics();
+    await _pump(tester, PregnancyData(lmp: DateTime(2026, 3, 1)));
+    expect(
+        tester.getSemantics(find.text('Apakah bayi sudah lahir?')),
+        isSemantics(
+            label: 'Apakah bayi sudah lahir?',
+            isHeader: true,
+            isButton: false));
+    final body =
+        tester.getSemantics(find.textContaining('Perkiraan lahir sudah lewat'));
+    expect(body.label, startsWith('Perkiraan lahir sudah lewat'));
+    expect(body, isSemantics(isHeader: false));
+    expect(tester.getSemantics(find.text('Ubah perkiraan lahir')),
+        isSemantics(isButton: true, hasTapAction: true));
+    handle.dispose();
+  });
+
+  testWidgets('kartu berat lahir dibaca sebagai satu tombol', (tester) async {
+    final handle = tester.ensureSemantics();
+    await _pump(
+        tester,
+        BabyData.of(
+            birthDate: _today,
+            gestationalWeeks: 39,
+            babies: const [Baby(number: 1)]));
+    expect(
+        tester.getSemantics(find.text('Isi berat lahir')),
+        isSemantics(
+            label: 'Isi berat lahir\n'
+                'Bisa memengaruhi waktu vaksin Hepatitis B pertama.',
+            isButton: true,
+            hasTapAction: true));
+    handle.dispose();
   });
 
   testWidgets('judul dan tombolnya dibaca terpisah', (tester) async {

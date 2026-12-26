@@ -22,12 +22,17 @@ class TintedCard extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           Semantics(
+            container: true,
             header: true,
             child: Text(title,
                 style: DekapType.title.copyWith(color: c.foreground)),
           ),
           const SizedBox(height: DekapSpace.s1),
-          Text(body, style: DekapType.bodySm.copyWith(color: c.foreground)),
+          Semantics(
+            container: true,
+            child: Text(body,
+                style: DekapType.bodySm.copyWith(color: c.foreground)),
+          ),
           const SizedBox(height: DekapSpace.s4),
           ...children,
         ],

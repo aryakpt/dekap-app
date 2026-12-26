@@ -64,23 +64,25 @@ class NicuCard extends ConsumerWidget {
         if (kinds.contains(LogKind.pumping) ||
             kinds.contains(LogKind.milkBag)) ...[
           ClockBuilder(
-              builder: (context, now) => Text(
-                  [
-                    if (kinds.contains(LogKind.pumping))
-                      _pumped(
-                          ref
-                              .watch(kindLogsProvider(LogKind.pumping))
-                              .cast<Pumping>(),
-                          now),
-                    if (kinds.contains(LogKind.milkBag))
-                      _stock(
-                          ref
-                              .watch(kindLogsProvider(LogKind.milkBag))
-                              .cast<MilkBag>(),
-                          now),
-                  ].join('\n'),
-                  style: DekapType.bodyStrong
-                      .copyWith(color: context.dekapColors.foreground))),
+              builder: (context, now) => Semantics(
+                  container: true,
+                  child: Text(
+                      [
+                        if (kinds.contains(LogKind.pumping))
+                          _pumped(
+                              ref
+                                  .watch(kindLogsProvider(LogKind.pumping))
+                                  .cast<Pumping>(),
+                              now),
+                        if (kinds.contains(LogKind.milkBag))
+                          _stock(
+                              ref
+                                  .watch(kindLogsProvider(LogKind.milkBag))
+                                  .cast<MilkBag>(),
+                              now),
+                      ].join('\n'),
+                      style: DekapType.bodyStrong
+                          .copyWith(color: context.dekapColors.foreground)))),
           const SizedBox(height: DekapSpace.s4),
         ],
         if (kinds.contains(LogKind.pumping)) ...[

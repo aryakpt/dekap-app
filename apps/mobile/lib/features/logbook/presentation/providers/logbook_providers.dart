@@ -7,6 +7,7 @@ import 'package:dekap/features/logbook/domain/entities/active_timer.dart';
 import 'package:dekap/features/logbook/domain/entities/care_targets.dart';
 import 'package:dekap/features/logbook/domain/entities/log_entry.dart';
 import 'package:dekap/features/logbook/domain/repositories/logbook_repository.dart';
+import 'package:dekap/features/logbook/domain/usecases/care_attention.dart';
 import 'package:dekap/features/logbook/domain/usecases/memory_logs.dart';
 import 'package:dekap/features/onboarding/domain/entities/onboarding_profile.dart';
 import 'package:dekap/features/onboarding/presentation/providers/onboarding_providers.dart';
@@ -107,11 +108,25 @@ final visibleKindsProvider = Provider<Set<LogKind>>((ref) => visibleKinds(
     hasStoredMilk:
         ref.watch(activeLogsProvider).any((e) => e is MilkBag && e.isStored)));
 
-final kindLogsProvider = Provider.family<List<LogEntry>, LogKind>((ref, kind) {
-  final baby = ref.watch(selectedBabyProvider);
+final kindLogsProvider = Provider.family<List<LogEntry>, LogKind>((ref, kind) =>
+    _logsOf(
+        ref.watch(activeLogsProvider), kind, ref.watch(selectedBabyProvider)));
+
+List<LogEntry> _logsOf(List<LogEntry> logs, LogKind kind, int baby) => [
+      for (final e in logs)
+        if (e.kind == kind && (e.baby == null || e.baby == baby)) e
+    ];
+
+/// Semua bayi diperiksa, bukan hanya yang sedang dipilih.
+final stoolAttentionProvider = Provider<List<Baby>>((ref) {
+  final logs = ref.watch(activeLogsProvider);
+  final birthDate = ref.watch(babyBirthDateProvider);
   return [
-    for (final e in ref.watch(activeLogsProvider))
-      if (e.kind == kind && (e.baby == null || e.baby == baby)) e
+    for (final baby in ref.watch(babiesProvider))
+      if (worryingStool(_logsOf(logs, LogKind.diaper, baby.number).cast(),
+              birthDate: birthDate) !=
+          null)
+        baby
   ];
 });
 

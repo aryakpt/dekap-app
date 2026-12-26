@@ -235,6 +235,74 @@ void main() {
     });
   }
 
+  Diaper stool(int baby, StoolColor color, {int hour = 9}) => Diaper(
+      id: 'd$baby-$hour',
+      at: DateTime(2026, 12, 26, hour),
+      baby: baby,
+      type: DiaperType.dirty,
+      color: color);
+
+  BabyData twins({NicuStatus? nicu}) => BabyData.of(
+          birthDate: DateTime(2026, 12, 16),
+          gestationalWeeks: 38,
+          babies: [
+            Baby(number: 1, weightGram: 2800, nicu: nicu),
+            Baby(number: 2, name: 'Sena', weightGram: 2700, nicu: nicu),
+          ]);
+
+  for (final scale in [1.0, 2.0]) {
+    testWidgets(
+        'kembar: tanda untuk bayi yang tidak dipilih menyebut namanya, '
+        'huruf ${scale}x', (tester) async {
+      final container = await _pump(tester, twins(),
+          size: const Size(320, 4000), textScale: scale);
+      await container
+          .read(logbookProvider.notifier)
+          .apply(save: [stool(1, StoolColor.yellow), stool(2, StoolColor.red)]);
+      await tester.pumpAndSettle();
+      expect(container.read(selectedBabyProvider), 1);
+      final warning = tester.getRect(find.text('Sena perlu perhatian'));
+      expect(warning.left, greaterThanOrEqualTo(0));
+      expect(warning.right, lessThanOrEqualTo(320));
+      await _tap(tester, find.text('Popok'));
+      expect(container.read(selectedBabyProvider), 2);
+      expect(find.textContaining('Tinja berwarna merah'), findsWidgets);
+    });
+  }
+
+  testWidgets('kembar: bayi terpilih tidak diganti kalau ia juga perlu dicek',
+      (tester) async {
+    final container = await _pump(tester, twins());
+    await container
+        .read(logbookProvider.notifier)
+        .apply(save: [stool(1, StoolColor.red), stool(2, StoolColor.red)]);
+    container.read(selectedBabyProvider.notifier).select(2);
+    await tester.pumpAndSettle();
+    await _tap(tester, find.text('Bayi 1 dan Sena perlu perhatian'));
+    expect(container.read(selectedBabyProvider), 2);
+  });
+
+  testWidgets('NICU: Popok tampil pertama hanya saat warna tinja perlu dicek',
+      (tester) async {
+    final container = await _pump(tester, twins(nicu: NicuStatus.inCare));
+    expect(find.text('Popok'), findsNothing);
+    await container
+        .read(logbookProvider.notifier)
+        .apply(save: [stool(2, StoolColor.red)]);
+    await tester.pumpAndSettle();
+    expect(find.text('Sena perlu perhatian'), findsOneWidget);
+    expect(
+        tester
+            .widget<QuickActionTile>(find.byType(QuickActionTile).first)
+            .label,
+        'Popok');
+    await container
+        .read(logbookProvider.notifier)
+        .apply(save: [stool(2, StoolColor.yellow, hour: 10)]);
+    await tester.pumpAndSettle();
+    expect(find.text('Popok'), findsNothing);
+  });
+
   testWidgets('kartu HPL lewat: judul, isi, dan tombol dibaca terpisah',
       (tester) async {
     final handle = tester.ensureSemantics();

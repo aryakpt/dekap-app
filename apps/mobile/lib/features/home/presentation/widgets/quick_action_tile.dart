@@ -9,7 +9,7 @@ class QuickActionTile extends StatelessWidget {
       required this.label,
       required this.detail,
       required this.onTap,
-      this.attention = false});
+      this.attention});
 
   static const double _width = 144;
 
@@ -18,7 +18,9 @@ class QuickActionTile extends StatelessWidget {
   final String label;
   final String detail;
   final VoidCallback onTap;
-  final bool attention;
+
+  /// Teks peringatan yang menggantikan [detail].
+  final String? attention;
 
   @override
   Widget build(BuildContext context) {
@@ -27,7 +29,7 @@ class QuickActionTile extends StatelessWidget {
         MediaQuery.textScalerOf(context).scale(1).clamp(1, 1.6).toDouble();
     return Semantics(
       button: true,
-      label: 'Catat $label, ${attention ? 'perlu perhatian' : detail}',
+      label: 'Catat $label, ${attention ?? detail}',
       excludeSemantics: true,
       onTap: onTap,
       child: SizedBox(
@@ -45,8 +47,8 @@ class QuickActionTile extends StatelessWidget {
               Text(label,
                   style: DekapType.bodyStrong.copyWith(color: c.foreground)),
               const SizedBox(height: DekapSpace.half),
-              Text(attention ? 'Perlu perhatian' : detail,
-                  style: attention
+              Text(attention ?? detail,
+                  style: attention != null
                       ? DekapType.overline.copyWith(color: c.onErrorSubtle)
                       : DekapType.caption.copyWith(color: c.foregroundMuted)),
             ],

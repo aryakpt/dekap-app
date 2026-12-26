@@ -1,3 +1,4 @@
+import 'package:dekap/core/clinical/clinical_dates.dart';
 import 'package:dekap/features/onboarding/domain/entities/onboarding_profile.dart';
 
 abstract final class OnboardingProfileModel {
@@ -59,7 +60,16 @@ abstract final class OnboardingProfileModel {
             'lastPeriodStart': _date(data.lastPeriodStart),
             'cycleLength': data.cycleLength,
           },
-        PregnancyData() => {'lmp': _date(data.lmp)},
+        PregnancyData() => {
+            ..._basisToJson(data.basis),
+            'changes': [
+              for (final c in data.changes)
+                {
+                  ..._basisToJson(c.previous),
+                  'changedAt': _date(c.changedAt),
+                },
+            ],
+          },
         BabyData() => {
             'birthDate': _date(data.birthDate),
             'gestationalWeeks': data.gestationalWeeks,
@@ -68,6 +78,7 @@ abstract final class OnboardingProfileModel {
             'lengthCm': data.lengthCm,
             'headCircumferenceCm': data.headCircumferenceCm,
             'babyCount': data.babyCount,
+            'correctedAfterLimit': data.correctedAfterLimit,
           },
       };
 
@@ -84,7 +95,32 @@ abstract final class OnboardingProfileModel {
       );
 
   static PregnancyData _pregnancy(Map<String, Object?> j) =>
-      PregnancyData(lmp: DateTime.parse(j['lmp']! as String));
+      PregnancyData.from(_basis(j), changes: [
+        for (final c in (j['changes'] as List<Object?>? ?? const [])
+            .cast<Map<String, Object?>>())
+          DueDateChange(
+              previous: _basis(c),
+              changedAt: DateTime.parse(c['changedAt']! as String)),
+      ]);
+
+  /// `lmp` selalu ditulis; profil versi lama hanya berisi itu.
+  static Map<String, Object?> _basisToJson(DueDateBasis b) => {
+        'lmp': _date(b.lmp),
+        'source': b.source.name,
+        if (b.scanDate case final date?) 'scanDate': _date(date),
+        if (b.scanAge case final age?) 'scanAgeDays': age.totalDays,
+      };
+
+  static DueDateBasis _basis(Map<String, Object?> j) {
+    final lmp = DateTime.parse(j['lmp']! as String);
+    return switch (j['source']) {
+      'ultrasound' => DueDateBasis.ultrasound(
+          DateTime.parse(j['scanDate']! as String),
+          WeeksDays.fromDays(j['scanAgeDays']! as int)),
+      'provider' => DueDateBasis.provider(dueDateFromLmp(lmp)),
+      _ => DueDateBasis.lastPeriod(lmp),
+    };
+  }
 
   static BabyData _baby(Map<String, Object?> j) => BabyData(
         birthDate: DateTime.parse(j['birthDate']! as String),
@@ -94,6 +130,7 @@ abstract final class OnboardingProfileModel {
         lengthCm: (j['lengthCm'] as num?)?.toDouble(),
         headCircumferenceCm: (j['headCircumferenceCm'] as num?)?.toDouble(),
         babyCount: j['babyCount']! as int,
+        correctedAfterLimit: j['correctedAfterLimit'] as bool?,
       );
 
   static String _date(DateTime d) =>

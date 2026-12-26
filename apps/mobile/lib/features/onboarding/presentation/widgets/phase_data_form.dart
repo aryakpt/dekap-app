@@ -3,8 +3,11 @@ import 'package:dekap/core/providers/core_providers.dart';
 import 'package:dekap/core/utils/formatters.dart';
 import 'package:dekap/design_system/design_system.dart';
 import 'package:dekap/features/onboarding/domain/entities/onboarding_profile.dart';
+import 'package:dekap/features/onboarding/domain/usecases/corrected_age_policy.dart';
 import 'package:dekap/features/onboarding/domain/validators/onboarding_validators.dart';
 import 'package:dekap/features/onboarding/presentation/widgets/date_field.dart';
+import 'package:dekap/features/onboarding/presentation/widgets/due_date_fields.dart';
+import 'package:dekap/features/onboarding/presentation/widgets/field_pair.dart';
 import 'package:dekap/features/onboarding/domain/usecases/suggest_phase_data.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
@@ -31,6 +34,7 @@ class PhaseDataForm extends ConsumerStatefulWidget {
 
 class PhaseDataFormState extends ConsumerState<PhaseDataForm> {
   final _formKey = GlobalKey<FormState>();
+  final _dueDate = GlobalKey<DueDateFieldsState>();
   final _cycle = TextEditingController(text: '28');
   final _gaWeeks = TextEditingController();
   final _gaDays = TextEditingController();
@@ -41,6 +45,7 @@ class PhaseDataFormState extends ConsumerState<PhaseDataForm> {
   bool _gaUnknown = false;
   bool _gaEdited = false;
   int _babyCount = 1;
+  bool? _correctedAfterLimit;
 
   @override
   void initState() {
@@ -52,8 +57,6 @@ class PhaseDataFormState extends ConsumerState<PhaseDataForm> {
       case PromilData data:
         _date = data.lastPeriodStart;
         _cycle.text = '${data.cycleLength}';
-      case PregnancyData data:
-        _date = data.lmp;
       case BabyData data:
         _date = data.birthDate;
         _gaUnknown = data.gestationalWeeks == null;
@@ -65,7 +68,8 @@ class PhaseDataFormState extends ConsumerState<PhaseDataForm> {
         _length.text = formatUkuran(data.lengthCm);
         _head.text = formatUkuran(data.headCircumferenceCm);
         _babyCount = data.babyCount;
-      case null:
+        _correctedAfterLimit = data.correctedAfterLimit;
+      case PregnancyData() || null:
         break;
     }
   }
@@ -85,14 +89,14 @@ class PhaseDataFormState extends ConsumerState<PhaseDataForm> {
         return PromilData(
             lastPeriodStart: _date!, cycleLength: int.parse(_cycle.text));
       case Phase.hamil:
-        return PregnancyData(lmp: _date!);
+        return PregnancyData.from(_dueDate.currentState!.basis!);
       case Phase.melahirkan:
         final weight = int.parse(_weight.text);
         if (isUnusualBirthWeight(weight) &&
             !await _confirmUnusualWeight(weight)) {
           return null;
         }
-        return BabyData(
+        final baby = BabyData(
           birthDate: _date!,
           gestationalWeeks: _gaUnknown ? null : int.parse(_gaWeeks.text),
           gestationalDays: _gaUnknown ? 0 : int.tryParse(_gaDays.text) ?? 0,
@@ -100,7 +104,12 @@ class PhaseDataFormState extends ConsumerState<PhaseDataForm> {
           lengthCm: parseMeasure(_length.text),
           headCircumferenceCm: parseMeasure(_head.text),
           babyCount: _babyCount,
+          correctedAfterLimit: _correctedAfterLimit,
         );
+        // Tanggal lahir yang dikoreksi jadi di bawah 2 tahun menghapus pilihan.
+        return ref.read(todayProvider).isBefore(correctedAgeLimit(baby))
+            ? baby.withCorrectedAfterLimit(null)
+            : baby;
     }
   }
 
@@ -167,17 +176,15 @@ class PhaseDataFormState extends ConsumerState<PhaseDataForm> {
       ];
 
   List<Widget> _pregnancyFields(DateTime today) => [
-        DateField(
-          key: const Key('date-field'),
-          label: 'Hari pertama haid terakhir (HPHT)',
-          helper:
-              'Lupa tanggal pastinya? Isi perkiraan; nanti bisa diubah di tab Profil.',
-          firstDate: today.subtract(const Duration(days: maxLmpWeeksAgo * 7)),
-          lastDate: today,
-          initialPickerDate: today.subtract(const Duration(days: 8 * 7)),
-          initialValue: _date,
-          validator: (d) => validateLmp(d, today: today),
-          onChanged: (d) => _date = d,
+        DueDateFields(
+          key: _dueDate,
+          today: today,
+          initial: switch ((widget.initial, widget.suggestion.dueDateBasis)) {
+            (final PregnancyData data, _) => data,
+            (_, final basis?) => PregnancyData.from(basis),
+            _ => null,
+          },
+          onChanged: widget.onChanged,
         ),
       ];
 
@@ -216,7 +223,7 @@ class PhaseDataFormState extends ConsumerState<PhaseDataForm> {
         onChanged: _setBirthDate,
       ),
       const SizedBox(height: DekapSpace.s4),
-      _FieldPair(
+      FieldPair(
         secondWidth: DekapSpace.s20 + DekapSpace.s8,
         first: TextFormField(
           key: const Key('ga-weeks'),
@@ -244,7 +251,7 @@ class PhaseDataFormState extends ConsumerState<PhaseDataForm> {
       if (widget.suggestion.pregnancyLmp != null) ...[
         const SizedBox(height: DekapSpace.s2),
         Text(
-          'Usia kehamilan dihitung dari haid terakhir setelah tanggal lahir dipilih. Ubah bila catatan dokter berbeda.',
+          'Usia kehamilan dihitung dari perkiraan lahir setelah tanggal lahir dipilih. Ubah bila catatan dokter berbeda.',
           style: DekapType.bodySm.copyWith(color: c.foregroundMuted),
         ),
       ],
@@ -266,6 +273,19 @@ class PhaseDataFormState extends ConsumerState<PhaseDataForm> {
         title: Text('Saya tidak tahu usia kehamilan saat lahir',
             style: DekapType.bodySm.copyWith(color: c.foreground)),
       )),
+      if (widget.initial case final BabyData baby
+          when baby.isPremature && !today.isBefore(correctedAgeLimit(baby)))
+        FocusRing(
+            child: SwitchListTile(
+          contentPadding: EdgeInsets.zero,
+          value: _correctedAfterLimit ?? false,
+          onChanged: (v) {
+            setState(() => _correctedAfterLimit = v);
+            widget.onChanged?.call();
+          },
+          title: Text('Tetap tampilkan usia koreksi setelah 2 tahun',
+              style: DekapType.bodySm.copyWith(color: c.foreground)),
+        )),
       const SizedBox(height: DekapSpace.s2),
       TextFormField(
         key: const Key('weight'),
@@ -280,7 +300,7 @@ class PhaseDataFormState extends ConsumerState<PhaseDataForm> {
         validator: validateBirthWeight,
       ),
       const SizedBox(height: DekapSpace.s4),
-      _FieldPair(
+      FieldPair(
         first: TextFormField(
           controller: _length,
           keyboardType: const TextInputType.numberWithOptions(decimal: true),
@@ -321,41 +341,5 @@ class PhaseDataFormState extends ConsumerState<PhaseDataForm> {
       ),
     );
     return ok ?? false;
-  }
-}
-
-class _FieldPair extends StatelessWidget {
-  const _FieldPair(
-      {required this.first, required this.second, this.secondWidth});
-
-  static const _minWidth = 300.0;
-
-  final Widget first;
-  final Widget second;
-  final double? secondWidth;
-
-  @override
-  Widget build(BuildContext context) {
-    final minWidth = MediaQuery.textScalerOf(context).scale(_minWidth);
-    return LayoutBuilder(builder: (context, constraints) {
-      if (constraints.maxWidth < minWidth) {
-        return Column(children: [
-          first,
-          const SizedBox(height: DekapSpace.s4),
-          second,
-        ]);
-      }
-      return Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Expanded(child: first),
-          const SizedBox(width: DekapSpace.s3),
-          if (secondWidth case final width?)
-            SizedBox(width: width, child: second)
-          else
-            Expanded(child: second),
-        ],
-      );
-    });
   }
 }

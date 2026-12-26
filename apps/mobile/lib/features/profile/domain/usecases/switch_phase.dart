@@ -6,11 +6,12 @@ class SwitchPhase {
 
   final OnboardingRepository _repository;
 
-  Future<OnboardingProfile> call(OnboardingProfile current, PhaseData next,
+  Future<OnboardingProfile> call(OnboardingProfile current, PhaseData target,
       {required DateTime today}) async {
-    if (next.phase == current.phase) {
+    if (target.phase == current.phase) {
       throw ArgumentError('Fase tujuan sama dengan fase aktif');
     }
+    final next = _resume(current, target);
     final updated = OnboardingProfile.withData(
       consent: current.consent,
       data: next,
@@ -22,5 +23,16 @@ class SwitchPhase {
     );
     await _repository.saveProfile(updated);
     return updated;
+  }
+
+  /// Kembali ke kehamilan yang sama tetap membawa riwayat perkiraan lahirnya.
+  static PhaseData _resume(OnboardingProfile current, PhaseData target) {
+    if (target is! PregnancyData) return target;
+    for (final r in current.history.reversed) {
+      if (r.data case final PregnancyData old when old.basis == target.basis) {
+        return old;
+      }
+    }
+    return target;
   }
 }

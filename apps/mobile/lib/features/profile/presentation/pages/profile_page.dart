@@ -1,5 +1,6 @@
 import 'package:dekap/app/routes.dart';
 import 'package:dekap/core/clinical/clinical_dates.dart';
+import 'package:dekap/core/providers/core_providers.dart';
 import 'package:dekap/core/widgets/disclaimer_banner.dart';
 import 'package:dekap/core/widgets/emergency_call.dart';
 import 'package:dekap/core/widgets/try_save.dart';
@@ -7,8 +8,10 @@ import 'package:dekap/design_system/design_system.dart';
 import 'package:dekap/features/cycle/presentation/providers/cycle_providers.dart';
 import 'package:dekap/features/logbook/presentation/providers/logbook_providers.dart';
 import 'package:dekap/features/onboarding/domain/entities/onboarding_profile.dart';
+import 'package:dekap/features/onboarding/domain/usecases/corrected_age_policy.dart';
 import 'package:dekap/features/onboarding/presentation/providers/onboarding_providers.dart';
 import 'package:dekap/features/onboarding/presentation/widgets/phase_style.dart';
+import 'package:dekap/features/profile/presentation/providers/profile_providers.dart';
 import 'package:dekap/features/profile/presentation/widgets/phase_details.dart';
 import 'package:flutter/foundation.dart';
 import 'package:material_ui/material_ui.dart';
@@ -39,6 +42,19 @@ class ProfilePage extends ConsumerWidget {
             Text('Profil', style: DekapType.h2.copyWith(color: c.foreground)),
             const SizedBox(height: DekapSpace.s5),
             FadeSlideIn(child: _PhaseCard(data: profile.data)),
+            if (profile.baby case final baby?
+                when needsCorrectedAgeDecision(
+                    baby, ref.watch(todayProvider))) ...[
+              section,
+              const _CorrectedAgeCard(),
+            ],
+            if (profile.pregnancy case final pregnancy?
+                when pregnancy.changes.isNotEmpty) ...[
+              section,
+              const SectionHeader('Riwayat perkiraan lahir'),
+              gap,
+              _DueDateHistoryCard(changes: pregnancy.changes.reversed.toList()),
+            ],
             if (profile.history.isNotEmpty) ...[
               section,
               const SectionHeader('Riwayat fase'),
@@ -140,6 +156,72 @@ class _PhaseCard extends StatelessWidget {
               ),
             ],
           )),
+        ],
+      ),
+    );
+  }
+}
+
+class _DueDateHistoryCard extends StatelessWidget {
+  const _DueDateHistoryCard({required this.changes});
+
+  final List<DueDateChange> changes;
+
+  @override
+  Widget build(BuildContext context) => _ListCard(
+        children: [
+          for (final change in changes)
+            ListTile(
+              title: Text(formatTanggal(change.previous.dueDate)),
+              subtitle: Text('${basisLabel(change.previous)}\n'
+                  'Diganti ${formatTanggal(change.changedAt)}'),
+            ),
+        ],
+      );
+}
+
+class _CorrectedAgeCard extends ConsumerStatefulWidget {
+  const _CorrectedAgeCard();
+
+  @override
+  ConsumerState<_CorrectedAgeCard> createState() => _CorrectedAgeCardState();
+}
+
+class _CorrectedAgeCardState extends ConsumerState<_CorrectedAgeCard> {
+  bool _saving = false;
+
+  Future<void> _choose(bool keep) async {
+    setState(() => _saving = true);
+    await trySave(
+        context, () => ref.read(profileActionsProvider).keepCorrectedAge(keep));
+    if (mounted) setState(() => _saving = false);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.dekapColors;
+    return DekapSurfaceCard(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Text('Si kecil sudah 2 tahun',
+              style: DekapType.title.copyWith(color: c.foreground)),
+          const SizedBox(height: DekapSpace.s2),
+          Text(
+            'Usia koreksi umumnya dipakai sampai usia 2 tahun. Sekarang Dekap '
+            'memakai usia sejak lahir. Kalau dokter menyarankan usia koreksi '
+            'dilanjutkan, kamu bisa tetap menampilkannya. '
+            'Sumber: American Academy of Pediatrics.',
+            style: DekapType.bodySm.copyWith(color: c.foregroundMuted),
+          ),
+          const SizedBox(height: DekapSpace.s4),
+          FilledButton(
+              onPressed: _saving ? null : () => _choose(false),
+              child: const Text('Pakai usia sejak lahir')),
+          const SizedBox(height: DekapSpace.s2),
+          OutlinedButton(
+              onPressed: _saving ? null : () => _choose(true),
+              child: const Text('Tetap tampilkan usia koreksi')),
         ],
       ),
     );

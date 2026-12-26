@@ -2,6 +2,7 @@ import 'package:dekap/core/clinical/clinical_dates.dart';
 import 'package:dekap/features/onboarding/data/models/onboarding_profile_model.dart';
 import 'package:dekap/features/onboarding/domain/entities/onboarding_profile.dart';
 import 'package:dekap/features/onboarding/domain/repositories/onboarding_repository.dart';
+import 'package:dekap/features/onboarding/domain/usecases/corrected_age_policy.dart';
 import 'package:dekap/features/onboarding/domain/usecases/suggest_phase_data.dart';
 import 'package:dekap/features/profile/domain/usecases/switch_phase.dart';
 import 'package:dekap/features/profile/domain/usecases/update_analytics_consent.dart';
@@ -76,10 +77,11 @@ void main() {
     final current =
         profile(pregnancy, [PhaseRecord(data: promil, endedAt: today)]);
     final next = PregnancyData(lmp: DateTime(2026, 5, 3));
-    final result = await UpdatePhaseData(repo)(current, next);
-    expect(result.data, next);
+    final result = await UpdatePhaseData(repo)(current, next, today: today);
+    expect((result.data as PregnancyData).basis, next.basis);
     expect(result.history.single.data, promil);
-    expect(() => UpdatePhaseData(repo)(current, baby), throwsArgumentError);
+    expect(() => UpdatePhaseData(repo)(current, baby, today: today),
+        throwsArgumentError);
   });
 
   test('UpdateAnalyticsConsent mencatat waktu tanpa mengubah consent utama',
@@ -99,7 +101,7 @@ void main() {
           profile(promil, [PhaseRecord(data: pregnancy, endedAt: today)]),
           Phase.hamil,
           today: today);
-      expect(s.date, promil.lastPeriodStart);
+      expect(s.dueDateBasis, DueDateBasis.lastPeriod(promil.lastPeriodStart));
     });
 
     test('hamil ke melahirkan membawa HPHT, bukan data bayi lama', () {
@@ -144,6 +146,66 @@ void main() {
     expect(loaded.history.map((r) => r.data), [promil, baby]);
     expect(loaded.history.first.endedAt, today);
     expect(loaded.consent.analyticsChangedAt, DateTime.utc(2026, 12, 25));
+  });
+
+  group('dasar perkiraan lahir', () {
+    final scan =
+        DueDateBasis.ultrasound(DateTime(2026, 7, 1), const WeeksDays(9, 2));
+
+    test('USG dan tanggal dokter dihitung mundur ke HPHT', () {
+      expect(scan.lmp, DateTime(2026, 4, 27));
+      expect(scan.dueDate, DateTime(2027, 2, 1));
+      expect(DueDateBasis.provider(DateTime(2026, 12, 6)).lmp,
+          DateTime(2026, 3, 1));
+    });
+
+    test('catatan sejak HPHT paling awal tetap terhitung setelah koreksi', () {
+      final later = DueDateBasis.provider(DateTime(2027, 2, 20));
+      final revised = pregnancy.revise(later, at: today);
+      expect(revised.lmp.isAfter(pregnancy.lmp), isTrue);
+      expect(revised.earliestStart, pregnancy.lmp);
+    });
+
+    test('sumber dan riwayat tersimpan ke JSON', () {
+      final revised = pregnancy
+          .revise(scan, at: today)
+          .revise(DueDateBasis.provider(DateTime(2027, 2, 3)), at: today);
+      final loaded = OnboardingProfileModel.fromJson(
+          OnboardingProfileModel.toJson(profile(revised)));
+      expect(loaded.data, revised);
+      expect((loaded.data as PregnancyData).changes, hasLength(2));
+    });
+
+    test('profil versi lama yang hanya berisi HPHT tetap terbaca', () {
+      final json = OnboardingProfileModel.toJson(profile(pregnancy))
+        ..['pregnancy'] = {'lmp': '2026-05-01'};
+      final loaded = OnboardingProfileModel.fromJson(json);
+      expect(loaded.data, pregnancy);
+      expect(loaded.pregnancy!.basis.source, DueDateSource.lastPeriod);
+    });
+
+    test('kembali ke kehamilan yang sama membawa riwayatnya', () async {
+      final revised = pregnancy.revise(scan, at: today);
+      final result = await SwitchPhase(repo)(
+          profile(baby, [PhaseRecord(data: revised, endedAt: today)]),
+          PregnancyData.from(scan),
+          today: today);
+      expect(result.data, revised);
+      expect(result.history.map((r) => r.data), [baby]);
+    });
+  });
+
+  test('batas usia koreksi tepat di ulang tahun kedua', () {
+    BabyData born(DateTime date, {bool? keep}) => BabyData(
+        birthDate: date,
+        gestationalWeeks: 32,
+        weightGram: 1600,
+        correctedAfterLimit: keep);
+    final birth = DateTime(2024, 2, 29);
+    expect(usesCorrectedAge(born(birth), DateTime(2026, 2, 27)), isTrue);
+    expect(usesCorrectedAge(born(birth), DateTime(2026, 2, 28)), isFalse);
+    expect(usesCorrectedAge(born(birth, keep: true), today), isTrue);
+    expect(needsCorrectedAgeDecision(born(birth, keep: false), today), isFalse);
   });
 
   test('profil versi lama tanpa riwayat tetap terbaca', () {

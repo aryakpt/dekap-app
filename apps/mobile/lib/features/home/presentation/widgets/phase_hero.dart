@@ -3,6 +3,7 @@ import 'package:dekap/core/utils/formatters.dart';
 import 'package:dekap/design_system/design_system.dart';
 import 'package:dekap/features/cycle/domain/entities/cycle_forecast.dart';
 import 'package:dekap/features/onboarding/domain/entities/onboarding_profile.dart';
+import 'package:dekap/features/onboarding/domain/usecases/corrected_age_policy.dart';
 import 'package:dekap/features/onboarding/presentation/widgets/phase_style.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -245,7 +246,7 @@ class _BabyHero extends StatelessWidget {
       );
     }
     final chrono = chronologicalAge(data.birthDate, today: date);
-    final corrected = data.gestationalWeeks == null
+    final corrected = !usesCorrectedAge(data, date)
         ? null
         : correctedAge(
             data.birthDate,

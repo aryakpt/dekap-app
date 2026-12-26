@@ -21,9 +21,9 @@ class PhaseStyle {
           formDescription: 'Dipakai untuk memperkirakan masa subur.'),
       Phase.hamil => PhaseStyle(DekapArt.mother, d.butter,
           'Memantau usia kehamilan dan perkiraan lahir',
-          formTitle: 'Kapan haid terakhirmu?',
+          formTitle: 'Kapan perkiraan lahirnya?',
           formDescription:
-              'Dipakai untuk menghitung usia kehamilan dan perkiraan lahir.'),
+              'Pilih yang kamu punya. Nanti bisa diganti kalau ada hasil USG baru.'),
       Phase.melahirkan => PhaseStyle(
           DekapArt.baby, d.sky, 'Termasuk bayi prematur, kembar, atau adopsi',
           formTitle: 'Kenalkan si kecil',

@@ -75,6 +75,7 @@ class _HeroLayout extends StatelessWidget {
   Widget build(BuildContext context) {
     final c = context.dekapColors;
     final style = PhaseStyle.of(context, phase);
+    final largeText = MediaQuery.textScalerOf(context).scale(1) > 1.4;
     return DekapBanner(
       tint: style.tint,
       child: Column(
@@ -91,9 +92,14 @@ class _HeroLayout extends StatelessWidget {
                     children: [
                       Text(overline,
                           style: DekapType.label.copyWith(color: c.foreground)),
-                      Text(metric,
-                          style:
-                              DekapType.metricXl.copyWith(color: c.foreground)),
+                      FittedBox(
+                        fit: BoxFit.scaleDown,
+                        child: Text(metric,
+                            maxLines: 1,
+                            style: DekapType.metricHero
+                                .copyWith(color: c.foreground)),
+                      ),
+                      const SizedBox(height: DekapSpace.s1),
                       Text(caption,
                           style:
                               DekapType.bodySm.copyWith(color: c.foreground)),
@@ -102,7 +108,10 @@ class _HeroLayout extends StatelessWidget {
                 ),
               ),
               const SizedBox(width: DekapSpace.s3),
-              ArtImage(style.art, size: DekapSize.artXl),
+              if (largeText)
+                ArtImage(style.art, size: DekapSize.artMd)
+              else
+                BannerArt(style.art, size: DekapSize.artXl),
             ],
           ),
           if (progress != null) ...[
@@ -113,7 +122,19 @@ class _HeroLayout extends StatelessWidget {
           _switcher(
             context,
             chip,
-            Text(chip, style: DekapType.label.copyWith(color: c.foreground)),
+            Align(
+              alignment: Alignment.centerLeft,
+              child: Container(
+                padding: const EdgeInsets.symmetric(
+                    horizontal: DekapSpace.s3,
+                    vertical: DekapSpace.s1 + DekapSpace.half),
+                decoration: BoxDecoration(
+                    color: c.surface,
+                    borderRadius: BorderRadius.circular(DekapRadius.md)),
+                child: Text(chip,
+                    style: DekapType.label.copyWith(color: c.foreground)),
+              ),
+            ),
           ),
         ],
       ),

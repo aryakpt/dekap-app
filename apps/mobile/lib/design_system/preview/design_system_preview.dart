@@ -292,6 +292,7 @@ const _typeScale = <String, TextStyle>{
   'Label · 14': DekapType.label,
   'Caption · 12': DekapType.caption,
   'OVERLINE · 12': DekapType.overline,
+  '24': DekapType.metricHero,
   '1.350 g': DekapType.metricXl,
   '32+4 mgg': DekapType.metric,
 };

@@ -13,6 +13,9 @@ abstract final class DekapPalette {
   static const coral800 = Color(0xFF7A2433);
   static const coral900 = Color(0xFF5F1E2A);
   static const coral950 = Color(0xFF35101A);
+  static const cream50 = Color(0xFFFBF6F1);
+  static const cream100 = Color(0xFFF4ECE5);
+  static const cream200 = Color(0xFFEADFD6);
   static const gray0 = Color(0xFFFFFFFF);
   static const gray50 = Color(0xFFF4F5F8);
   static const gray100 = Color(0xFFECEEF2);
@@ -127,7 +130,7 @@ abstract final class DekapRadius {
   static const double full = 999;
 
   static const double control = md;
-  static const double card = lg;
+  static const double card = xl;
   static const double sheet = xl3;
   static const double pill = full;
   static const double button = xl2;
@@ -164,6 +167,7 @@ abstract final class DekapSize {
 abstract final class DekapOpacity {
   static const double disabled = 0.48;
   static const double scrim = 0.5;
+  static const double bannerHalo = 0.45;
   static const double pressedOverlay = 0.12;
 }
 
@@ -228,9 +232,9 @@ abstract final class DekapShadow {
 
   static const card = <BoxShadow>[
     BoxShadow(
-        color: Color(0x0A171A28),
-        offset: Offset(0, 1),
-        blurRadius: 3,
+        color: Color(0x125F1E2A),
+        offset: Offset(0, 4),
+        blurRadius: 16,
         spreadRadius: 0)
   ];
   static const sheet = lg;

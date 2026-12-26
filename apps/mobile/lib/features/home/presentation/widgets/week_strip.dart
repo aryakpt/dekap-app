@@ -30,6 +30,7 @@ class WeekStrip extends StatelessWidget {
                   day: DateTime(monday.year, monday.month, monday.day + i),
                   selected: i == selected.weekday - 1,
                   today: today,
+                  showDots: highlight != null,
                   onSelected: onSelected,
                   dot: highlight?.call(
                       DateTime(monday.year, monday.month, monday.day + i)),
@@ -47,6 +48,7 @@ class _DayCell extends StatelessWidget {
     required this.today,
     required this.onSelected,
     required this.dot,
+    required this.showDots,
   });
 
   final DateTime day;
@@ -54,6 +56,7 @@ class _DayCell extends StatelessWidget {
   final DateTime today;
   final ValueChanged<DateTime> onSelected;
   final Color? dot;
+  final bool showDots;
 
   @override
   Widget build(BuildContext context) {
@@ -93,11 +96,6 @@ class _DayCell extends StatelessWidget {
                 decoration: BoxDecoration(
                   shape: BoxShape.circle,
                   color: selected ? c.accent : c.accent.withValues(alpha: 0),
-                  border: Border.all(
-                      color: selected
-                          ? c.accent
-                          : (isToday ? c.primary : c.border),
-                      width: DekapBorderWidth.thick),
                 ),
                 child: FittedBox(
                   fit: BoxFit.scaleDown,
@@ -110,13 +108,14 @@ class _DayCell extends StatelessWidget {
                   ),
                 ),
               ),
-              const SizedBox(height: DekapSpace.s1),
-              Container(
-                width: DekapSpace.s1 + DekapSpace.half,
-                height: DekapSpace.s1 + DekapSpace.half,
-                decoration: BoxDecoration(
-                    shape: BoxShape.circle, color: dot ?? Colors.transparent),
-              ),
+              if (showDots)
+                Container(
+                  margin: const EdgeInsets.only(top: DekapSpace.s1),
+                  width: DekapSpace.s1 + DekapSpace.half,
+                  height: DekapSpace.s1 + DekapSpace.half,
+                  decoration: BoxDecoration(
+                      shape: BoxShape.circle, color: dot ?? Colors.transparent),
+                ),
             ],
           ),
         ),

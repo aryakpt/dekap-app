@@ -73,6 +73,12 @@ abstract final class DekapType {
       fontWeight: FontWeight.w700,
       letterSpacing: 0.2,
       leadingDistribution: TextLeadingDistribution.even);
+  static const metricHero = TextStyle(
+      fontSize: 64,
+      height: 1,
+      fontWeight: FontWeight.w800,
+      letterSpacing: -2,
+      leadingDistribution: TextLeadingDistribution.even);
   static const metricXl = TextStyle(
       fontSize: 40,
       height: 48 / 40,

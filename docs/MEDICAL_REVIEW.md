@@ -121,7 +121,7 @@ Jawaban: ______________________________________________
 | D7 | Orang tua ditanya apakah bayi masih dirawat bila lahir sebelum 32 minggu atau di bawah 1.500 g, dan usianya di bawah 6 bulan | ✗ | | |
 | D8 | Selama dirawat: "Tanyakan ke perawat apakah [metode kanguru] sudah bisa dimulai dan bagaimana caranya." | Kebijakan Dekap | | |
 | D9 | Target minum (ml per hari atau ml per kg) dan target metode kanguru hanya diisi dari instruksi dokter atau bidan | Kebijakan Dekap | | |
-| D10 | Berat lahir kosong, sampai 28 hari setelah lahir: "Berat lahir bisa memengaruhi waktu vaksin Hepatitis B pertama." | ✓ Canadian Immunization Guide [2] | | |
+| D10 | Berat lahir kosong, sampai 28 hari setelah lahir: "Bisa memengaruhi waktu vaksin Hepatitis B pertama." | ✓ Canadian Immunization Guide [2] | | |
 
 ## E. ASI perah, popok, dan berat badan
 

@@ -4,6 +4,7 @@ import 'package:dekap/core/providers/core_providers.dart';
 import 'package:dekap/core/widgets/disclaimer_banner.dart';
 import 'package:dekap/core/widgets/try_save.dart';
 import 'package:dekap/design_system/design_system.dart';
+import 'package:dekap/features/onboarding/domain/entities/onboarding_profile.dart';
 import 'package:dekap/features/onboarding/presentation/providers/onboarding_providers.dart';
 import 'package:dekap/features/onboarding/presentation/widgets/onboarding_scaffold.dart';
 import 'package:material_ui/material_ui.dart';
@@ -20,11 +21,15 @@ class PrematureInfoPage extends ConsumerStatefulWidget {
 class _PrematureInfoPageState extends ConsumerState<PrematureInfoPage> {
   bool _saving = false;
 
+  /// Disimpan supaya halaman tetap utuh saat draf dikosongkan di akhir.
+  BabyData? _baby;
+
   @override
   Widget build(BuildContext context) {
     final c = context.dekapColors;
     final d = context.dekapDecor;
-    final baby = ref.watch(onboardingDraftProvider.select((d) => d.baby));
+    final baby =
+        _baby ??= ref.watch(onboardingDraftProvider.select((d) => d.baby));
     final today = ref.watch(todayProvider);
 
     if (baby == null || baby.gestationalWeeks == null) {

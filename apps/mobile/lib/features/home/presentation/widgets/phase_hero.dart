@@ -264,8 +264,12 @@ class _BabyHero extends StatelessWidget {
       progress: daysBetween(data.birthDate, date) / 365,
       phase: Phase.melahirkan,
       overline: 'Usia sejak lahir',
-      metric: '${chrono.weeks}',
-      caption: chrono.days == 0 ? 'minggu' : 'minggu ${chrono.days} hari',
+      metric: '${chrono.weeks == 0 ? chrono.days : chrono.weeks}',
+      caption: chrono.weeks == 0
+          ? 'hari'
+          : chrono.days == 0
+              ? 'minggu'
+              : 'minggu ${chrono.days} hari',
       chip: corrected != null
           ? date.isBefore(correctedFrom!)
               ? 'Usia koreksi dihitung mulai ${formatTanggal(correctedFrom)}'

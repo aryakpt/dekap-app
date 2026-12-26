@@ -23,9 +23,13 @@ class _PhaseDataPageState extends ConsumerState<PhaseDataPage> {
   bool _saving = false;
   bool _dirty = false;
 
+  /// Disimpan supaya halaman tetap utuh saat draf dikosongkan di akhir.
+  Phase? _phase;
+
   @override
   Widget build(BuildContext context) {
-    final phase = ref.watch(onboardingDraftProvider.select((d) => d.phase));
+    final phase =
+        _phase ??= ref.watch(onboardingDraftProvider.select((d) => d.phase));
 
     if (phase == null) {
       return OnboardingScaffold(

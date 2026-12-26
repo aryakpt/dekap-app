@@ -9,7 +9,11 @@ class WeeksDays {
 
   int get totalDays => weeks * 7 + days;
 
-  String get label => days == 0 ? '$weeks minggu' : '$weeks minggu $days hari';
+  String get label => weeks == 0
+      ? '$days hari'
+      : days == 0
+          ? '$weeks minggu'
+          : '$weeks minggu $days hari';
 
   @override
   bool operator ==(Object other) =>

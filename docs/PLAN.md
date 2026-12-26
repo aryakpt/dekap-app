@@ -59,6 +59,9 @@
   - Aturan: batas bawah usia kehamilan saat lahir turun dari 22 ke 20 minggu di semua form, supaya kelahiran sejak minggu ke-20 bisa dicatat.
   - Belum termasuk: ajakan "HPL sudah lewat 7 hari, apakah bayi sudah lahir?", ajakan melengkapi berat lahir di Beranda.
   - [VALIDASI MEDIS]: batas bawah 20 minggu.
+- [x] T8d — Perbaikan hasil uji menyeluruh di emulator. Branch `fix/e2e-findings`.
+  - Selesai bila: akhir onboarding tidak menampilkan layar "Pilih fase dulu"; timer yang berjalan terlihat di Beranda; usia di bawah seminggu ditulis dalam hari; kata di Profil tidak terpotong pada huruf besar; judul dan tombol di Beranda dibaca terpisah oleh pembaca layar.
+  - [VALIDASI MEDIS]: teks Hepatitis B saat lahir untuk bayi yang sudah lewat 1 hari.
 - [x] T9 — Profil per bayi kembar (F-02, PRD 6.3). Branch `feat/twin-profiles`.
   - Selesai bila: nama panggilan dan ukuran lahir tersimpan per bayi; profil kembar lama tetap terbaca dan bisa dilengkapi; kehilangan salah satu bayi hanya memindahkan catatan bayi itu ke Kenangan, saudaranya tetap di Beranda, dan bisa dibatalkan dalam 7 hari tanpa membuang ubahan data saudaranya.
   - Aturan: nomor bayi tidak berubah dan tidak dipakai ulang selama saudaranya ada di Kenangan. Perah ASI dan stok ASI milik ibu, jadi tetap aktif.

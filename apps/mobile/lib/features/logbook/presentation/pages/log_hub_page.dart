@@ -13,24 +13,20 @@ class LogHubPage extends StatelessWidget {
   Widget build(BuildContext context) {
     final c = context.dekapColors;
     return Scaffold(
-      body: DekapBackdrop(
-        intensity: 0.6,
-        calm: true,
-        child: SafeArea(
-          bottom: false,
-          child: ListView(
-            padding: EdgeInsets.fromLTRB(
-                DekapLayout.gutter(context),
-                DekapSpace.s4,
-                DekapLayout.gutter(context),
-                DekapSpace.s10 + MediaQuery.paddingOf(context).bottom),
-            children: [
-              Text('Catat', style: DekapType.h1.copyWith(color: c.foreground)),
-              const SizedBox(height: DekapSpace.s4),
-              const BabyFilter(),
-              LogHub(phase: phase),
-            ],
-          ),
+      body: SafeArea(
+        bottom: false,
+        child: ListView(
+          padding: EdgeInsets.fromLTRB(
+              DekapLayout.gutter(context),
+              DekapSpace.s4,
+              DekapLayout.gutter(context),
+              DekapSpace.s10 + MediaQuery.paddingOf(context).bottom),
+          children: [
+            Text('Catat', style: DekapType.h2.copyWith(color: c.foreground)),
+            const SizedBox(height: DekapSpace.s4),
+            const BabyFilter(),
+            LogHub(phase: phase),
+          ],
         ),
       ),
     );

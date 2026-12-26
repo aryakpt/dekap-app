@@ -1,9 +1,11 @@
 library;
 
-export 'package:dekap/design_system/components/dekap_backdrop.dart';
+export 'package:dekap/design_system/components/art_bubble.dart';
+export 'package:dekap/design_system/components/dekap_art.dart';
+export 'package:dekap/design_system/components/dekap_banner.dart';
 export 'package:dekap/design_system/components/dekap_mark.dart';
 export 'package:dekap/design_system/components/dekap_nav_bar.dart';
-export 'package:dekap/design_system/components/dekap_ornaments.dart';
+export 'package:dekap/design_system/components/dekap_progress_bar.dart';
 export 'package:dekap/design_system/components/dekap_segmented.dart';
 export 'package:dekap/design_system/components/dekap_surface_card.dart';
 export 'package:dekap/design_system/components/empty_state.dart';
@@ -13,6 +15,7 @@ export 'package:dekap/design_system/components/focus_ring.dart';
 export 'package:dekap/design_system/components/icon_bubble.dart';
 export 'package:dekap/design_system/components/pressable_scale.dart';
 export 'package:dekap/design_system/components/progress_ring.dart';
+export 'package:dekap/design_system/components/section_header.dart';
 export 'package:dekap/design_system/components/step_dots.dart';
 export 'package:dekap/design_system/dekap_theme.dart';
 export 'package:dekap/design_system/tokens/dekap_colors.dart';

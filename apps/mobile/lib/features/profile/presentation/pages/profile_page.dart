@@ -27,43 +27,39 @@ class ProfilePage extends ConsumerWidget {
     const section = SizedBox(height: DekapSpace.s8);
 
     return Scaffold(
-      body: DekapBackdrop(
-        intensity: 0.6,
-        calm: true,
-        child: SafeArea(
-          bottom: false,
-          child: ListView(
-            padding: EdgeInsets.fromLTRB(
-                DekapLayout.gutter(context),
-                DekapSpace.s4,
-                DekapLayout.gutter(context),
-                DekapSpace.s10 + MediaQuery.paddingOf(context).bottom),
-            children: [
-              Text('Profil', style: DekapType.h1.copyWith(color: c.foreground)),
-              const SizedBox(height: DekapSpace.s5),
-              FadeSlideIn(child: _PhaseCard(data: profile.data)),
-              if (profile.history.isNotEmpty) ...[
-                section,
-                const _SectionTitle('Riwayat fase'),
-                gap,
-                _HistoryCard(records: profile.history.reversed.toList()),
-              ],
+      body: SafeArea(
+        bottom: false,
+        child: ListView(
+          padding: EdgeInsets.fromLTRB(
+              DekapLayout.gutter(context),
+              DekapSpace.s4,
+              DekapLayout.gutter(context),
+              DekapSpace.s10 + MediaQuery.paddingOf(context).bottom),
+          children: [
+            Text('Profil', style: DekapType.h2.copyWith(color: c.foreground)),
+            const SizedBox(height: DekapSpace.s5),
+            FadeSlideIn(child: _PhaseCard(data: profile.data)),
+            if (profile.history.isNotEmpty) ...[
               section,
-              const EmergencyCard(),
-              section,
-              const _SectionTitle('Privasi'),
+              const SectionHeader('Riwayat fase'),
               gap,
-              _PrivacyCard(consent: profile.consent),
-              if (kDebugMode) ...[
-                section,
-                const _SectionTitle('Pengembang'),
-                gap,
-                const _DeveloperCard(),
-              ],
-              const SizedBox(height: DekapSpace.s6),
-              const DisclaimerBanner(),
+              _HistoryCard(records: profile.history.reversed.toList()),
             ],
-          ),
+            section,
+            const EmergencyCard(),
+            section,
+            const SectionHeader('Privasi'),
+            gap,
+            _PrivacyCard(consent: profile.consent),
+            if (kDebugMode) ...[
+              section,
+              const SectionHeader('Pengembang'),
+              gap,
+              const _DeveloperCard(),
+            ],
+            const SizedBox(height: DekapSpace.s6),
+            const DisclaimerBanner(),
+          ],
         ),
       ),
     );
@@ -80,13 +76,13 @@ class _PhaseCard extends StatelessWidget {
     final c = context.dekapColors;
     final style = PhaseStyle.of(context, data.phase);
     return DekapSurfaceCard(
+      elevated: false,
+      color: style.tint.background,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Row(
             children: [
-              IconBubble(icon: style.icon, tint: style.tint),
-              const SizedBox(width: DekapSpace.s4),
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -99,6 +95,8 @@ class _PhaseCard extends StatelessWidget {
                   ],
                 ),
               ),
+              const SizedBox(width: DekapSpace.s3),
+              ArtImage(style.art, size: DekapSize.artLg),
             ],
           ),
           const SizedBox(height: DekapSpace.s4),
@@ -160,8 +158,7 @@ class _HistoryCard extends StatelessWidget {
             Builder(builder: (context) {
               final style = PhaseStyle.of(context, r.data.phase);
               return ListTile(
-                leading:
-                    IconBubble(icon: style.icon, tint: style.tint, size: 40),
+                leading: ArtBubble(style.art, color: style.tint.background),
                 title: Text(r.data.phase.label),
                 subtitle: Text(
                     '${phaseSummary(r.data)}\nSampai ${formatTanggal(r.endedAt)}'),
@@ -265,14 +262,4 @@ class _ListCard extends StatelessWidget {
           ],
         ),
       );
-}
-
-class _SectionTitle extends StatelessWidget {
-  const _SectionTitle(this.text);
-
-  final String text;
-
-  @override
-  Widget build(BuildContext context) => Text(text,
-      style: DekapType.h3.copyWith(color: context.dekapColors.foreground));
 }

@@ -28,7 +28,7 @@ class LogHub extends ConsumerWidget {
               Padding(
                 padding: const EdgeInsets.only(bottom: DekapSpace.s3),
                 child: _HubTile(
-                  icon: logIcon(kind),
+                  art: logArt(kind),
                   tint: logTint(context, kind),
                   title: kind.label,
                   subtitle: timers.containsKey(kind)
@@ -41,8 +41,8 @@ class LogHub extends ConsumerWidget {
               ),
           if (phase == Phase.promil)
             _HubTile(
-              icon: Icons.checklist_rounded,
-              tint: context.dekapDecor.peach,
+              art: DekapArt.checklist,
+              tint: context.dekapDecor.lilac,
               title: 'Persiapan hamil',
               subtitle: '${ref.watch(checklistProvider).length} selesai',
               onTap: () => context.push(Routes.checklist),
@@ -71,14 +71,14 @@ class LogHub extends ConsumerWidget {
 
 class _HubTile extends StatelessWidget {
   const _HubTile(
-      {required this.icon,
+      {required this.art,
       required this.tint,
       required this.title,
       required this.subtitle,
       required this.onTap,
       this.attention = false});
 
-  final IconData icon;
+  final DekapArt art;
   final DekapTint tint;
   final String title;
   final String subtitle;
@@ -86,27 +86,60 @@ class _HubTile extends StatelessWidget {
   final bool attention;
 
   @override
-  Widget build(BuildContext context) => DekapSurfaceCard(
-        padding: const EdgeInsets.symmetric(vertical: DekapSpace.s1),
-        child: FocusRing(
-            radius: DekapComponentSize.cardRadius,
-            child: ListTile(
-              onTap: onTap,
-              leading:
-                  IconBubble(icon: icon, tint: tint, size: DekapSize.controlMd),
-              title: Text(title),
-              subtitle: attention
-                  ? Text.rich(TextSpan(children: [
-                      TextSpan(text: '$subtitle\n'),
-                      TextSpan(
-                          text: 'Perlu perhatian, buka untuk lihat anjuran',
-                          style: DekapType.label
-                              .copyWith(color: context.dekapColors.error)),
-                    ]))
-                  : Text(subtitle),
-              trailing: attention
-                  ? Icon(Icons.error_rounded, color: context.dekapColors.error)
-                  : const Icon(DekapIcons.caretRight),
-            )),
-      );
+  Widget build(BuildContext context) {
+    final c = context.dekapColors;
+    return MergeSemantics(
+      child: Semantics(
+        button: true,
+        child: DekapSurfaceCard(
+          onTap: onTap,
+          elevated: false,
+          color: tint.background,
+          padding: const EdgeInsets.fromLTRB(
+              DekapSpace.s5, DekapSpace.s4, DekapSpace.s4, DekapSpace.s4),
+          child: Row(
+            children: [
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(title,
+                        style:
+                            DekapType.bodyStrong.copyWith(color: c.foreground)),
+                    const SizedBox(height: DekapSpace.half),
+                    Text(subtitle,
+                        style: DekapType.bodySm
+                            .copyWith(color: c.foregroundMuted)),
+                    if (attention) ...[
+                      const SizedBox(height: DekapSpace.s1),
+                      Text.rich(
+                        TextSpan(children: [
+                          WidgetSpan(
+                            alignment: PlaceholderAlignment.middle,
+                            child: Padding(
+                              padding:
+                                  const EdgeInsets.only(right: DekapSpace.s1),
+                              child: Icon(Icons.error_rounded,
+                                  size: DekapSize.iconXs,
+                                  color: c.onErrorSubtle),
+                            ),
+                          ),
+                          const TextSpan(
+                              text:
+                                  'Perlu perhatian, buka untuk lihat anjuran'),
+                        ]),
+                        style: DekapType.label.copyWith(color: c.onErrorSubtle),
+                      ),
+                    ],
+                  ],
+                ),
+              ),
+              const SizedBox(width: DekapSpace.s3),
+              ArtImage(art, size: DekapSize.controlLg),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
 }

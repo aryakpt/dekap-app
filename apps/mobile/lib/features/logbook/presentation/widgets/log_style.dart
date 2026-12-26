@@ -3,37 +3,34 @@ import 'package:dekap/design_system/design_system.dart';
 import 'package:dekap/features/logbook/domain/entities/log_entry.dart';
 import 'package:material_ui/material_ui.dart';
 
-IconData logIcon(LogKind kind) => switch (kind) {
-      LogKind.kick => Icons.touch_app_rounded,
-      LogKind.contraction => Icons.timer_rounded,
-      LogKind.supplement => Icons.medication_rounded,
-      LogKind.nursing => Icons.child_care_rounded,
-      LogKind.bottle => Icons.local_drink_rounded,
-      LogKind.pumping => Icons.water_drop_rounded,
-      LogKind.milkBag => Icons.kitchen_rounded,
-      LogKind.diaper => Icons.baby_changing_station_rounded,
-      LogKind.kmc => Icons.favorite_rounded,
-      LogKind.growth => Icons.monitor_weight_rounded,
-      LogKind.temperature => Icons.thermostat_rounded,
-      LogKind.testResult => Icons.science_rounded,
-      LogKind.symptom => Icons.mood_rounded,
+DekapArt logArt(LogKind kind) => switch (kind) {
+      LogKind.kick => DekapArt.foot,
+      LogKind.contraction => DekapArt.timer,
+      LogKind.supplement => DekapArt.vitamin,
+      LogKind.nursing => DekapArt.nursing,
+      LogKind.bottle => DekapArt.bottle,
+      LogKind.pumping => DekapArt.pump,
+      LogKind.milkBag => DekapArt.milk,
+      LogKind.diaper => DekapArt.diaper,
+      LogKind.kmc => DekapArt.kangaroo,
+      LogKind.growth => DekapArt.scale,
+      LogKind.temperature => DekapArt.thermometer,
+      LogKind.testResult => DekapArt.testPack,
+      LogKind.symptom => DekapArt.mood,
     };
 
 DekapTint logTint(BuildContext context, LogKind kind) {
   final d = context.dekapDecor;
   return switch (kind) {
-    LogKind.contraction ||
-    LogKind.nursing ||
+    LogKind.nursing || LogKind.kick || LogKind.testResult => d.lilac,
+    LogKind.kmc || LogKind.contraction => d.coral,
+    LogKind.diaper || LogKind.symptom => d.butter,
+    LogKind.supplement || LogKind.growth => d.mint,
+    LogKind.temperature ||
+    LogKind.bottle ||
     LogKind.pumping ||
-    LogKind.symptom =>
-      d.clay,
-    LogKind.supplement ||
-    LogKind.kmc ||
-    LogKind.growth ||
-    LogKind.milkBag ||
-    LogKind.testResult =>
-      d.sage,
-    _ => d.peach,
+    LogKind.milkBag =>
+      d.sky,
   };
 }
 

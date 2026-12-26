@@ -34,6 +34,7 @@ class NursingPage extends ConsumerWidget {
 
     return LogScaffold(
       title: 'Menyusui',
+      kind: LogKind.nursing,
       children: [
         const BabyFilter(),
         ClockBuilder(

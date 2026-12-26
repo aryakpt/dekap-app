@@ -53,8 +53,8 @@ class _PrematureInfoPageState extends ConsumerState<PrematureInfoPage> {
       step: 3,
       hero: Align(
         alignment: Alignment.centerLeft,
-        child: IconBubble(
-            icon: Icons.child_care_rounded, tint: d.sage, size: 56, halo: true),
+        child: ArtBubble(DekapArt.baby,
+            color: d.sky.background, size: DekapSize.artLg),
       ),
       title: 'Si kecil tumbuh sesuai waktunya',
       description:
@@ -92,16 +92,16 @@ class _PrematureInfoPageState extends ConsumerState<PrematureInfoPage> {
         ),
         const SizedBox(height: DekapSpace.s6),
         _Explain(
-          tint: d.clay,
-          icon: Icons.cake_rounded,
+          tint: d.lilac,
+          art: DekapArt.cycle,
           title: 'Usia koreksi',
           body:
               'Usia sejak lahir dikurangi berapa minggu ia lahir lebih awal dari 40 minggu. '
               'Perkembangan dinilai dengan usia ini sampai 2 tahun. Sumber: American Academy of Pediatrics.',
         ),
         _Explain(
-          tint: d.peach,
-          icon: Icons.show_chart_rounded,
+          tint: d.mint,
+          art: DekapArt.scale,
           title: 'Kurva pertumbuhan khusus',
           body:
               'Dokter menilai pertumbuhan bayi prematur dengan kurva khusus (Fenton), lalu kurva WHO saat cukup bulan. Grafiknya belum ada di Dekap; untuk sekarang, catat beratnya di tab Catat.',
@@ -149,12 +149,12 @@ class _Age extends StatelessWidget {
 class _Explain extends StatelessWidget {
   const _Explain(
       {required this.tint,
-      required this.icon,
+      required this.art,
       required this.title,
       required this.body});
 
   final DekapTint tint;
-  final IconData icon;
+  final DekapArt art;
   final String title;
   final String body;
 
@@ -166,7 +166,7 @@ class _Explain extends StatelessWidget {
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          IconBubble(icon: icon, tint: tint, size: 40),
+          ArtBubble(art, color: tint.background),
           const SizedBox(width: DekapSpace.s4),
           Expanded(
             child: Column(

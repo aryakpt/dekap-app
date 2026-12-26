@@ -24,12 +24,12 @@ class PhaseOption extends StatelessWidget {
       button: true,
       child: DekapSurfaceCard(
         onTap: onTap,
-        elevated: selected,
-        color: selected ? c.surface : style.tint.background,
+        elevated: false,
+        color: style.tint.background,
         borderColor: selected ? style.tint.accent : null,
         child: Row(
           children: [
-            IconBubble(icon: style.icon, tint: style.tint, size: 48),
+            ArtImage(style.art, size: DekapSize.controlLg),
             const SizedBox(width: DekapSpace.s4),
             Expanded(
               child: Column(

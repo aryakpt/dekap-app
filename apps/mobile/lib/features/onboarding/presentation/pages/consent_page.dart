@@ -28,11 +28,8 @@ class _ConsentPageState extends ConsumerState<ConsentPage> {
       step: 0,
       hero: Align(
         alignment: Alignment.centerLeft,
-        child: IconBubble(
-            icon: Icons.health_and_safety_rounded,
-            tint: d.sage,
-            size: 56,
-            halo: true),
+        child: ArtBubble(DekapArt.checklist,
+            color: d.mint.background, size: DekapSize.artLg),
       ),
       title: 'Sebelum kita mulai',
       primaryLabel: 'Setuju & lanjut',
@@ -47,13 +44,13 @@ class _ConsentPageState extends ConsumerState<ConsentPage> {
       children: [
         DekapSurfaceCard(
           elevated: false,
-          color: d.clay.background,
+          color: d.coral.background,
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text(
                 'Dekap adalah alat pencatatan dan edukasi, bukan pengganti diagnosis, saran, atau perawatan dari tenaga kesehatan.',
-                style: DekapType.bodySm.copyWith(color: d.clay.foreground),
+                style: DekapType.bodySm.copyWith(color: d.coral.foreground),
               ),
             ],
           ),

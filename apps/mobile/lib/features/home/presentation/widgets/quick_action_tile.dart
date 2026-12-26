@@ -5,14 +5,16 @@ class QuickActionTile extends StatelessWidget {
   const QuickActionTile(
       {super.key,
       required this.tint,
-      required this.icon,
+      required this.art,
       required this.label,
       required this.detail,
       required this.onTap,
       this.attention = false});
 
+  static const double _width = 144;
+
   final DekapTint tint;
-  final IconData icon;
+  final DekapArt art;
   final String label;
   final String detail;
   final VoidCallback onTap;
@@ -21,32 +23,34 @@ class QuickActionTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final c = context.dekapColors;
+    final scale =
+        MediaQuery.textScalerOf(context).scale(1).clamp(1, 1.6).toDouble();
     return Semantics(
       button: true,
       label: 'Catat $label, ${attention ? 'perlu perhatian' : detail}',
       excludeSemantics: true,
       onTap: onTap,
-      child: DekapSurfaceCard(
-        onTap: onTap,
-        padding: const EdgeInsets.all(DekapSpace.s4),
-        child: Row(
-          children: [
-            IconBubble(icon: icon, tint: tint, size: 40),
-            const SizedBox(width: DekapSpace.s3),
-            Expanded(
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(label,
-                      style: DekapType.label.copyWith(color: c.foreground)),
-                  Text(attention ? 'Perlu perhatian' : detail,
-                      style: DekapType.caption.copyWith(
-                          color: attention ? c.error : c.foregroundSubtle)),
-                ],
-              ),
-            ),
-          ],
+      child: SizedBox(
+        width: _width * scale,
+        child: DekapSurfaceCard(
+          onTap: onTap,
+          elevated: false,
+          color: tint.background,
+          padding: const EdgeInsets.all(DekapSpace.s4),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              ArtBubble(art),
+              const SizedBox(height: DekapSpace.s4),
+              Text(label,
+                  style: DekapType.bodyStrong.copyWith(color: c.foreground)),
+              const SizedBox(height: DekapSpace.half),
+              Text(attention ? 'Perlu perhatian' : detail,
+                  style: attention
+                      ? DekapType.overline.copyWith(color: c.onErrorSubtle)
+                      : DekapType.caption.copyWith(color: c.foregroundMuted)),
+            ],
+          ),
         ),
       ),
     );

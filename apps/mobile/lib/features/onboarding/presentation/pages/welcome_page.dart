@@ -11,111 +11,117 @@ class WelcomePage extends StatelessWidget {
     final c = context.dekapColors;
     final d = context.dekapDecor;
     return Scaffold(
-      body: DekapBackdrop(
-        child: SafeArea(
-          child: LayoutBuilder(
-            builder: (context, constraints) => SingleChildScrollView(
-              child: ConstrainedBox(
-                constraints: BoxConstraints(minHeight: constraints.maxHeight),
-                child: IntrinsicHeight(
-                  child: Padding(
-                    padding: EdgeInsets.symmetric(
-                        horizontal: DekapLayout.gutter(context),
-                        vertical: DekapSpace.s4),
-                    child: Column(
-                      children: [
-                        Align(
-                          alignment: Alignment.centerLeft,
-                          child: Text('dekap',
-                              style: DekapType.h3.copyWith(
-                                  color: c.primary, letterSpacing: -0.4)),
-                        ),
-                        const Spacer(),
-                        SizedBox(
-                          height: 260,
-                          width: 300,
-                          child: Stack(
-                            alignment: Alignment.center,
-                            children: [
-                              Container(
-                                width: 220,
-                                height: 220,
-                                decoration: BoxDecoration(
-                                    shape: BoxShape.circle,
-                                    color: c.surface.withValues(alpha: 0.7)),
-                              ),
-                              Container(
-                                width: 144,
-                                height: 144,
-                                alignment: Alignment.center,
-                                decoration: BoxDecoration(
-                                    shape: BoxShape.circle, color: c.primary),
-                                child: DekapMark(
-                                    size: 112,
-                                    parent: c.onPrimary,
-                                    child: d.clay.background),
-                              ),
-                              Positioned(
-                                left: 8,
-                                top: 24,
-                                child: IconBubble(
-                                    icon: Icons.pregnant_woman_rounded,
-                                    tint: d.peach,
-                                    size: 72),
-                              ),
-                              Positioned(
-                                right: 4,
-                                bottom: 28,
-                                child: IconBubble(
-                                    icon: Icons.child_care_rounded,
-                                    tint: d.sage,
-                                    size: 80),
-                              ),
-                            ],
-                          ),
-                        ),
-                        const SizedBox(height: DekapSpace.s8),
-                        Text(
-                          'Catatan dari program hamil sampai si kecil tumbuh',
-                          textAlign: TextAlign.center,
-                          style: DekapType.h1.copyWith(color: c.foreground),
-                        ),
-                        const SizedBox(height: DekapSpace.s3),
-                        Text(
-                          'Haid, kehamilan, menyusui, dan berat badan bayi di satu tempat. Bayi prematur dihitung dengan usia koreksi.',
-                          textAlign: TextAlign.center,
-                          style:
-                              DekapType.body.copyWith(color: c.foregroundMuted),
-                        ),
-                        const SizedBox(height: DekapSpace.s6),
-                        Wrap(
-                          alignment: WrapAlignment.center,
-                          spacing: DekapSpace.s2,
-                          runSpacing: DekapSpace.s2,
+      body: SafeArea(
+        child: LayoutBuilder(
+          builder: (context, constraints) => SingleChildScrollView(
+            child: ConstrainedBox(
+              constraints: BoxConstraints(minHeight: constraints.maxHeight),
+              child: IntrinsicHeight(
+                child: Padding(
+                  padding: EdgeInsets.symmetric(
+                      horizontal: DekapLayout.gutter(context),
+                      vertical: DekapSpace.s4),
+                  child: Column(
+                    children: [
+                      Align(
+                        alignment: Alignment.centerLeft,
+                        child: Row(
+                          mainAxisSize: MainAxisSize.min,
                           children: [
-                            _Pill(
-                                icon: Icons.calendar_month_rounded,
-                                label: 'Siklus & masa subur',
-                                tint: d.clay),
-                            _Pill(
-                                icon: Icons.timeline_rounded,
-                                label: 'Usia koreksi',
-                                tint: d.sage),
-                            _Pill(
-                                icon: Icons.lock_rounded,
-                                label: 'Data di perangkatmu',
-                                tint: d.peach),
+                            Container(
+                              width: DekapSize.iconLg,
+                              height: DekapSize.iconLg,
+                              alignment: Alignment.center,
+                              decoration: BoxDecoration(
+                                  shape: BoxShape.circle, color: c.brand),
+                              child: DekapMark(
+                                  size: DekapSize.iconMd,
+                                  parent: DekapPalette.gray0,
+                                  child: d.coral.background),
+                            ),
+                            const SizedBox(width: DekapSpace.s2),
+                            Text('dekap',
+                                style: DekapType.h3.copyWith(
+                                    color: c.foreground, letterSpacing: -0.4)),
                           ],
                         ),
-                        const Spacer(),
-                        SizedBox(
-                          width: double.infinity,
-                          child: FilledButton(
-                              onPressed: () => context.push(Routes.consent),
-                              child: const Text('Mulai')),
+                      ),
+                      const Spacer(),
+                      SizedBox(
+                        height: 260,
+                        width: 300,
+                        child: Stack(
+                          alignment: Alignment.center,
+                          children: [
+                            Container(
+                              width: 232,
+                              height: 232,
+                              alignment: Alignment.bottomCenter,
+                              decoration: BoxDecoration(
+                                  shape: BoxShape.circle,
+                                  color: d.butter.background),
+                              clipBehavior: Clip.antiAlias,
+                              child:
+                                  const ArtImage(DekapArt.nursing, size: 200),
+                            ),
+                            Positioned(
+                              left: 4,
+                              top: 12,
+                              child: ArtBubble(DekapArt.cycle,
+                                  color: d.sky.background,
+                                  size: DekapSize.artMd),
+                            ),
+                            Positioned(
+                              right: 0,
+                              bottom: 20,
+                              child: ArtBubble(DekapArt.baby,
+                                  color: d.coral.background,
+                                  size: DekapSize.artLg),
+                            ),
+                          ],
                         ),
-                      ],
-                    ),
+                      ),
+                      const SizedBox(height: DekapSpace.s8),
+                      Text(
+                        'Catatan dari program hamil sampai si kecil tumbuh',
+                        textAlign: TextAlign.center,
+                        style: DekapType.h1.copyWith(color: c.foreground),
+                      ),
+                      const SizedBox(height: DekapSpace.s3),
+                      Text(
+                        'Haid, kehamilan, menyusui, dan berat badan bayi di satu tempat. Bayi prematur dihitung dengan usia koreksi.',
+                        textAlign: TextAlign.center,
+                        style:
+                            DekapType.body.copyWith(color: c.foregroundMuted),
+                      ),
+                      const SizedBox(height: DekapSpace.s6),
+                      Wrap(
+                        alignment: WrapAlignment.center,
+                        spacing: DekapSpace.s2,
+                        runSpacing: DekapSpace.s2,
+                        children: [
+                          _Pill(
+                              icon: Icons.calendar_month_rounded,
+                              label: 'Siklus & masa subur',
+                              tint: d.coral),
+                          _Pill(
+                              icon: Icons.timeline_rounded,
+                              label: 'Usia koreksi',
+                              tint: d.mint),
+                          _Pill(
+                              icon: Icons.lock_rounded,
+                              label: 'Data di perangkatmu',
+                              tint: d.sky),
+                        ],
+                      ),
+                      const Spacer(),
+                      SizedBox(
+                        width: double.infinity,
+                        child: FilledButton(
+                            onPressed: () => context.push(Routes.consent),
+                            child: const Text('Mulai')),
+                      ),
+                    ],
                   ),
                 ),
               ),

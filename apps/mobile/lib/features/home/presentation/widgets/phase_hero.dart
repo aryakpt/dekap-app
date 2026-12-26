@@ -3,6 +3,7 @@ import 'package:dekap/core/utils/formatters.dart';
 import 'package:dekap/design_system/design_system.dart';
 import 'package:dekap/features/cycle/domain/entities/cycle_forecast.dart';
 import 'package:dekap/features/onboarding/domain/entities/onboarding_profile.dart';
+import 'package:dekap/features/onboarding/presentation/widgets/phase_style.dart';
 import 'package:material_ui/material_ui.dart';
 
 class PhaseHero extends StatelessWidget {
@@ -31,86 +32,89 @@ class PhaseHero extends StatelessWidget {
 
 class _HeroLayout extends StatelessWidget {
   const _HeroLayout({
-    required this.progress,
-    required this.tint,
+    required this.phase,
+    required double this.progress,
     required this.overline,
     required this.metric,
     required this.caption,
     required this.chip,
-    this.markers = const [],
+    this.marker,
   });
 
   const _HeroLayout.empty({
-    required this.tint,
+    required this.phase,
     required this.overline,
     required this.caption,
     required this.chip,
-  })  : progress = 0,
+  })  : progress = null,
         metric = '–',
-        markers = const [];
+        marker = null;
 
-  final double progress;
-  final DekapTint tint;
+  final Phase phase;
+  final double? progress;
   final String overline;
   final String metric;
   final String caption;
   final String chip;
-  final List<RingMarker> markers;
+  final BarMarker? marker;
+
+  Widget _switcher(BuildContext context, Object key, Widget child) =>
+      AnimatedSwitcher(
+        duration: DekapMotion.duration(context, DekapDuration.base),
+        layoutBuilder: (current, previous) => Stack(
+          alignment: Alignment.topLeft,
+          children: [...previous, if (current != null) current],
+        ),
+        child:
+            SizedBox(key: ValueKey(key), width: double.infinity, child: child),
+      );
 
   @override
   Widget build(BuildContext context) {
     final c = context.dekapColors;
-    return Column(
-      children: [
-        ProgressRing(
-          progress: progress,
-          color: tint.accent,
-          trackColor: c.surface,
-          markers: markers,
-          child: AnimatedSwitcher(
-            duration: DekapMotion.duration(context, DekapDuration.base),
-            child: FittedBox(
-              key: ValueKey((metric, caption)),
-              fit: BoxFit.scaleDown,
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Text(overline,
-                      style: DekapType.overline
-                          .copyWith(color: c.foregroundSubtle)),
-                  const SizedBox(height: DekapSpace.s1),
-                  Text(metric,
-                      textAlign: TextAlign.center,
-                      style: DekapType.metricXl.copyWith(color: c.foreground)),
-                  const SizedBox(height: DekapSpace.s1),
-                  Text(caption,
-                      textAlign: TextAlign.center,
-                      style:
-                          DekapType.bodySm.copyWith(color: c.foregroundMuted)),
-                ],
+    final style = PhaseStyle.of(context, phase);
+    return DekapBanner(
+      tint: style.tint,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Row(
+            children: [
+              Expanded(
+                child: _switcher(
+                  context,
+                  (metric, caption),
+                  Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(overline,
+                          style: DekapType.label.copyWith(color: c.foreground)),
+                      Text(metric,
+                          style:
+                              DekapType.metricXl.copyWith(color: c.foreground)),
+                      Text(caption,
+                          style:
+                              DekapType.bodySm.copyWith(color: c.foreground)),
+                    ],
+                  ),
+                ),
               ),
-            ),
+              const SizedBox(width: DekapSpace.s3),
+              ArtImage(style.art, size: DekapSize.artXl),
+            ],
           ),
-        ),
-        const SizedBox(height: DekapSpace.s5),
-        AnimatedSwitcher(
-          duration: DekapMotion.duration(context, DekapDuration.base),
-          child: Container(
-            key: ValueKey(chip),
-            margin: const EdgeInsets.symmetric(horizontal: DekapSpace.s5),
-            padding: const EdgeInsets.symmetric(
-                horizontal: DekapSpace.s4, vertical: DekapSpace.s2),
-            decoration: BoxDecoration(
-              color: tint.background,
-              borderRadius:
-                  const BorderRadius.all(Radius.circular(DekapRadius.pill)),
-            ),
-            child: Text(chip,
-                textAlign: TextAlign.center,
-                style: DekapType.label.copyWith(color: tint.foreground)),
+          if (progress != null) ...[
+            const SizedBox(height: DekapSpace.s4),
+            DekapProgressBar(value: progress!, color: c.brand, marker: marker),
+          ],
+          const SizedBox(height: DekapSpace.s3),
+          _switcher(
+            context,
+            chip,
+            Text(chip, style: DekapType.label.copyWith(color: c.foreground)),
           ),
-        ),
-      ],
+        ],
+      ),
     );
   }
 }
@@ -123,12 +127,11 @@ class _PromilHero extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final d = context.dekapDecor;
     final cycle = forecast.dayOf(date);
     if (cycle == null) {
       final before = date.isBefore(forecast.periods.first.start);
       return _HeroLayout.empty(
-        tint: d.clay,
+        phase: Phase.promil,
         overline: 'Hari ke',
         caption: before
             ? 'Sebelum haid pertama\nyang kamu catat'
@@ -142,20 +145,19 @@ class _PromilHero extends StatelessWidget {
     final fertile = cycle.fertile;
     return _HeroLayout(
       progress: cycle.day / len,
-      tint: d.clay,
+      phase: Phase.promil,
       overline: 'Hari ke',
       metric: '${cycle.day}',
       caption: cycle.shortest == len
           ? 'dari siklus $len hari'
           : 'dari siklus ${cycle.shortest}–$len hari',
       chip: _chip(cycle, fertile),
-      markers: [
-        if (fertile != null)
-          RingMarker(
+      marker: fertile == null
+          ? null
+          : BarMarker(
               start: daysBetween(cycle.cycleStart, fertile.start) / len,
               end: (daysBetween(cycle.cycleStart, fertile.end) + 1) / len,
-              color: d.peach.background),
-      ],
+              tint: context.dekapDecor.butter),
     );
   }
 
@@ -188,12 +190,11 @@ class _PregnancyHero extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final tint = context.dekapDecor.peach;
     final dueDate = formatTanggal(data.dueDate);
     final elapsed = daysBetween(data.lmp, date);
     if (elapsed < 0) {
       return _HeroLayout.empty(
-        tint: tint,
+        phase: Phase.hamil,
         overline: 'Minggu',
         caption: 'Sebelum hari pertama\nhaid terakhir',
         chip: 'Perkiraan lahir $dueDate',
@@ -201,7 +202,7 @@ class _PregnancyHero extends StatelessWidget {
     }
     if (elapsed > maxPregnancyDays) {
       return _HeroLayout.empty(
-        tint: tint,
+        phase: Phase.hamil,
         overline: 'Minggu',
         caption: 'Sudah melewati\nperkiraan lahir',
         chip: 'Perkiraan lahir $dueDate',
@@ -212,7 +213,7 @@ class _PregnancyHero extends StatelessWidget {
     final trimester = age.weeks < 14 ? 1 : (age.weeks < 28 ? 2 : 3);
     return _HeroLayout(
       progress: elapsed / pregnancyDays,
-      tint: tint,
+      phase: Phase.hamil,
       overline: 'Minggu',
       metric: '${age.weeks}',
       caption: age.days == 0
@@ -235,10 +236,9 @@ class _BabyHero extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final tint = context.dekapDecor.sage;
     if (daysBetween(data.birthDate, date) < 0) {
       return _HeroLayout.empty(
-        tint: tint,
+        phase: Phase.melahirkan,
         overline: 'Usia sejak lahir',
         caption: 'Si kecil belum lahir\npada tanggal ini',
         chip: 'Lahir ${formatTanggal(data.birthDate)}',
@@ -260,7 +260,7 @@ class _BabyHero extends StatelessWidget {
             gestationalDaysAtBirth: data.gestationalDays);
     return _HeroLayout(
       progress: daysBetween(data.birthDate, date) / 365,
-      tint: tint,
+      phase: Phase.melahirkan,
       overline: 'Usia sejak lahir',
       metric: '${chrono.weeks}',
       caption: chrono.days == 0 ? 'minggu' : 'minggu ${chrono.days} hari',

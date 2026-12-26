@@ -27,6 +27,7 @@ class SimpleLogPage extends ConsumerWidget {
     const gap = SizedBox(height: DekapSpace.s4);
     return LogScaffold(
       title: kind.label,
+      kind: kind,
       primaryLabel:
           'Catat ${kind.label[0].toLowerCase()}${kind.label.substring(1)}',
       onPrimary: () => context.push(Routes.logForm(kind.name)),
@@ -105,7 +106,7 @@ class _PositiveTestCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final tint = context.dekapDecor.sage;
+    final tint = context.dekapDecor.mint;
     return Semantics(
       liveRegion: true,
       child: DekapSurfaceCard(

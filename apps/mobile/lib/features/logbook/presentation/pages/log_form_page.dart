@@ -122,6 +122,7 @@ class _LogFormPageState extends ConsumerState<LogFormPage> {
       dirty: _dirty,
       child: LogScaffold(
         title: widget.editing == null ? kind.label : 'Ubah ${kind.label}',
+        kind: kind,
         primaryLabel: 'Simpan',
         onPrimary: _saving ? null : _save,
         children: [

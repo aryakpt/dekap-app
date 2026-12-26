@@ -33,61 +33,55 @@ class CyclePage extends ConsumerWidget {
         context.push(Routes.periodForm, extra: args);
 
     return Scaffold(
-      body: DekapBackdrop(
-        intensity: 0.6,
-        calm: true,
-        child: SafeArea(
-          bottom: false,
-          child: ListView(
-            padding: EdgeInsets.fromLTRB(
-                DekapLayout.gutter(context),
-                DekapSpace.s4,
-                DekapLayout.gutter(context),
-                DekapSpace.s10 + MediaQuery.paddingOf(context).bottom),
-            children: [
-              Text('Catat', style: DekapType.h1.copyWith(color: c.foreground)),
-              gap,
-              FadeSlideIn(child: _SummaryCard(forecast: forecast)),
-              gap,
-              FilledButton.icon(
-                onPressed: openForm,
-                icon: const Icon(DekapIcons.plusBold, size: DekapSize.iconSm),
-                label: const Text('Catat haid'),
+      body: SafeArea(
+        bottom: false,
+        child: ListView(
+          padding: EdgeInsets.fromLTRB(
+              DekapLayout.gutter(context),
+              DekapSpace.s4,
+              DekapLayout.gutter(context),
+              DekapSpace.s10 + MediaQuery.paddingOf(context).bottom),
+          children: [
+            Text('Catat', style: DekapType.h2.copyWith(color: c.foreground)),
+            gap,
+            FadeSlideIn(child: _SummaryCard(forecast: forecast)),
+            gap,
+            FilledButton.icon(
+              onPressed: openForm,
+              icon: const Icon(DekapIcons.plusBold, size: DekapSize.iconSm),
+              label: const Text('Catat haid'),
+            ),
+            gap,
+            FadeSlideIn(
+              order: 1,
+              child: CycleCalendar(
+                forecast: forecast,
+                onDayTap: (day) => openForm(
+                    PeriodFormArgs(period: forecast.loggedOn(day), start: day)),
               ),
+            ),
+            const SizedBox(height: DekapSpace.s3),
+            const CycleLegend(),
+            if (forecast.shouldConsult) ...[
               gap,
-              FadeSlideIn(
-                order: 1,
-                child: CycleCalendar(
-                  forecast: forecast,
-                  onDayTap: (day) => openForm(PeriodFormArgs(
-                      period: forecast.loggedOn(day), start: day)),
-                ),
-              ),
-              const SizedBox(height: DekapSpace.s3),
-              const CycleLegend(),
-              if (forecast.shouldConsult) ...[
-                gap,
-                const DisclaimerBanner(
-                    text:
-                        'Panjang siklusmu berubah-ubah selama 3 bulan atau lebih. '
-                        'Sebaiknya konsultasikan dengan bidan atau dokter.'),
-              ],
-              gap,
-              const DisclaimerBanner(text: disclaimer),
-              const SizedBox(height: DekapSpace.s8),
-              Text('Catatan lain',
-                  style: DekapType.h3.copyWith(color: c.foreground)),
-              const SizedBox(height: DekapSpace.s3),
-              const LogHub(phase: Phase.promil),
-              const SizedBox(height: DekapSpace.s8),
-              Text('Riwayat haid',
-                  style: DekapType.h3.copyWith(color: c.foreground)),
-              const SizedBox(height: DekapSpace.s3),
-              _History(
-                  periods: forecast.periods,
-                  onTap: (p) => openForm(PeriodFormArgs(period: p))),
+              const DisclaimerBanner(
+                  text:
+                      'Panjang siklusmu berubah-ubah selama 3 bulan atau lebih. '
+                      'Sebaiknya konsultasikan dengan bidan atau dokter.'),
             ],
-          ),
+            gap,
+            const DisclaimerBanner(text: disclaimer),
+            const SizedBox(height: DekapSpace.s8),
+            const SectionHeader('Catatan lain'),
+            const SizedBox(height: DekapSpace.s3),
+            const LogHub(phase: Phase.promil),
+            const SizedBox(height: DekapSpace.s8),
+            const SectionHeader('Riwayat haid'),
+            const SizedBox(height: DekapSpace.s3),
+            _History(
+                periods: forecast.periods,
+                onTap: (p) => openForm(PeriodFormArgs(period: p))),
+          ],
         ),
       ),
     );

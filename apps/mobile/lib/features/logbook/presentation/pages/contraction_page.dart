@@ -39,6 +39,7 @@ class ContractionPage extends ConsumerWidget {
 
     return LogScaffold(
       title: 'Kontraksi',
+      kind: LogKind.contraction,
       primaryLabel: timer == null ? 'Kontraksi mulai' : 'Kontraksi selesai',
       onPrimary: toggle,
       children: [

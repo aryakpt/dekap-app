@@ -264,6 +264,8 @@ void main() {
 
     testWidgets('layar kecil dan huruf besar tidak overflow', (tester) async {
       await _pump(tester, size: const Size(960, 1920), textScale: 1.6);
+      await tester.scrollUntilVisible(find.byTooltip('Kalender siklus'), 200,
+          scrollable: find.byType(Scrollable).first);
       await _tap(tester, find.byTooltip('Kalender siklus'));
       expect(tester.takeException(), isNull);
       await _tap(tester, find.text('Tampilkan di Beranda'));

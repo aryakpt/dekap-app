@@ -27,6 +27,12 @@ import 'package:dekap/features/onboarding/presentation/pages/phase_data_page.dar
 import 'package:dekap/features/onboarding/presentation/pages/phase_page.dart';
 import 'package:dekap/features/onboarding/presentation/pages/premature_info_page.dart';
 import 'package:dekap/features/onboarding/presentation/pages/welcome_page.dart';
+import 'package:dekap/features/logbook/domain/entities/vaccine_dose.dart';
+import 'package:dekap/features/schedule/domain/entities/appointment.dart';
+import 'package:dekap/features/schedule/presentation/pages/appointment_form_page.dart';
+import 'package:dekap/features/schedule/presentation/pages/immunization_form_page.dart';
+import 'package:dekap/features/schedule/presentation/pages/reminders_page.dart';
+import 'package:dekap/features/schedule/presentation/pages/schedule_page.dart';
 import 'package:dekap/app/routes.dart';
 
 LogKind? _logKind(GoRouterState state) =>
@@ -82,6 +88,11 @@ final routerProvider = Provider<GoRouter>((ref) {
           ]),
           StatefulShellBranch(routes: [
             GoRoute(
+                path: Routes.schedule,
+                builder: (_, __) => const SchedulePage()),
+          ]),
+          StatefulShellBranch(routes: [
+            GoRoute(
               path: Routes.profile,
               builder: (_, __) => const ProfilePage(),
             ),
@@ -95,7 +106,11 @@ final routerProvider = Provider<GoRouter>((ref) {
       ),
       GoRoute(
         path: Routes.logForm(':kind'),
-        redirect: (_, state) => _logGuard(ref, state),
+        redirect: (_, state) =>
+            _logGuard(ref, state) ??
+            (_logKind(state) == LogKind.immunization
+                ? Routes.logKind(LogKind.immunization.name)
+                : null),
         builder: (_, state) => LogFormPage(
           kind: _logKind(state)!,
           editing: switch (state.extra) {
@@ -103,6 +118,31 @@ final routerProvider = Provider<GoRouter>((ref) {
             _ => null,
           },
         ),
+      ),
+      GoRoute(
+        path: Routes.appointment,
+        builder: (_, state) => AppointmentFormPage(
+            editing: switch (state.extra) {
+          final Appointment a => a,
+          _ => null,
+        }),
+      ),
+      GoRoute(
+        path: Routes.reminders,
+        redirect: (_, __) =>
+            ref.read(savedProfileProvider)?.phase == Phase.pemulihan
+                ? Routes.schedule
+                : null,
+        builder: (_, __) => const RemindersPage(),
+      ),
+      GoRoute(
+        path: Routes.immunizationForm(':month'),
+        redirect: (_, state) => VaccineDose.months
+                .contains(int.tryParse(state.pathParameters['month']!))
+            ? _phaseGuard(ref, Phase.melahirkan)
+            : Routes.schedule,
+        builder: (_, state) => ImmunizationFormPage(
+            month: int.parse(state.pathParameters['month']!)),
       ),
       GoRoute(
         path: Routes.checklist,

@@ -10,6 +10,7 @@ import 'package:dekap/features/profile/domain/usecases/switch_phase.dart';
 import 'package:dekap/features/profile/domain/usecases/undo_phase_switch.dart';
 import 'package:dekap/features/profile/domain/usecases/update_analytics_consent.dart';
 import 'package:dekap/features/profile/domain/usecases/update_phase_data.dart';
+import 'package:dekap/features/schedule/presentation/providers/schedule_providers.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 final updatePhaseDataProvider =
@@ -93,6 +94,7 @@ class ProfileActions {
     if (closed.isNotEmpty) {
       await _ref.read(careTargetsProvider.notifier).remove(closed);
     }
+    await _ref.read(appointmentsProvider.notifier).removeMemory(records);
     _publish(await _ref.read(deleteMemoryProvider)(_current, memory));
   }
 

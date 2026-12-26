@@ -16,13 +16,15 @@ final logbookRepositoryProvider = Provider<LogbookRepository>((ref) =>
     LogbookRepositoryImpl(
         ref.watch(logStoreProvider), ref.watch(documentStoreProvider)));
 
-String newLogId(LogKind kind) {
+String newLogId(LogKind kind) => newId(kind.name);
+
+String newId(String prefix) {
   final random = Random.secure();
   final suffix = [
     for (var i = 0; i < 8; i++)
       random.nextInt(256).toRadixString(16).padLeft(2, '0')
   ].join();
-  return '${kind.name}-$suffix';
+  return '$prefix-$suffix';
 }
 
 final logbookProvider =
@@ -105,18 +107,19 @@ final kindLogsProvider = Provider.family<List<LogEntry>, LogKind>((ref, kind) {
   ];
 });
 
-final latestWeightProvider = Provider<int?>((ref) {
-  for (final g in ref
-      .watch(kindLogsProvider(LogKind.growth))
-      .cast<GrowthMeasurement>()) {
-    if (g.weightGram != null) return g.weightGram;
+final babyWeightProvider = Provider.family<int?, int>((ref, baby) {
+  for (final e in ref.watch(activeLogsProvider)) {
+    if (e is GrowthMeasurement &&
+        (e.baby == null || e.baby == baby) &&
+        e.weightGram != null) {
+      return e.weightGram;
+    }
   }
-  return ref
-      .watch(savedProfileProvider)
-      ?.baby
-      ?.babyOf(ref.watch(selectedBabyProvider))
-      ?.weightGram;
+  return ref.watch(savedProfileProvider)?.baby?.babyOf(baby)?.weightGram;
 });
+
+final latestWeightProvider = Provider<int?>(
+    (ref) => ref.watch(babyWeightProvider(ref.watch(selectedBabyProvider))));
 
 final gestationalWeeksProvider = Provider<int?>((ref) {
   final lmp = ref.watch(savedProfileProvider)?.pregnancy?.lmp;

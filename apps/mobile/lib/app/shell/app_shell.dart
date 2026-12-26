@@ -18,6 +18,10 @@ class AppShell extends StatefulWidget {
         label: 'Catat',
         emphasized: true),
     DekapNavItem(
+        icon: DekapIcons.calendarDots,
+        activeIcon: DekapIcons.calendarDotsFill,
+        label: 'Jadwal'),
+    DekapNavItem(
         icon: DekapIcons.user,
         activeIcon: DekapIcons.userFill,
         label: 'Profil'),

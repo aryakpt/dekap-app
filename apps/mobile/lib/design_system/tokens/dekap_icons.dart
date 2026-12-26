@@ -7,6 +7,8 @@ abstract final class DekapIcons {
 
   static const arrowCounterClockwise =
       IconData(0xe038, fontFamily: _regular, matchTextDirection: true);
+  static const calendarDots =
+      IconData(0xe7b4, fontFamily: _regular, matchTextDirection: true);
   static const calendarDotsFill =
       IconData(0xe7b4, fontFamily: _fill, matchTextDirection: true);
   static const calendarHeartFill =

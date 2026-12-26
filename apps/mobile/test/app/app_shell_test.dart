@@ -44,7 +44,8 @@ void main() {
       (tester) async {
     await _pumpOnboarded(tester);
     expect(find.byType(DekapNavBar), findsOneWidget);
-    expect(AppShell.items.map((i) => i.label), ['Beranda', 'Catat', 'Profil']);
+    expect(AppShell.items.map((i) => i.label),
+        ['Beranda', 'Catat', 'Jadwal', 'Profil']);
     for (final item in AppShell.items) {
       expect(find.byTooltip(item.label), findsOneWidget);
     }

@@ -16,6 +16,7 @@ class DeleteDataPage extends ConsumerWidget {
       'Catatan harian',
       'Semua isi tab Catat dari setiap fase, termasuk daftar persiapan dan target'
     ),
+    ('Jadwal', 'Janji kontrol, pengaturan pengingat, dan notifikasinya'),
     ('Kunci enkripsi', 'Kunci di HP ini yang dipakai untuk membuka datamu'),
   ];
 

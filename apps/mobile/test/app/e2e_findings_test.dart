@@ -304,4 +304,13 @@ void main() {
           reason: text);
     }
   });
+
+  testWidgets('angka besar di banner tetap satu baris di huruf 2x',
+      (tester) async {
+    await _pump(tester, PregnancyData(lmp: DateTime(2026, 7, 6)),
+        size: const Size(320, 2400), textScale: 2);
+    final metric = tester.renderObject<RenderParagraph>(find.text('24').first);
+    expect(metric.didExceedMaxLines, isFalse);
+    expect(metric.size.width, greaterThan(metric.size.height * 0.8));
+  });
 }

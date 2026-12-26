@@ -16,7 +16,7 @@ class Insight {
   final String? source;
 }
 
-/// Info pertama tampil besar karena paling penting untuk fase itu.
+/// Info pertama berjudul lebih besar karena paling penting untuk fase itu.
 class InsightSection extends StatelessWidget {
   const InsightSection({super.key, required this.insights});
 
@@ -25,30 +25,12 @@ class InsightSection extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final c = context.dekapColors;
-    final main = insights.first;
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        DekapSurfaceCard(
-          elevated: false,
-          color: main.tint.background,
-          child: Row(
-            children: [
-              Expanded(
-                child: _InsightText(
-                    insight: main,
-                    titleStyle: DekapType.title,
-                    color: c.foreground),
-              ),
-              const SizedBox(width: DekapSpace.s3),
-              ArtImage(main.art, size: DekapSize.artLg),
-            ],
-          ),
-        ),
-        for (final insight in insights.skip(1))
-          Padding(
-            padding: const EdgeInsets.only(top: DekapSpace.s5),
-            child: Row(
+    return DekapSurfaceCard(
+      child: Column(
+        children: [
+          for (final (i, insight) in insights.indexed) ...[
+            if (i > 0) Divider(height: DekapSpace.s8, color: c.border),
+            Row(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 ArtBubble(insight.art, color: insight.tint.background),
@@ -56,13 +38,15 @@ class InsightSection extends StatelessWidget {
                 Expanded(
                   child: _InsightText(
                       insight: insight,
-                      titleStyle: DekapType.bodyStrong,
+                      titleStyle:
+                          i == 0 ? DekapType.title : DekapType.bodyStrong,
                       color: c.foregroundMuted),
                 ),
               ],
             ),
-          ),
-      ],
+          ],
+        ],
+      ),
     );
   }
 }

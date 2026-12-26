@@ -58,24 +58,25 @@ class HomePage extends ConsumerWidget {
         : babiesMissingWeight(baby, today);
     final focus = baby?.allInNicu ?? false;
     final calendar = [
-      _inset(SectionHeader(formatBulan(selected),
-          action: 'Buka kalender',
-          actionTooltip: switch (profile.phase) {
-            Phase.promil => 'Kalender siklus',
-            Phase.hamil => 'Kalender kehamilan',
-            Phase.melahirkan => 'Kalender si kecil',
-            Phase.pemulihan => null,
-          },
-          onAction: () => _pickDate(context,
-              selected: selected,
-              phase: profile.phase,
-              onPicked: selection.select))),
-      const SizedBox(height: DekapSpace.s1),
       _inset(DekapSurfaceCard(
         padding: const EdgeInsets.symmetric(
-            horizontal: DekapSpace.s1, vertical: DekapSpace.s3),
+            horizontal: DekapSpace.s1, vertical: DekapSpace.s2),
         child: Column(
           children: [
+            Padding(
+                padding: const EdgeInsets.symmetric(horizontal: DekapSpace.s4),
+                child: SectionHeader(formatBulan(selected),
+                    action: 'Buka kalender',
+                    actionTooltip: switch (profile.phase) {
+                      Phase.promil => 'Kalender siklus',
+                      Phase.hamil => 'Kalender kehamilan',
+                      Phase.melahirkan => 'Kalender si kecil',
+                      Phase.pemulihan => null,
+                    },
+                    onAction: () => _pickDate(context,
+                        selected: selected,
+                        phase: profile.phase,
+                        onPicked: selection.select))),
             WeekStrip(
               selected: selected,
               today: today,
@@ -120,33 +121,29 @@ class HomePage extends ConsumerWidget {
                     forecast: forecast,
                     date: selected,
                     today: today))),
-            const SizedBox(height: DekapSpace.s5),
+            const SizedBox(height: DekapSpace.s3),
             if (overdue != null) ...[
               _inset(OverdueCard(days: overdue)),
-              const SizedBox(height: DekapSpace.s5),
+              const SizedBox(height: DekapSpace.s3),
             ] else if (canRecordBirth) ...[
-              _inset(SizedBox(
-                width: double.infinity,
-                child: OutlinedButton(
-                    onPressed: () => context.push(Routes.birth),
-                    child: const Text('Bayi sudah lahir')),
-              )),
-              const SizedBox(height: DekapSpace.s5),
+              _inset(const BirthCard()),
+              const SizedBox(height: DekapSpace.s3),
             ],
             if (question != null) ...[
               _inset(NicuQuestionCard(data: baby!, baby: question)),
-              const SizedBox(height: DekapSpace.s5),
+              const SizedBox(height: DekapSpace.s3),
             ],
             if (baby != null && baby.nicuBabies.isNotEmpty) ...[
               _inset(NicuCard(data: baby)),
-              const SizedBox(height: DekapSpace.s5),
+              const SizedBox(height: DekapSpace.s3),
             ],
             if (noWeight.isNotEmpty) ...[
               _inset(BirthWeightCard(data: baby!, missing: noWeight)),
-              const SizedBox(height: DekapSpace.s5),
+              const SizedBox(height: DekapSpace.s3),
             ],
+            if (focus) const SizedBox(height: DekapSpace.s3),
             ...(focus ? quick : calendar),
-            const SizedBox(height: DekapSpace.s5),
+            const SizedBox(height: DekapSpace.s6),
             ...(focus ? calendar : quick),
             const SizedBox(height: DekapSpace.s8),
             _inset(const SectionHeader('Yang perlu diingat')),

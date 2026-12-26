@@ -97,7 +97,7 @@ class _Header extends StatelessWidget {
         children: [
           Expanded(child: text),
           const SizedBox(width: DekapSpace.s3),
-          ArtImage(logArt(kind!), size: DekapSize.controlLg + DekapSpace.s4),
+          BannerArt(logArt(kind!), size: DekapSize.controlLg + DekapSpace.s4),
         ],
       ),
     );

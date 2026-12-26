@@ -36,28 +36,65 @@ class BirthWeightCard extends StatelessWidget {
   final List<Baby> missing;
 
   @override
+  Widget build(BuildContext context) => _LinkCard(
+        title: data.babyCount == 1
+            ? 'Isi berat lahir'
+            : 'Isi berat lahir ${babyNames(missing)}',
+        body: 'Bisa memengaruhi waktu vaksin Hepatitis B pertama.',
+        onTap: () => context.push(Routes.editPhase),
+      );
+}
+
+class BirthCard extends StatelessWidget {
+  const BirthCard({super.key});
+
+  @override
+  Widget build(BuildContext context) => _LinkCard(
+        art: DekapArt.baby,
+        title: 'Bayi sudah lahir',
+        onTap: () => context.push(Routes.birth),
+      );
+}
+
+class _LinkCard extends StatelessWidget {
+  const _LinkCard(
+      {required this.title, required this.onTap, this.body, this.art});
+
+  final String title;
+  final String? body;
+  final DekapArt? art;
+  final VoidCallback onTap;
+
+  @override
   Widget build(BuildContext context) {
     final c = context.dekapColors;
     return Semantics(
       button: true,
       child: DekapSurfaceCard(
-        onTap: () => context.push(Routes.editPhase),
+        onTap: onTap,
+        padding: const EdgeInsets.symmetric(
+            horizontal: DekapSpace.s4, vertical: DekapSpace.s3),
         child: Row(
           children: [
+            if (art != null) ...[
+              ArtBubble(art!,
+                  color: context.dekapDecor.sky.background,
+                  size: DekapSize.controlSm),
+              const SizedBox(width: DekapSpace.s3),
+            ],
             Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(
-                      data.babyCount == 1
-                          ? 'Isi berat lahir'
-                          : 'Isi berat lahir ${babyNames(missing)}',
+                  Text(title,
                       style:
                           DekapType.bodyStrong.copyWith(color: c.foreground)),
-                  const SizedBox(height: DekapSpace.half),
-                  Text('Bisa memengaruhi waktu vaksin Hepatitis B pertama.',
-                      style:
-                          DekapType.bodySm.copyWith(color: c.foregroundMuted)),
+                  if (body != null) ...[
+                    const SizedBox(height: DekapSpace.half),
+                    Text(body!,
+                        style: DekapType.bodySm
+                            .copyWith(color: c.foregroundMuted)),
+                  ],
                 ],
               ),
             ),

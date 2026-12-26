@@ -13,18 +13,10 @@ class AppShell extends StatefulWidget {
         activeIcon: DekapIcons.houseFill,
         label: 'Beranda'),
     DekapNavItem(
-        icon: DekapIcons.chartLineUp,
-        activeIcon: DekapIcons.chartLineUpFill,
-        label: 'Grafik'),
-    DekapNavItem(
         icon: DekapIcons.plusBold,
         activeIcon: DekapIcons.notePencilFill,
         label: 'Catat',
         emphasized: true),
-    DekapNavItem(
-        icon: DekapIcons.calendarHeart,
-        activeIcon: DekapIcons.calendarHeartFill,
-        label: 'Jadwal'),
     DekapNavItem(
         icon: DekapIcons.user,
         activeIcon: DekapIcons.userFill,

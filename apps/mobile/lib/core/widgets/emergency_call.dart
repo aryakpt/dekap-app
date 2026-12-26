@@ -41,13 +41,15 @@ class EmergencyCard extends ConsumerWidget {
     final c = context.dekapColors;
     return DekapSurfaceCard(
       padding: const EdgeInsets.symmetric(vertical: DekapSpace.s1),
-      child: ListTile(
-        onTap: () => openEmergencyDialer(context, ref),
-        leading: Icon(Icons.call_rounded, color: c.error),
-        title: const Text('Keadaan darurat? Telepon $emergencyNumber'),
-        subtitle: const Text('Atau langsung ke rumah sakit terdekat'),
-        trailing: const Icon(DekapIcons.caretRight),
-      ),
+      child: FocusRing(
+          radius: DekapComponentSize.cardRadius,
+          child: ListTile(
+            onTap: () => openEmergencyDialer(context, ref),
+            leading: Icon(Icons.call_rounded, color: c.error),
+            title: const Text('Keadaan darurat? Telepon $emergencyNumber'),
+            subtitle: const Text('Atau langsung ke rumah sakit terdekat'),
+            trailing: const Icon(DekapIcons.caretRight),
+          )),
     );
   }
 }

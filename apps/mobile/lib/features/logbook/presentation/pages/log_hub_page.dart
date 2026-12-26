@@ -15,6 +15,7 @@ class LogHubPage extends StatelessWidget {
     return Scaffold(
       body: DekapBackdrop(
         intensity: 0.6,
+        calm: true,
         child: SafeArea(
           bottom: false,
           child: ListView(

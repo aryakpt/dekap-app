@@ -36,11 +36,15 @@
   - Selesai bila: semua contoh Given/When/Then PRD 4.3 untuk F-09, F-14 (FIFO), F-22, dan F-23 (sisa target) lulus test; timer tetap benar setelah aplikasi ditutup; gagal simpan tidak menghilangkan timer atau membuat catatan ganda; catatan bayi kembar terpisah per bayi; semua layar muat di 320dp dengan huruf 2x.
   - Belum termasuk: notifikasi (F-05, F-11, F-14, F-23), tombol panggil kontak darurat (F-09), target gerakan janin yang bisa diatur.
   - [VALIDASI MEDIS]: batas 10 gerakan/2 jam, pola 5-1-1, batas simpan ASIP segar dan cair, warna tinja yang perlu diperiksa, isi daftar persiapan hamil, dan peringatan kontraksi sebelum 37 minggu (tanda "Perlu perhatian" muncul bila ada 2 kontraksi berjarak paling lama 1 jam dalam 24 jam terakhir).
+- [x] T6b — Perbaikan audit anti-slop: kontrol bisa dipakai dengan keyboard, sumber anjuran kesehatan, latar lebih tenang, `docs/DESIGN.md`. Branch `fix/anti-slop-audit`.
+  - Tab Grafik dan Jadwal disembunyikan sampai T11 dan T10 selesai.
+  - Sakelar izin analytics disembunyikan sampai ada data yang dikirim. Saat fitur itu dibuat, minta izin ulang ke semua pengguna.
+  - [VALIDASI MEDIS]: isi dan sumber anjuran di Beranda, layar prematur, dan stok ASI perah.
 - [ ] T7 — HPL dari USG, koreksi manual, dan riwayat perubahan (F-07); batas usia koreksi 24 bulan (F-19).
 - [ ] T8 — Kehamilan berakhir, mode Pemulihan, Kenangan, batalkan ganti fase 7 hari, selesai menyusui (F-24, PRD 6.1–6.2).
 - [ ] T9 — Profil per bayi kembar (F-02, PRD 6.3).
-- [ ] T10 — Jadwal dan pengingat (F-05, F-11, F-14, F-18, F-23). Butuh izin paket notifikasi.
-- [ ] T11 — Kurva WHO dan Fenton (F-16, F-20). Butuh kejelasan lisensi data.
+- [ ] T10 — Jadwal dan pengingat (F-05, F-11, F-14, F-18, F-23). Paket notifikasi sudah diizinkan. Tampilkan lagi tab Jadwal.
+- [ ] T11 — Kurva WHO dan Fenton (F-16, F-20). Butuh izin tertulis untuk pemakaian komersial. Tampilkan lagi tab Grafik.
 - [ ] T12 — Info janin mingguan dan milestone (F-08, F-17, F-21). Butuh sumber isi dari tenaga medis.
-- [ ] T13 — Ekspor PDF (F-25). Butuh izin paket PDF.
+- [ ] T13 — Ekspor PDF (F-25). Paket PDF sudah diizinkan.
 - [ ] T14 — Hapus semua data di HP (bagian lokal F-27).

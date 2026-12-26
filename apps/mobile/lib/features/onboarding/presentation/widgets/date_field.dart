@@ -32,25 +32,27 @@ class DateField extends FormField<DateTime> {
               onChanged(picked);
             }
 
-            return InkWell(
-              onTap: pick,
-              borderRadius: const BorderRadius.all(
-                  Radius.circular(DekapComponentSize.inputRadius)),
-              child: InputDecorator(
-                isEmpty: field.value == null,
-                decoration: InputDecoration(
-                  labelText: label,
-                  hintText: 'Pilih tanggal',
-                  floatingLabelBehavior: FloatingLabelBehavior.always,
-                  helperText: helper,
-                  errorText: field.errorText,
-                  suffixIcon: const Icon(Icons.calendar_today_outlined),
-                ),
-                child: field.value == null
-                    ? null
-                    : Text(formatTanggal(field.value!)),
-              ),
-            );
+            return FocusRing(
+                radius: DekapComponentSize.inputRadius,
+                child: InkWell(
+                  onTap: pick,
+                  borderRadius: const BorderRadius.all(
+                      Radius.circular(DekapComponentSize.inputRadius)),
+                  child: InputDecorator(
+                    isEmpty: field.value == null,
+                    decoration: InputDecoration(
+                      labelText: label,
+                      hintText: 'Pilih tanggal',
+                      floatingLabelBehavior: FloatingLabelBehavior.always,
+                      helperText: helper,
+                      errorText: field.errorText,
+                      suffixIcon: const Icon(Icons.calendar_today_outlined),
+                    ),
+                    child: field.value == null
+                        ? null
+                        : Text(formatTanggal(field.value!)),
+                  ),
+                ));
           },
         );
 }

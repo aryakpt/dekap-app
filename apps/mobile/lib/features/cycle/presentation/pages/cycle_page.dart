@@ -35,6 +35,7 @@ class CyclePage extends ConsumerWidget {
     return Scaffold(
       body: DekapBackdrop(
         intensity: 0.6,
+        calm: true,
         child: SafeArea(
           bottom: false,
           child: ListView(
@@ -129,7 +130,8 @@ class _SummaryCard extends StatelessWidget {
           ],
           if (forecast.needsMoreCycles) ...[
             const SizedBox(height: DekapSpace.s3),
-            Text('Akurasi meningkat setelah 3 siklus tercatat.',
+            Text(
+                'Perkiraan mengikuti siklusmu setelah beberapa siklus tercatat.',
                 style: DekapType.caption.copyWith(color: c.foregroundSubtle)),
           ],
         ],
@@ -161,7 +163,8 @@ class _History extends StatelessWidget {
       child: Column(
         children: [
           for (var i = periods.length - 1; i >= 0; i--)
-            ListTile(
+            FocusRing(
+                child: ListTile(
               onTap: () => onTap(periods[i]),
               title: Text(formatTanggal(periods[i].start)),
               subtitle: Text([
@@ -173,7 +176,7 @@ class _History extends StatelessWidget {
                   'siklus ${daysBetween(periods[i].start, periods[i + 1].start)} hari',
               ].join(' · ')),
               trailing: const Icon(DekapIcons.caretRight),
-            ),
+            )),
         ],
       ),
     );

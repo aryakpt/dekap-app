@@ -1,4 +1,3 @@
-import 'package:dekap/design_system/design_system.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
@@ -15,7 +14,6 @@ import 'package:dekap/features/logbook/presentation/pages/log_form_page.dart';
 import 'package:dekap/features/logbook/presentation/pages/log_hub_page.dart';
 import 'package:dekap/features/logbook/presentation/pages/log_kind_page.dart';
 import 'package:dekap/features/onboarding/domain/entities/onboarding_profile.dart';
-import 'package:dekap/features/placeholder/presentation/pages/coming_soon_page.dart';
 import 'package:dekap/features/profile/presentation/pages/choose_phase_page.dart';
 import 'package:dekap/features/profile/presentation/pages/edit_phase_page.dart';
 import 'package:dekap/features/profile/presentation/pages/profile_page.dart';
@@ -69,19 +67,6 @@ final routerProvider = Provider<GoRouter>((ref) {
           ]),
           StatefulShellBranch(routes: [
             GoRoute(
-              path: Routes.charts,
-              builder: (_, __) => ComingSoonPage(
-                title: 'Grafik',
-                icon: DekapIcons.chartLineUpFill,
-                tint: (d) => d.sage,
-                emptyTitle: 'Grafik belum tersedia',
-                emptyMessage:
-                    'Fitur ini masih kami siapkan. Catatanmu tetap tersimpan dan bisa dilihat di tab Catat.',
-              ),
-            ),
-          ]),
-          StatefulShellBranch(routes: [
-            GoRoute(
               path: Routes.log,
               builder: (_, __) => Consumer(
                 builder: (_, ref, __) =>
@@ -89,19 +74,6 @@ final routerProvider = Provider<GoRouter>((ref) {
                   Phase.promil => const CyclePage(),
                   final phase => LogHubPage(phase: phase ?? Phase.hamil),
                 },
-              ),
-            ),
-          ]),
-          StatefulShellBranch(routes: [
-            GoRoute(
-              path: Routes.schedule,
-              builder: (_, __) => ComingSoonPage(
-                title: 'Jadwal',
-                icon: DekapIcons.calendarHeartFill,
-                tint: (d) => d.peach,
-                emptyTitle: 'Jadwal belum tersedia',
-                emptyMessage:
-                    'Fitur ini masih kami siapkan. Untuk sekarang, simpan tanggal kontrol dan imunisasi di buku KIA atau kalender HP.',
               ),
             ),
           ]),

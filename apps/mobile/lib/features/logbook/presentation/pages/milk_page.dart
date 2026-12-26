@@ -54,7 +54,7 @@ class MilkPage extends ConsumerWidget {
             text: 'Batas simpan bawaan: suhu ruang 4 jam, kulkas 4 hari, '
                 'freezer 6 bulan. ASI yang sudah dicairkan: 24 jam di kulkas '
                 'atau 2 jam di suhu ruang, dan jangan dibekukan lagi. Ikuti '
-                'anjuran dokter untuk bayi prematur.'),
+                'anjuran dokter untuk bayi prematur. Sumber: CDC.'),
       ],
     );
   }

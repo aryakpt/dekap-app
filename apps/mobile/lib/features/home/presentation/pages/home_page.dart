@@ -108,23 +108,14 @@ class HomePage extends ConsumerWidget {
                       date: selected,
                       today: today)),
               const SizedBox(height: DekapSpace.s8),
-              const _SectionTitle('Untukmu hari ini'),
+              const _SectionTitle('Yang perlu diingat'),
               const SizedBox(height: DekapSpace.s3),
-              SingleChildScrollView(
-                scrollDirection: Axis.horizontal,
+              Padding(
                 padding: const EdgeInsets.symmetric(horizontal: DekapSpace.s5),
-                child: IntrinsicHeight(
-                  child: Row(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: [
-                      for (final (i, card)
-                          in _insights(context, profile).indexed) ...[
-                        if (i > 0) const SizedBox(width: DekapSpace.s3),
-                        FadeSlideIn(order: i + 2, child: card),
-                      ],
-                    ],
-                  ),
-                ),
+                child: FadeSlideIn(
+                    order: 2,
+                    child:
+                        InsightSection(insights: _insights(context, profile))),
               ),
               const SizedBox(height: DekapSpace.s8),
               const _SectionTitle('Catat cepat'),
@@ -165,70 +156,77 @@ class HomePage extends ConsumerWidget {
         };
   }
 
-  List<Widget> _insights(BuildContext context, OnboardingProfile profile) {
+  List<Insight> _insights(BuildContext context, OnboardingProfile profile) {
     final d = context.dekapDecor;
-    return switch (profile.phase) {
-      Phase.promil => [
-          InsightCard(
+    switch (profile.phase) {
+      case Phase.promil:
+        return [
+          Insight(
               tint: d.peach,
               icon: Icons.medication_rounded,
               title: 'Asam folat',
-              body: 'Minum 400 mcg setiap hari sejak program hamil.'),
-          InsightCard(
-              tint: d.sage,
-              icon: Icons.bedtime_rounded,
-              title: 'Tidur cukup',
-              body: 'Pola tidur teratur membantu siklus lebih stabil.'),
-          InsightCard(
+              body: 'Minum 400 mcg setiap hari sejak program hamil sampai usia '
+                  'kehamilan 12 minggu.',
+              source: 'WHO'),
+          Insight(
               tint: d.clay,
               icon: Icons.event_available_rounded,
-              title: 'Catat rutin',
-              body: 'Perkiraan membaik setelah 3 siklus tercatat.'),
-        ],
-      Phase.hamil => [
-          InsightCard(
+              title: 'Catat haid',
+              body: 'Perkiraan mengikuti siklusmu setelah beberapa siklus '
+                  'tercatat.'),
+        ];
+      case Phase.hamil:
+        return [
+          Insight(
               tint: d.peach,
               icon: Icons.local_hospital_rounded,
               title: 'Kontrol kehamilan',
-              body: 'Minimal 6 kali selama hamil sesuai anjuran Kemenkes.'),
-          InsightCard(
-              tint: d.sage,
-              icon: Icons.water_drop_rounded,
-              title: 'Cukup minum',
-              body: 'Air putih membantu mengurangi pusing dan sembelit.'),
-          InsightCard(
+              body: 'Minimal 6 kali: 1 kali di trimester pertama, 2 kali di '
+                  'trimester kedua, dan 3 kali di trimester ketiga.',
+              source: 'Kemenkes RI'),
+          Insight(
               tint: d.clay,
               icon: Icons.menu_book_rounded,
               title: 'Buku KIA',
-              body: 'Bawa setiap kali kontrol agar catatan lengkap.'),
-        ],
-      Phase.melahirkan => [
-          if (profile.baby!.isPremature)
-            InsightCard(
+              body: 'Bawa saat kontrol supaya hasil pemeriksaan tercatat di '
+                  'satu tempat.'),
+        ];
+      case Phase.melahirkan:
+        final premature = profile.baby!.isPremature;
+        return [
+          if (premature) ...[
+            Insight(
                 tint: d.clay,
                 icon: Icons.cake_rounded,
                 title: 'Apa itu usia koreksi?',
                 body: 'Usia yang dihitung dari perkiraan lahir, bukan dari '
-                    'tanggal lahir. Dipakai untuk menilai perkembangan.'),
-          InsightCard(
-              tint: d.sage,
-              icon: Icons.favorite_rounded,
-              title: 'Dekapan kulit',
-              body:
-                  'Kontak kulit ke kulit menenangkan dan menghangatkan bayi.'),
-          InsightCard(
+                    'tanggal lahir. Dipakai untuk menilai perkembangan sampai '
+                    'usia 2 tahun.',
+                source: 'American Academy of Pediatrics'),
+            Insight(
+                tint: d.sage,
+                icon: Icons.favorite_rounded,
+                title: 'Metode kanguru',
+                body: 'Kontak kulit ke kulit membantu bayi prematur tetap '
+                    'hangat.',
+                source: 'WHO'),
+          ],
+          Insight(
               tint: d.peach,
               icon: Icons.vaccines_rounded,
               title: 'Imunisasi',
-              body:
-                  'Ikuti jadwal dokter anak. Bayi prematur memakai usia sejak lahir.'),
-          InsightCard(
+              body: premature
+                  ? 'Jadwal bayi prematur memakai usia sejak lahir. Tanyakan '
+                      'tanggalnya ke dokter anak.'
+                  : 'Ikuti jadwal dari dokter anak atau posyandu.',
+              source: premature ? 'Canadian Paediatric Society' : null),
+          Insight(
               tint: d.clay,
               icon: Icons.self_improvement_rounded,
               title: 'Jaga dirimu',
               body: 'Istirahat saat bayi tidur. Minta bantuan itu wajar.'),
-        ],
-    };
+        ];
+    }
   }
 
   List<Widget> _quickActions(
@@ -239,27 +237,42 @@ class HomePage extends ConsumerWidget {
     bool attention(LogKind kind) =>
         needsCare(kind, ref.watch(kindLogsProvider(kind)),
             now: now, weeks: ref.watch(gestationalWeeksProvider));
+    String latest(LogKind kind) {
+      final logs = ref.watch(kindLogsProvider(kind));
+      if (logs.isEmpty) return 'Belum ada catatan';
+      final ago = formatLalu(logs.first.at, now);
+      return ago[0].toUpperCase() + ago.substring(1);
+    }
+
     return switch (phase) {
       Phase.promil => [
           QuickActionTile(
               tint: d.clay,
               icon: Icons.water_drop_rounded,
               label: 'Haid',
+              detail: switch (ref.watch(cycleForecastProvider)) {
+                final f? =>
+                  'Mulai ${formatTanggalPendek(f.periods.last.start)}',
+                null => 'Belum ada catatan',
+              },
               onTap: () => context.push(Routes.periodForm)),
           QuickActionTile(
               tint: d.peach,
               icon: Icons.thermostat_rounded,
               label: 'Suhu basal',
+              detail: latest(LogKind.temperature),
               onTap: open(LogKind.temperature)),
           QuickActionTile(
               tint: d.sage,
               icon: Icons.medication_rounded,
               label: 'Asam folat',
+              detail: latest(LogKind.supplement),
               onTap: open(LogKind.supplement)),
           QuickActionTile(
               tint: d.clay,
               icon: Icons.mood_rounded,
               label: 'Gejala',
+              detail: latest(LogKind.symptom),
               onTap: open(LogKind.symptom)),
         ],
       Phase.hamil => [
@@ -268,17 +281,20 @@ class HomePage extends ConsumerWidget {
               icon: Icons.touch_app_rounded,
               label: 'Gerakan janin',
               attention: attention(LogKind.kick),
+              detail: latest(LogKind.kick),
               onTap: open(LogKind.kick)),
           QuickActionTile(
               tint: d.clay,
               icon: Icons.timer_rounded,
               label: 'Kontraksi',
               attention: attention(LogKind.contraction),
+              detail: latest(LogKind.contraction),
               onTap: open(LogKind.contraction)),
           QuickActionTile(
               tint: d.sage,
               icon: Icons.medication_rounded,
               label: 'Vitamin',
+              detail: latest(LogKind.supplement),
               onTap: open(LogKind.supplement)),
         ],
       Phase.melahirkan => [
@@ -286,22 +302,26 @@ class HomePage extends ConsumerWidget {
               tint: d.clay,
               icon: logIcon(LogKind.nursing),
               label: 'Menyusui',
+              detail: latest(LogKind.nursing),
               onTap: open(LogKind.nursing)),
           QuickActionTile(
               tint: d.sage,
               icon: Icons.favorite_rounded,
               label: 'Metode kanguru',
+              detail: latest(LogKind.kmc),
               onTap: open(LogKind.kmc)),
           QuickActionTile(
               tint: d.peach,
               icon: Icons.baby_changing_station_rounded,
               label: 'Popok',
               attention: attention(LogKind.diaper),
+              detail: latest(LogKind.diaper),
               onTap: open(LogKind.diaper)),
           QuickActionTile(
               tint: d.sage,
               icon: Icons.monitor_weight_rounded,
               label: 'Berat',
+              detail: latest(LogKind.growth),
               onTap: open(LogKind.growth)),
         ],
     };

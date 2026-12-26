@@ -40,11 +40,13 @@ Future<void> _pumpOnboarded(WidgetTester tester) async {
 }
 
 void main() {
-  testWidgets('bottom navigation menampilkan lima tab', (tester) async {
+  testWidgets('bottom navigation hanya menampilkan tab yang sudah berisi',
+      (tester) async {
     await _pumpOnboarded(tester);
     expect(find.byType(DekapNavBar), findsOneWidget);
-    for (final label in ['Beranda', 'Catat', 'Grafik', 'Jadwal', 'Profil']) {
-      expect(find.byTooltip(label), findsOneWidget);
+    expect(AppShell.items.map((i) => i.label), ['Beranda', 'Catat', 'Profil']);
+    for (final item in AppShell.items) {
+      expect(find.byTooltip(item.label), findsOneWidget);
     }
   });
 
@@ -58,9 +60,9 @@ void main() {
     final offset = tester.state<ScrollableState>(scrollable).position.pixels;
     expect(offset, greaterThan(0));
 
-    await tester.tap(find.byTooltip('Grafik'));
+    await tester.tap(find.byTooltip('Profil'));
     await tester.pumpAndSettle();
-    expect(find.text('Grafik belum tersedia'), findsOneWidget);
+    expect(find.text('Fase saat ini'), findsOneWidget);
 
     await tester.tap(find.byTooltip('Beranda'));
     await tester.pumpAndSettle();
@@ -74,8 +76,8 @@ void main() {
 
   testWidgets('tombol tengah yang menonjol membuka Catat', (tester) async {
     await _pumpOnboarded(tester);
-    expect(AppShell.items[2].label, 'Catat');
-    expect(AppShell.items[2].emphasized, isTrue);
+    expect(AppShell.items[1].label, 'Catat');
+    expect(AppShell.items[1].emphasized, isTrue);
     final button = tester.getRect(find.byTooltip('Catat'));
     await tester.tapAt(button.topCenter + const Offset(0, 8));
     await tester.pumpAndSettle();

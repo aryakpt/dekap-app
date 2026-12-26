@@ -88,23 +88,25 @@ class _HubTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) => DekapSurfaceCard(
         padding: const EdgeInsets.symmetric(vertical: DekapSpace.s1),
-        child: ListTile(
-          onTap: onTap,
-          leading:
-              IconBubble(icon: icon, tint: tint, size: DekapSize.controlMd),
-          title: Text(title),
-          subtitle: attention
-              ? Text.rich(TextSpan(children: [
-                  TextSpan(text: '$subtitle\n'),
-                  TextSpan(
-                      text: 'Perlu perhatian, buka untuk lihat anjuran',
-                      style: DekapType.label
-                          .copyWith(color: context.dekapColors.error)),
-                ]))
-              : Text(subtitle),
-          trailing: attention
-              ? Icon(Icons.error_rounded, color: context.dekapColors.error)
-              : const Icon(DekapIcons.caretRight),
-        ),
+        child: FocusRing(
+            radius: DekapComponentSize.cardRadius,
+            child: ListTile(
+              onTap: onTap,
+              leading:
+                  IconBubble(icon: icon, tint: tint, size: DekapSize.controlMd),
+              title: Text(title),
+              subtitle: attention
+                  ? Text.rich(TextSpan(children: [
+                      TextSpan(text: '$subtitle\n'),
+                      TextSpan(
+                          text: 'Perlu perhatian, buka untuk lihat anjuran',
+                          style: DekapType.label
+                              .copyWith(color: context.dekapColors.error)),
+                    ]))
+                  : Text(subtitle),
+              trailing: attention
+                  ? Icon(Icons.error_rounded, color: context.dekapColors.error)
+                  : const Icon(DekapIcons.caretRight),
+            )),
       );
 }

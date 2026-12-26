@@ -77,7 +77,8 @@ class _PeriodFormPageState extends ConsumerState<PeriodFormPage> {
                       onChanged: (d) => setState(() => _start = d),
                     ),
                     const SizedBox(height: DekapSpace.s2),
-                    SwitchListTile(
+                    FocusRing(
+                        child: SwitchListTile(
                       key: const Key('period-finished'),
                       contentPadding: EdgeInsets.zero,
                       title: const Text('Haid sudah selesai'),
@@ -86,7 +87,7 @@ class _PeriodFormPageState extends ConsumerState<PeriodFormPage> {
                         _finished = v;
                         _dirty = true;
                       }),
-                    ),
+                    )),
                     if (_finished) ...[
                       const SizedBox(height: DekapSpace.s2),
                       DateField(

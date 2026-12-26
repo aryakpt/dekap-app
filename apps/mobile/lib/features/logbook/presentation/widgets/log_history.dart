@@ -87,7 +87,7 @@ class _LogTile extends ConsumerWidget {
     final detail = gap == null
         ? logDetail(entry)
         : 'jarak ${formatDurasi(gap!)} dari sebelumnya';
-    return DekapSurfaceCard(
+    final card = DekapSurfaceCard(
       padding: EdgeInsets.zero,
       child: ListTile(
         onTap: editable
@@ -108,6 +108,8 @@ class _LogTile extends ConsumerWidget {
               ),
       ),
     );
+    if (!editable) return card;
+    return FocusRing(radius: DekapComponentSize.cardRadius, child: card);
   }
 }
 

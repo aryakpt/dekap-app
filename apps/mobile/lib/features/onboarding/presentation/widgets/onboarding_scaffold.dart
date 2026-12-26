@@ -45,6 +45,7 @@ class OnboardingScaffold extends StatelessWidget {
       ),
       body: DekapBackdrop(
         intensity: 0.7,
+        calm: true,
         child: SafeArea(
           child: Column(
             children: [

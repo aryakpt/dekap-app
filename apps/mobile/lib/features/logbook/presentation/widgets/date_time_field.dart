@@ -57,20 +57,22 @@ class DateTimeField extends FormField<DateTime> {
             Widget box(String key, String label, String text, IconData icon,
                     VoidCallback onTap,
                     {String? error}) =>
-                InkWell(
-                  key: Key(key),
-                  onTap: onTap,
-                  borderRadius: const BorderRadius.all(
-                      Radius.circular(DekapComponentSize.inputRadius)),
-                  child: InputDecorator(
-                    decoration: InputDecoration(
-                        labelText: label,
-                        errorText: error,
-                        errorMaxLines: 3,
-                        suffixIcon: Icon(icon)),
-                    child: Text(text),
-                  ),
-                );
+                FocusRing(
+                    radius: DekapComponentSize.inputRadius,
+                    child: InkWell(
+                      key: Key(key),
+                      onTap: onTap,
+                      borderRadius: const BorderRadius.all(
+                          Radius.circular(DekapComponentSize.inputRadius)),
+                      child: InputDecorator(
+                        decoration: InputDecoration(
+                            labelText: label,
+                            errorText: error,
+                            errorMaxLines: 3,
+                            suffixIcon: Icon(icon)),
+                        child: Text(text),
+                      ),
+                    ));
 
             return Column(
               children: [

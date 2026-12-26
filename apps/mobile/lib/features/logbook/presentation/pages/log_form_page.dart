@@ -207,12 +207,13 @@ class _LogFormPageState extends ConsumerState<LogFormPage> {
             _number('duration', 'Lama', 'menit', _third,
                 min: 1, max: 180, helper: 'Opsional'),
             if (widget.editing == null) ...[
-              SwitchListTile(
+              FocusRing(
+                  child: SwitchListTile(
                 contentPadding: EdgeInsets.zero,
                 title: const Text('Simpan sebagai stok ASI perah'),
                 value: _storeMilk,
                 onChanged: (v) => _change(() => _storeMilk = v),
-              ),
+              )),
               if (_storeMilk) _locationChoice(),
             ],
           ],

@@ -169,37 +169,40 @@ class _DayCell extends StatelessWidget {
       ].join(', '),
       excludeSemantics: true,
       onTap: onTap,
-      child: InkResponse(
-        onTap: onTap,
-        radius: DekapSize.controlSm / 2,
-        child: SizedBox(
-          height: DekapSize.touchMin,
-          child: Center(
-            child: Container(
-              width: DekapSize.controlSm,
-              height: DekapSize.controlSm,
-              alignment: Alignment.center,
-              decoration: selected
-                  ? _markDecoration(context, mark).copyWith(
-                      border: Border.all(
-                          color: c.foreground, width: DekapBorderWidth.thick))
-                  : _markDecoration(context, mark),
-              child: FittedBox(
-                fit: BoxFit.scaleDown,
-                child: Text(
-                  '${date.day}',
-                  style: (isToday ? DekapType.bodyStrong : DekapType.bodySm)
-                      .copyWith(
-                    color: color,
-                    decoration: isToday ? TextDecoration.underline : null,
-                    decorationColor: color,
+      child: FocusRing(
+          circle: true,
+          child: InkResponse(
+            onTap: onTap,
+            radius: DekapSize.controlSm / 2,
+            child: SizedBox(
+              height: DekapSize.touchMin,
+              child: Center(
+                child: Container(
+                  width: DekapSize.controlSm,
+                  height: DekapSize.controlSm,
+                  alignment: Alignment.center,
+                  decoration: selected
+                      ? _markDecoration(context, mark).copyWith(
+                          border: Border.all(
+                              color: c.foreground,
+                              width: DekapBorderWidth.thick))
+                      : _markDecoration(context, mark),
+                  child: FittedBox(
+                    fit: BoxFit.scaleDown,
+                    child: Text(
+                      '${date.day}',
+                      style: (isToday ? DekapType.bodyStrong : DekapType.bodySm)
+                          .copyWith(
+                        color: color,
+                        decoration: isToday ? TextDecoration.underline : null,
+                        decorationColor: color,
+                      ),
+                    ),
                   ),
                 ),
               ),
             ),
-          ),
-        ),
-      ),
+          )),
     );
   }
 }

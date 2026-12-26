@@ -3,10 +3,14 @@ import 'package:dekap/design_system/dekap_theme.dart';
 import 'package:material_ui/material_ui.dart';
 
 class DekapBackdrop extends StatelessWidget {
-  const DekapBackdrop({super.key, required this.child, this.intensity = 1});
+  const DekapBackdrop(
+      {super.key, required this.child, this.intensity = 1, this.calm = false});
 
   final Widget child;
   final double intensity;
+
+  /// Tanpa ranting dan bulatan samping, untuk layar yang banyak dibaca.
+  final bool calm;
 
   @override
   Widget build(BuildContext context) {
@@ -35,19 +39,22 @@ class DekapBackdrop extends StatelessWidget {
             top: -size.width * 0.25,
             right: -size.width * 0.2,
             opacity: 0.55 * intensity),
-        _Blob(
-            color: d.blobs[1],
-            diameter: size.width * 0.55,
-            top: size.height * 0.12,
-            left: -size.width * 0.3,
-            opacity: 0.6 * intensity),
-        _Blob(
-            color: d.blobs[2],
-            diameter: size.width * 0.5,
-            top: size.height * 0.32,
-            right: -size.width * 0.28,
-            opacity: 0.5 * intensity),
-        Positioned.fill(child: DekapOrnaments(decor: d, intensity: intensity)),
+        if (!calm) ...[
+          _Blob(
+              color: d.blobs[1],
+              diameter: size.width * 0.55,
+              top: size.height * 0.12,
+              left: -size.width * 0.3,
+              opacity: 0.6 * intensity),
+          _Blob(
+              color: d.blobs[2],
+              diameter: size.width * 0.5,
+              top: size.height * 0.32,
+              right: -size.width * 0.28,
+              opacity: 0.5 * intensity),
+        ],
+        Positioned.fill(
+            child: DekapOrnaments(decor: d, intensity: intensity, calm: calm)),
         Positioned.fill(child: child),
       ],
     );

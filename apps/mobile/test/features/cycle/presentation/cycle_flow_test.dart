@@ -80,8 +80,7 @@ void main() {
     expect(_day('21 Desember 2026, Ovulasi'), findsOneWidget);
     expect(_day('25 Desember 2026, hari ini'), findsOneWidget);
     expect(find.textContaining('bukan alat kontrasepsi'), findsOneWidget);
-    expect(find.textContaining('Akurasi meningkat setelah 3 siklus'),
-        findsOneWidget);
+    expect(find.textContaining('Perkiraan mengikuti siklusmu'), findsOneWidget);
 
     await _tap(tester, find.byTooltip('Bulan berikutnya'));
     expect(_day('5 Januari 2027, Perkiraan haid'), findsOneWidget);

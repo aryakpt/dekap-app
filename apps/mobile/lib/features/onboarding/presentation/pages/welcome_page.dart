@@ -44,11 +44,17 @@ class WelcomePage extends StatelessWidget {
                                     shape: BoxShape.circle,
                                     color: c.surface.withValues(alpha: 0.7)),
                               ),
-                              IconBubble(
-                                  icon: Icons.favorite_rounded,
-                                  tint: d.clay,
-                                  size: 112,
-                                  halo: true),
+                              Container(
+                                width: 144,
+                                height: 144,
+                                alignment: Alignment.center,
+                                decoration: BoxDecoration(
+                                    shape: BoxShape.circle, color: c.primary),
+                                child: DekapMark(
+                                    size: 112,
+                                    parent: c.onPrimary,
+                                    child: d.clay.background),
+                              ),
                               Positioned(
                                 left: 8,
                                 top: 24,
@@ -65,27 +71,19 @@ class WelcomePage extends StatelessWidget {
                                     tint: d.sage,
                                     size: 80),
                               ),
-                              Positioned(
-                                right: 36,
-                                top: 18,
-                                child: IconBubble(
-                                    icon: Icons.auto_awesome_rounded,
-                                    tint: d.peach,
-                                    size: 40),
-                              ),
                             ],
                           ),
                         ),
                         const SizedBox(height: DekapSpace.s8),
                         Text(
-                          'Untuk setiap langkah,\nsesuai waktunya',
+                          'Catatan dari program hamil sampai si kecil tumbuh',
                           textAlign: TextAlign.center,
                           style:
                               DekapType.display.copyWith(color: c.foreground),
                         ),
                         const SizedBox(height: DekapSpace.s3),
                         Text(
-                          'Dari program hamil, kehamilan, hingga tumbuh kembang si kecil, termasuk bayi prematur.',
+                          'Haid, kehamilan, menyusui, dan berat badan bayi di satu tempat. Bayi prematur dihitung dengan usia koreksi.',
                           textAlign: TextAlign.center,
                           style: DekapType.bodyLg
                               .copyWith(color: c.foregroundMuted),

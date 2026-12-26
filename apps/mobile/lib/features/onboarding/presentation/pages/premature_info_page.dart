@@ -54,7 +54,7 @@ class _PrematureInfoPageState extends ConsumerState<PrematureInfoPage> {
       hero: Align(
         alignment: Alignment.centerLeft,
         child: IconBubble(
-            icon: Icons.spa_rounded, tint: d.sage, size: 72, halo: true),
+            icon: Icons.child_care_rounded, tint: d.sage, size: 72, halo: true),
       ),
       title: 'Si kecil tumbuh sesuai waktunya',
       description:
@@ -69,7 +69,7 @@ class _PrematureInfoPageState extends ConsumerState<PrematureInfoPage> {
             children: [
               Expanded(
                 child: _Age(
-                    label: 'USIA KOREKSI',
+                    label: 'Usia koreksi',
                     value: today.isBefore(correctedFrom)
                         ? 'Mulai ${formatTanggal(correctedFrom)}'
                         : corrected.label,
@@ -83,7 +83,7 @@ class _PrematureInfoPageState extends ConsumerState<PrematureInfoPage> {
               const SizedBox(width: DekapSpace.s4),
               Expanded(
                   child: _Age(
-                      label: 'SEJAK LAHIR',
+                      label: 'Sejak lahir',
                       value: chrono.label,
                       color: c.foreground)),
             ],
@@ -96,7 +96,7 @@ class _PrematureInfoPageState extends ConsumerState<PrematureInfoPage> {
           title: 'Usia koreksi',
           body:
               'Usia sejak lahir dikurangi berapa minggu ia lahir lebih awal dari 40 minggu. '
-              'Perkembangan dinilai dengan usia ini sampai 2 tahun.',
+              'Perkembangan dinilai dengan usia ini sampai 2 tahun. Sumber: American Academy of Pediatrics.',
         ),
         _Explain(
           tint: d.peach,
@@ -104,13 +104,6 @@ class _PrematureInfoPageState extends ConsumerState<PrematureInfoPage> {
           title: 'Kurva pertumbuhan khusus',
           body:
               'Dokter menilai pertumbuhan bayi prematur dengan kurva khusus (Fenton), lalu kurva WHO saat cukup bulan. Grafiknya belum ada di Dekap; untuk sekarang, catat beratnya di tab Catat.',
-        ),
-        _Explain(
-          tint: d.sage,
-          icon: Icons.favorite_rounded,
-          title: 'Tanpa label "gagal"',
-          body:
-              'Kami menampilkan kemajuan, bukan perbandingan yang membuat cemas.',
         ),
         const DisclaimerBanner(),
       ],

@@ -51,6 +51,7 @@ class _StorageErrorPageState extends State<StorageErrorPage> {
   Widget build(BuildContext context) {
     return Scaffold(
       body: DekapBackdrop(
+        calm: true,
         child: SafeArea(
           child: Center(
             child: SingleChildScrollView(

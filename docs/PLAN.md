@@ -84,6 +84,8 @@
   - Selesai bila: catatan yang perlu perhatian tampil pertama di "Catat cepat" dan tandanya terlihat utuh di huruf 1x dan 2x; "Ubah perkiraan lahir" memakai tombol berlatar putih; ajakan berat lahir jadi satu baris ringkas; judul dan isi kartu dibaca terpisah oleh pembaca layar.
 - [x] T8h — Poles tampilan: latar krem, banner, dan kalender Beranda. Branch `feat/ui-polish`.
   - Selesai bila: latar terang memakai krem; angka utama di banner lebih besar dan tetap satu baris di huruf 2x; strip tanggal tanpa cincin dan ruang kosong; "Bayi sudah lahir" jadi baris ringkas; info di Beranda dalam satu kartu; kontras teks tetap minimal 4,5:1.
+- [x] T8i — Tanda perhatian untuk bayi kembar dan mode NICU. Branch `fix/twin-attention`.
+  - Selesai bila: warna tinja semua bayi diperiksa di Beranda, bukan hanya bayi yang dipilih; tandanya menyebut nama bayi untuk kembar; mengetuknya membuka catatan bayi itu; saat semua bayi di NICU, Popok tampil di Beranda selama warna tinjanya perlu dicek.
 - [ ] T11 — Kurva WHO dan Fenton (F-16, F-20). Butuh izin tertulis untuk pemakaian komersial; draf suratnya di [GROWTH_CHART_PERMISSION.md](GROWTH_CHART_PERMISSION.md). Tampilkan lagi tab Grafik.
 - [ ] T12 — Info janin mingguan dan milestone (F-08, F-17, F-21). Butuh sumber isi dari tenaga medis.
 - [ ] T15 — Pemeriksaan medis sebelum rilis. Semua butir [VALIDASI MEDIS] dikumpulkan di [MEDICAL_REVIEW.md](MEDICAL_REVIEW.md).

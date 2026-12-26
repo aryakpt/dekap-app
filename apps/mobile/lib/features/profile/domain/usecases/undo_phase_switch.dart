@@ -13,8 +13,21 @@ class UndoPhaseSwitch {
       throw StateError('Pergantian fase tidak bisa dibatalkan');
     }
     final updated = OnboardingProfile.withData(
-        consent: current.consent, data: undo.data, history: undo.history);
+        consent: current.consent,
+        data: _restored(current.data, undo.data),
+        history: undo.history);
     await _repository.saveProfile(updated);
     return updated;
   }
+
+  /// Fase yang sama berarti hanya sebagian bayi yang ditutup, jadi perubahan
+  /// data saudaranya sejak itu dipertahankan.
+  static PhaseData _restored(PhaseData now, PhaseData before) =>
+      now is BabyData && before is BabyData
+          ? now.withBabies([
+              for (final b in before.babies) now.babyOf(b.number) ?? b,
+              for (final b in now.babies)
+                if (before.babyOf(b.number) == null) b,
+            ])
+          : before;
 }

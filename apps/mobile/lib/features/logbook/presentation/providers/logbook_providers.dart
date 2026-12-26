@@ -51,8 +51,8 @@ class LogbookNotifier extends Notifier<List<LogEntry>> {
   }
 }
 
-final babyCountProvider = Provider<int>(
-    (ref) => ref.watch(savedProfileProvider)?.baby?.babyCount ?? 1);
+final babiesProvider = Provider<List<Baby>>((ref) =>
+    ref.watch(savedProfileProvider)?.baby?.babies ?? const [Baby(number: 1)]);
 
 final selectedBabyProvider =
     NotifierProvider<SelectedBabyNotifier, int>(SelectedBabyNotifier.new);
@@ -60,8 +60,9 @@ final selectedBabyProvider =
 class SelectedBabyNotifier extends Notifier<int> {
   @override
   int build() {
-    ref.watch(babyCountProvider);
-    return 1;
+    ref.watch(babiesProvider
+        .select((babies) => babies.map((b) => b.number).join(',')));
+    return ref.read(babiesProvider).first.number;
   }
 
   void select(int baby) => state = baby;
@@ -83,6 +84,9 @@ final activeLogsProvider = Provider<List<LogEntry>>((ref) {
     for (final e in entries)
       if (e.kind.phases.contains(data?.phase) &&
           (since == null || !e.at.isBefore(since)) &&
+          (e.baby == null ||
+              data is! BabyData ||
+              data.babyOf(e.baby!) != null) &&
           !memories.any((r) => belongsToRecord(e, r)))
         e
   ];
@@ -107,9 +111,11 @@ final latestWeightProvider = Provider<int?>((ref) {
       .cast<GrowthMeasurement>()) {
     if (g.weightGram != null) return g.weightGram;
   }
-  return ref.watch(selectedBabyProvider) == 1
-      ? ref.watch(savedProfileProvider)?.baby?.weightGram
-      : null;
+  return ref
+      .watch(savedProfileProvider)
+      ?.baby
+      ?.babyOf(ref.watch(selectedBabyProvider))
+      ?.weightGram;
 });
 
 final gestationalWeeksProvider = Provider<int?>((ref) {
@@ -167,7 +173,10 @@ class CareTargetsNotifier extends Notifier<Map<int, CareTargets>> {
     await _save({...state, baby: targets});
   }
 
-  Future<void> clear() => _save(const {});
+  Future<void> remove(Set<int> babies) => _save({
+        for (final MapEntry(:key, :value) in state.entries)
+          if (!babies.contains(key)) key: value
+      });
 
   Future<void> _save(Map<int, CareTargets> next) async {
     await ref.read(logbookRepositoryProvider).saveTargets(next);

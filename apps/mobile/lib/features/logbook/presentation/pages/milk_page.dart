@@ -167,8 +167,8 @@ class _BagCard extends ConsumerWidget {
       ),
     );
     if (choice == null || !context.mounted) return;
-    var baby = 1;
-    if (choice && ref.read(babyCountProvider) > 1) {
+    var baby = ref.read(babiesProvider).first.number;
+    if (choice && ref.read(babiesProvider).length > 1) {
       final picked = await _pickOneBaby(context, ref);
       if (picked == null || !context.mounted) return;
       baby = picked;
@@ -193,10 +193,10 @@ class _BagCard extends ConsumerWidget {
         builder: (context) => SimpleDialog(
           title: const Text('Diminum siapa?'),
           children: [
-            for (var i = 1; i <= ref.read(babyCountProvider); i++)
+            for (final baby in ref.read(babiesProvider))
               SimpleDialogOption(
-                  onPressed: () => Navigator.pop(context, i),
-                  child: Text('Bayi $i')),
+                  onPressed: () => Navigator.pop(context, baby.number),
+                  child: Text(baby.label)),
           ],
         ),
       );

@@ -199,17 +199,30 @@ class _UndoCardState extends ConsumerState<_UndoCard> {
 
   String get _previous => widget.undo.data.phase.label;
 
+  /// Kosong bila yang dibatalkan adalah pergantian fase.
+  String get _closedBabies => switch ((widget.current, widget.undo.data)) {
+        (final BabyData now, final BabyData before) =>
+          babyNames(before.babies.where((b) => now.babyOf(b.number) == null)),
+        _ => '',
+      };
+
   Future<void> _undo() async {
     final current = widget.current;
+    final babies = _closedBabies;
     final ok = await confirmAction(
       context,
-      title: 'Kembali ke fase $_previous?',
-      body: current is RecoveryData
-          ? 'Info fase $_previous akan tampil lagi di Beranda. Tanggal dan '
-              'catatan pribadi yang kamu isi saat menutupnya akan dihapus.'
-          : 'Data fase ${current.phase.label} yang baru kamu isi akan dihapus. '
-              'Catatan harian tetap tersimpan.',
-      confirm: 'Ya, kembali',
+      title: babies.isEmpty
+          ? 'Kembali ke fase $_previous?'
+          : 'Kembalikan catatan $babies?',
+      body: babies.isNotEmpty
+          ? 'Catatan $babies akan tampil lagi di Beranda. Tanggal dan catatan '
+              'pribadi yang kamu isi saat menutupnya akan dihapus.'
+          : current is RecoveryData
+              ? 'Info fase $_previous akan tampil lagi di Beranda. Tanggal dan '
+                  'catatan pribadi yang kamu isi saat menutupnya akan dihapus.'
+              : 'Data fase ${current.phase.label} yang baru kamu isi akan dihapus. '
+                  'Catatan harian tetap tersimpan.',
+      confirm: babies.isEmpty ? 'Ya, kembali' : 'Ya, kembalikan',
     );
     if (!ok || !mounted) return;
     setState(() => _saving = true);
@@ -223,14 +236,20 @@ class _UndoCardState extends ConsumerState<_UndoCard> {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             Text(
-                'Salah ganti fase? Kamu bisa kembali ke $_previous sampai '
-                '${formatTanggal(widget.undo.lastDay)}.',
+                _closedBabies.isEmpty
+                    ? 'Salah ganti fase? Kamu bisa kembali ke $_previous sampai '
+                        '${formatTanggal(widget.undo.lastDay)}.'
+                    : 'Salah menutup catatan $_closedBabies? Kamu bisa '
+                        'mengembalikannya sampai '
+                        '${formatTanggal(widget.undo.lastDay)}.',
                 style: DekapType.bodySm
                     .copyWith(color: context.dekapColors.foreground)),
             const SizedBox(height: DekapSpace.s3),
             OutlinedButton(
                 onPressed: _saving ? null : _undo,
-                child: Text('Kembali ke $_previous')),
+                child: Text(_closedBabies.isEmpty
+                    ? 'Kembali ke $_previous'
+                    : 'Kembalikan catatan $_closedBabies')),
           ],
         ),
       );

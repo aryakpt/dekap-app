@@ -23,6 +23,8 @@ class EndPhasePage extends ConsumerStatefulWidget {
 class _EndPhasePageState extends ConsumerState<EndPhasePage> {
   final _note = TextEditingController();
   late final PhaseData? _origin = ref.read(savedProfileProvider)?.data;
+  final _closed = <int>{};
+  bool _missingChoice = false;
   DateTime? _date;
   bool _saving = false;
   bool _dirty = false;
@@ -36,36 +38,56 @@ class _EndPhasePageState extends ConsumerState<EndPhasePage> {
   @override
   Widget build(BuildContext context) {
     final origin = _origin;
-    final (title, started, babies) = switch (origin) {
+    final (title, started) = switch (origin) {
       PregnancyData(:final earliestStart) => (
           'Kehamilan berakhir',
-          earliestStart,
-          1
+          earliestStart
         ),
-      BabyData(:final birthDate, :final babyCount) => (
-          'Kami kehilangan bayi kami',
-          birthDate,
-          babyCount
-        ),
-      _ => ('', null, 1),
+      BabyData(:final birthDate) => ('Kami kehilangan bayi kami', birthDate),
+      _ => ('', null),
     };
     if (started == null) return const Scaffold();
+    final babies = _twins;
     return UnsavedGuard(
       dirty: _dirty && !_saving,
       child: OnboardingScaffold(
         title: title,
-        description: 'Kami turut berduka. Setelah ini, info kehamilan dan bayi '
-            'tidak tampil lagi di Beranda. Semua catatanmu tetap tersimpan di '
-            'Kenangan, di halaman Profil.',
+        description: 'Kami turut berduka. $_explanation',
         primaryLabel: 'Simpan ke Kenangan',
         onPrimary: _saving ? null : _submit,
         children: [
-          if (babies > 1) ...[
-            Text(
-                'Ini menutup catatan semua bayi. Dekap belum bisa menutup '
-                'catatan satu bayi saja.',
-                style: DekapType.body
-                    .copyWith(color: context.dekapColors.foreground)),
+          if (babies.isNotEmpty) ...[
+            Text('Catatan siapa yang dipindahkan ke Kenangan?',
+                style: DekapType.label
+                    .copyWith(color: context.dekapColors.inputLabel)),
+            const SizedBox(height: DekapSpace.s2),
+            Wrap(
+              spacing: DekapSpace.s2,
+              runSpacing: DekapSpace.s2,
+              children: [
+                for (final baby in babies)
+                  FilterChip(
+                    label: Text(baby.label),
+                    selected: _closed.contains(baby.number),
+                    onSelected: (on) => setState(() {
+                      on
+                          ? _closed.add(baby.number)
+                          : _closed.remove(baby.number);
+                      _missingChoice = false;
+                      _dirty = true;
+                    }),
+                  ),
+              ],
+            ),
+            if (_missingChoice) ...[
+              const SizedBox(height: DekapSpace.s2),
+              Semantics(
+                liveRegion: true,
+                child: Text('Pilih dulu bayinya.',
+                    style: DekapType.bodySm
+                        .copyWith(color: context.dekapColors.error)),
+              ),
+            ],
             const SizedBox(height: DekapSpace.s5),
           ],
           DateField(
@@ -103,13 +125,40 @@ class _EndPhasePageState extends ConsumerState<EndPhasePage> {
     );
   }
 
+  List<Baby> get _twins => switch (_origin) {
+        BabyData(:final babies) when babies.length > 1 => babies,
+        _ => const [],
+      };
+
+  String get _explanation {
+    final siblings = _twins.where((b) => !_closed.contains(b.number));
+    if (siblings.isEmpty) {
+      return 'Setelah ini, info kehamilan dan bayi tidak tampil lagi di '
+          'Beranda. Semua catatanmu tetap tersimpan di Kenangan, di halaman '
+          'Profil.';
+    }
+    if (_closed.isEmpty) {
+      return 'Catatan bayi yang kamu pilih akan tersimpan di Kenangan, di '
+          'halaman Profil.';
+    }
+    final closed = _twins.where((b) => _closed.contains(b.number));
+    return 'Setelah ini, catatan ${babyNames(closed)} tersimpan di Kenangan, '
+        'di halaman Profil. Catatan ${babyNames(siblings)} tetap ada di '
+        'Beranda.';
+  }
+
   Future<void> _submit() async {
+    if (_twins.isNotEmpty && _closed.isEmpty) {
+      setState(() => _missingChoice = true);
+      return;
+    }
     setState(() => _saving = true);
     final saved = await trySave(
         context,
-        () => ref
-            .read(profileActionsProvider)
-            .endWithLoss(date: _date, note: _note.text));
+        () => ref.read(profileActionsProvider).endWithLoss(
+            date: _date,
+            note: _note.text,
+            babies: _twins.isEmpty ? null : _closed));
     if (!mounted) return;
     if (!saved) {
       setState(() => _saving = false);

@@ -68,6 +68,7 @@ class _MemoryCardState extends ConsumerState<_MemoryCard> {
         children: [
           if (loss.date case final date?)
             InfoRow('Tanggal', formatTanggal(date)),
+          if (_unnamed case final baby?) InfoRow('Bayi', baby.label),
           for (final record in widget.records)
             for (final (label, value) in phaseDetails(record.data))
               InfoRow(label, value),
@@ -78,7 +79,7 @@ class _MemoryCardState extends ConsumerState<_MemoryCard> {
           ],
           if (_shown > 0) ...[
             const SizedBox(height: DekapSpace.s3),
-            for (final e in logs.take(_shown)) _LogLine(e),
+            for (final e in logs.take(_shown)) _LogLine(e, baby: _nameOf(e)),
           ],
           const SizedBox(height: DekapSpace.s3),
           if (logs.length > _shown)
@@ -95,6 +96,23 @@ class _MemoryCardState extends ConsumerState<_MemoryCard> {
       ),
     );
   }
+
+  /// Tanpa nama panggilan, nomornya perlu tampil agar tidak tertukar.
+  Baby? get _unnamed => switch (widget.records.last) {
+        PhaseRecord(
+          loss: Loss(siblingsRemain: true),
+          data: BabyData(babies: [final baby])
+        )
+            when baby.name.isEmpty =>
+          baby,
+        _ => null,
+      };
+
+  String? _nameOf(LogEntry entry) => switch (widget.records.last.data) {
+        final BabyData data when data.babyCount > 1 && entry.baby != null =>
+          data.babyOf(entry.baby!)?.label,
+        _ => null,
+      };
 
   Future<void> _delete(Loss loss, int logCount) async {
     final first = await confirmAction(context,
@@ -122,12 +140,16 @@ class _MemoryCardState extends ConsumerState<_MemoryCard> {
 }
 
 class _LogLine extends StatelessWidget {
-  const _LogLine(this.entry);
+  const _LogLine(this.entry, {this.baby});
 
   final LogEntry entry;
+  final String? baby;
 
   @override
   Widget build(BuildContext context) => InfoRow(
       '${formatTanggalPendek(entry.at)}, ${formatJam(entry.at)}',
-      '${entry.kind.label}: ${describeLog(entry)}');
+      [
+        if (baby != null) baby,
+        '${entry.kind.label}: ${describeLog(entry)}',
+      ].join(' · '));
 }

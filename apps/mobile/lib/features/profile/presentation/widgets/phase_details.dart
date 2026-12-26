@@ -19,15 +19,31 @@ List<(String, String)> phaseDetails(PhaseData data) => switch (data) {
                 ? 'Tidak diketahui'
                 : WeeksDays(data.gestationalWeeks!, data.gestationalDays).label
           ),
-          ('Berat lahir', formatGram(data.weightGram)),
-          if (data.lengthCm != null)
-            ('Panjang lahir', '${formatUkuran(data.lengthCm)} cm'),
-          if (data.headCircumferenceCm != null)
-            ('Lingkar kepala', '${formatUkuran(data.headCircumferenceCm)} cm'),
-          if (data.babyCount > 1) ('Jumlah bayi', 'Kembar ${data.babyCount}'),
+          if (data.babies case [final baby]) ...[
+            if (baby.name.isNotEmpty) ('Nama panggilan', baby.name),
+            if (baby.weightGram case final gram?)
+              ('Berat lahir', formatGram(gram)),
+            if (baby.lengthCm case final cm?)
+              ('Panjang lahir', '${formatUkuran(cm)} cm'),
+            if (baby.headCircumferenceCm case final cm?)
+              ('Lingkar kepala', '${formatUkuran(cm)} cm'),
+          ] else ...[
+            ('Jumlah bayi', 'Kembar ${data.babyCount}'),
+            for (final baby in data.babies) (baby.label, birthSize(baby)),
+          ],
         ],
       RecoveryData() => [('Sejak', formatTanggal(data.startedAt))],
     };
+
+String birthSize(Baby baby) {
+  final parts = [
+    if (baby.weightGram case final gram?) formatGram(gram),
+    if (baby.lengthCm case final cm?) '${formatUkuran(cm)} cm',
+    if (baby.headCircumferenceCm case final cm?)
+      'kepala ${formatUkuran(cm)} cm',
+  ];
+  return parts.isEmpty ? 'Ukuran lahir belum diisi' : parts.join(' · ');
+}
 
 String basisLabel(DueDateBasis basis) => switch (basis.source) {
       DueDateSource.lastPeriod => 'Haid terakhir ${formatTanggal(basis.lmp)}',

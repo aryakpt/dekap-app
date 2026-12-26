@@ -36,6 +36,7 @@ abstract final class OnboardingProfileModel {
                 'closedAt': loss.closedAt.toUtc().toIso8601String(),
                 if (loss.date case final date?) 'date': _date(date),
                 'note': loss.note,
+                if (loss.siblingsRemain) 'siblingsRemain': true,
               },
           },
       ];
@@ -51,7 +52,8 @@ abstract final class OnboardingProfileModel {
               final Map<String, Object?> loss => Loss(
                   closedAt: DateTime.parse(loss['closedAt']! as String),
                   date: _optionalDate(loss['date']),
-                  note: loss['note']! as String),
+                  note: loss['note']! as String,
+                  siblingsRemain: loss['siblingsRemain'] == true),
               _ => null,
             },
           ),
@@ -113,10 +115,16 @@ abstract final class OnboardingProfileModel {
             'birthDate': _date(data.birthDate),
             'gestationalWeeks': data.gestationalWeeks,
             'gestationalDays': data.gestationalDays,
-            'weightGram': data.weightGram,
-            'lengthCm': data.lengthCm,
-            'headCircumferenceCm': data.headCircumferenceCm,
-            'babyCount': data.babyCount,
+            'babies': [
+              for (final b in data.babies)
+                {
+                  'number': b.number,
+                  'name': b.name,
+                  'weightGram': b.weightGram,
+                  'lengthCm': b.lengthCm,
+                  'headCircumferenceCm': b.headCircumferenceCm,
+                },
+            ],
             'correctedAfterLimit': data.correctedAfterLimit,
             if (data.nursingEndedAt case final date?)
               'nursingEndedAt': _date(date),
@@ -173,14 +181,31 @@ abstract final class OnboardingProfileModel {
     };
   }
 
-  static BabyData _baby(Map<String, Object?> j) => BabyData(
+  /// Profil versi lama hanya menyimpan ukuran bayi pertama dan jumlah bayi.
+  static List<Baby> _babies(Map<String, Object?> j) => switch (j['babies']) {
+        final List<Object?> babies => [
+            for (final b in babies.cast<Map<String, Object?>>())
+              _babyItem(b, number: b['number']! as int)
+          ],
+        _ => [
+            _babyItem(j, number: 1),
+            for (var i = 2; i <= (j['babyCount']! as int); i++) Baby(number: i),
+          ],
+      };
+
+  static Baby _babyItem(Map<String, Object?> j, {required int number}) => Baby(
+        number: number,
+        name: j['name'] as String? ?? '',
+        weightGram: j['weightGram'] as int?,
+        lengthCm: (j['lengthCm'] as num?)?.toDouble(),
+        headCircumferenceCm: (j['headCircumferenceCm'] as num?)?.toDouble(),
+      );
+
+  static BabyData _baby(Map<String, Object?> j) => BabyData.of(
         birthDate: DateTime.parse(j['birthDate']! as String),
         gestationalWeeks: j['gestationalWeeks'] as int?,
         gestationalDays: j['gestationalDays']! as int,
-        weightGram: j['weightGram']! as int,
-        lengthCm: (j['lengthCm'] as num?)?.toDouble(),
-        headCircumferenceCm: (j['headCircumferenceCm'] as num?)?.toDouble(),
-        babyCount: j['babyCount']! as int,
+        babies: _babies(j),
         correctedAfterLimit: j['correctedAfterLimit'] as bool?,
         nursingEndedAt: _optionalDate(j['nursingEndedAt']),
       );

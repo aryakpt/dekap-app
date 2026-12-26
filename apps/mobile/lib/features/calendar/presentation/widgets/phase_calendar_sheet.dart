@@ -130,7 +130,7 @@ class _PhaseCalendarSheetState extends ConsumerState<_PhaseCalendarSheet> {
             _DayLogs(
                 day: _selected,
                 entries: logs[_selected] ?? const [],
-                babyCount: data is BabyData ? data.babyCount : 1,
+                babies: data is BabyData ? data.babies : const [],
                 onOpen: _openLogs),
           ],
           gap,
@@ -251,12 +251,12 @@ class _DayLogs extends StatelessWidget {
   const _DayLogs(
       {required this.day,
       required this.entries,
-      required this.babyCount,
+      required this.babies,
       required this.onOpen});
 
   final DateTime day;
   final List<LogEntry> entries;
-  final int babyCount;
+  final List<Baby> babies;
   final ValueChanged<LogGroup> onOpen;
 
   @override
@@ -285,8 +285,9 @@ class _DayLogs extends StatelessWidget {
                       color: logTint(context, group.kind).background),
                   title: Text([
                     group.kind.label,
-                    if (babyCount > 1 && group.baby != null)
-                      'Bayi ${group.baby}',
+                    if (babies.length > 1)
+                      for (final b in babies)
+                        if (b.number == group.baby) b.label,
                   ].join(' · ')),
                   subtitle: Text(summarizeLogs(day, logs)),
                   trailing: const Icon(DekapIcons.caretRight),

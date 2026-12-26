@@ -1,3 +1,4 @@
+import 'package:dekap/core/notifications/notification_gateway.dart';
 import 'package:dekap/core/storage/document_store.dart';
 import 'package:dekap/core/storage/log_store.dart';
 import 'package:dekap/core/storage/period_store.dart';
@@ -16,6 +17,9 @@ final logStoreProvider =
 
 final eraseAllDataProvider =
     Provider<Future<void> Function()>((ref) => throw UnimplementedError());
+
+final notificationGatewayProvider =
+    Provider<NotificationGateway>((ref) => const NoNotifications());
 
 final clockProvider = Provider<DateTime Function()>((ref) => DateTime.now);
 

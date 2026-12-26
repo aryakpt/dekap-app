@@ -1,3 +1,4 @@
+import 'package:dekap/features/logbook/domain/entities/vaccine_dose.dart';
 import 'package:dekap/features/onboarding/domain/entities/onboarding_profile.dart';
 
 enum LogKind {
@@ -11,6 +12,7 @@ enum LogKind {
   diaper('Popok', {Phase.melahirkan}, perBaby: true),
   kmc('Metode kanguru', {Phase.melahirkan}, perBaby: true),
   growth('Pertumbuhan', {Phase.melahirkan}, perBaby: true),
+  immunization('Imunisasi', {Phase.melahirkan}, perBaby: true),
   temperature('Suhu basal', {Phase.promil}),
   testResult('Hasil tes', {Phase.promil}),
   symptom('Gejala', {Phase.promil, Phase.pemulihan});
@@ -273,6 +275,23 @@ class GrowthMeasurement extends LogEntry {
 
   @override
   LogKind get kind => LogKind.growth;
+}
+
+class Immunization extends LogEntry {
+  const Immunization(
+      {required super.id,
+      required super.at,
+      required super.baby,
+      required this.dose,
+      this.place = ''});
+
+  static const maxPlaceLength = 80;
+
+  final VaccineDose dose;
+  final String place;
+
+  @override
+  LogKind get kind => LogKind.immunization;
 }
 
 class BasalTemperature extends LogEntry {

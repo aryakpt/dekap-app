@@ -2,6 +2,7 @@ import 'dart:convert';
 
 import 'package:dekap/core/storage/app_database.dart';
 import 'package:dekap/features/logbook/domain/entities/log_entry.dart';
+import 'package:dekap/features/logbook/domain/entities/vaccine_dose.dart';
 
 abstract final class LogEntryModel {
   static LogRow toRow(LogEntry e) => LogRow(
@@ -82,6 +83,13 @@ abstract final class LogEntryModel {
           lengthCm: (j['lengthCm'] as num?)?.toDouble(),
           headCm: (j['headCm'] as num?)?.toDouble(),
         ),
+      LogKind.immunization => Immunization(
+          id: id,
+          at: at,
+          baby: baby,
+          dose: _enum(VaccineDose.values, j['dose'])!,
+          place: j['place']! as String,
+        ),
       LogKind.temperature => BasalTemperature(
           id: id, at: at, celsius: (j['celsius']! as num).toDouble()),
       LogKind.testResult => TestResult(
@@ -152,6 +160,7 @@ abstract final class LogEntryModel {
             'lengthCm': e.lengthCm,
             'headCm': e.headCm,
           },
+        Immunization() => {'dose': e.dose.name, 'place': e.place},
         BasalTemperature() => {'celsius': e.celsius},
         TestResult() => {'test': e.test.name, 'result': e.result.name},
         SymptomNote() => {

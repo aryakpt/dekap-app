@@ -17,6 +17,7 @@ class AppStorage {
     this.keyStore = const SecureDatabaseKeyStore(),
     this.directory = getApplicationSupportDirectory,
     this.legacyKeys = const ['onboarding_profile_v1'],
+    this.onErase,
   });
 
   static const fileName = 'dekap.db';
@@ -24,6 +25,9 @@ class AppStorage {
   final DatabaseKeyStore keyStore;
   final Future<Directory> Function() directory;
   final List<String> legacyKeys;
+
+  /// Menghapus jejak di luar database, seperti notifikasi terjadwal.
+  final Future<void> Function()? onErase;
 
   AppDatabase? _db;
 
@@ -58,7 +62,13 @@ class AppStorage {
   /// terakhir supaya penghapusan yang terputus terdeteksi saat dibuka lagi.
   Future<void> eraseEverything() async {
     var failed = false;
-    for (final step in [close, _eraseLegacy, _eraseKey, _eraseFiles]) {
+    for (final step in [
+      close,
+      if (onErase case final extra?) extra,
+      _eraseLegacy,
+      _eraseKey,
+      _eraseFiles
+    ]) {
       try {
         await step();
       } catch (_) {

@@ -478,7 +478,11 @@ class _LogFormPageState extends ConsumerState<LogFormPage> {
           SymptomNote(
               id: id(), at: _at, symptoms: _symptoms, note: _first.text.trim()),
         ],
-      LogKind.kick || LogKind.contraction || LogKind.supplement => const [],
+      LogKind.kick ||
+      LogKind.contraction ||
+      LogKind.supplement ||
+      LogKind.immunization =>
+        const [],
     };
   }
 

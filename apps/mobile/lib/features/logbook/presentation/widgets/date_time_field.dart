@@ -3,20 +3,33 @@ import 'package:dekap/core/utils/formatters.dart';
 import 'package:dekap/design_system/design_system.dart';
 import 'package:material_ui/material_ui.dart';
 
+Future<TimeOfDay?> pickTime(BuildContext context, TimeOfDay initial) =>
+    showTimePicker(
+      context: context,
+      initialTime: initial,
+      builder: (context, child) => MediaQuery(
+          data: MediaQuery.of(context).copyWith(alwaysUse24HourFormat: true),
+          child: child!),
+    );
+
 class DateTimeField extends FormField<DateTime> {
   DateTimeField({
     super.key,
     required DateTime super.initialValue,
     required DateTime firstDate,
     required DateTime now,
+    DateTime? lastDate,
+    String? Function(DateTime value)? validator,
     String timeLabel = 'Jam',
     required ValueChanged<DateTime> onChanged,
   }) : super(
-          validator: (value) => value!.isAfter(now)
-              ? 'Waktu tidak boleh setelah sekarang.'
-              : value.isBefore(firstDate)
-                  ? 'Waktu terlalu lama.'
-                  : null,
+          validator: (value) => validator != null
+              ? validator(value!)
+              : value!.isAfter(now)
+                  ? 'Waktu tidak boleh setelah sekarang.'
+                  : value.isBefore(firstDate)
+                      ? 'Waktu terlalu lama.'
+                      : null,
           builder: (field) {
             final value = field.value!;
             void change(DateTime next) {
@@ -24,14 +37,15 @@ class DateTimeField extends FormField<DateTime> {
               onChanged(next);
             }
 
+            final last = lastDate ?? now;
             Future<void> pickDate() async {
               final day = await showDatePicker(
                   context: field.context,
                   firstDate: DateUtils.dateOnly(firstDate),
-                  lastDate: now,
+                  lastDate: last,
                   currentDate: now,
-                  initialDate: value.isAfter(now)
-                      ? now
+                  initialDate: value.isAfter(last)
+                      ? last
                       : value.isBefore(firstDate)
                           ? firstDate
                           : value);
@@ -40,15 +54,9 @@ class DateTimeField extends FormField<DateTime> {
                   day.year, day.month, day.day, value.hour, value.minute));
             }
 
-            Future<void> pickTime() async {
-              final time = await showTimePicker(
-                context: field.context,
-                initialTime: TimeOfDay.fromDateTime(value),
-                builder: (context, child) => MediaQuery(
-                    data: MediaQuery.of(context)
-                        .copyWith(alwaysUse24HourFormat: true),
-                    child: child!),
-              );
+            Future<void> changeTime() async {
+              final time =
+                  await pickTime(field.context, TimeOfDay.fromDateTime(value));
               if (time == null) return;
               change(DateTime(
                   value.year, value.month, value.day, time.hour, time.minute));
@@ -80,7 +88,7 @@ class DateTimeField extends FormField<DateTime> {
                     Icons.calendar_today_outlined, pickDate),
                 const SizedBox(height: DekapSpace.s4),
                 box('log-time', timeLabel, formatJam(value),
-                    Icons.schedule_rounded, pickTime,
+                    Icons.schedule_rounded, changeTime,
                     error: field.errorText),
               ],
             );

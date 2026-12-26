@@ -4,6 +4,7 @@ import 'package:dekap/features/logbook/data/repositories/logbook_repository_impl
 import 'package:dekap/features/logbook/domain/entities/active_timer.dart';
 import 'package:dekap/features/logbook/domain/entities/care_targets.dart';
 import 'package:dekap/features/logbook/domain/entities/log_entry.dart';
+import 'package:dekap/features/logbook/domain/entities/vaccine_dose.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../../../support/in_memory_document_store.dart';
@@ -48,6 +49,12 @@ void main() {
         color: StoolColor.yellow),
     KmcSession(id: '9', at: at, baby: 1, endedAt: end),
     GrowthMeasurement(id: '10', at: at, baby: 1, weightGram: 1650, headCm: 30),
+    Immunization(
+        id: 'im',
+        at: at,
+        baby: 1,
+        dose: VaccineDose.dpt1,
+        place: 'Posyandu Melati'),
     BasalTemperature(id: '11', at: at, celsius: 36.6),
     TestResult(
         id: '12',

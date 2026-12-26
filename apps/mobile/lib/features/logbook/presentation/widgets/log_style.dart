@@ -14,6 +14,7 @@ DekapArt logArt(LogKind kind) => switch (kind) {
       LogKind.diaper => DekapArt.diaper,
       LogKind.kmc => DekapArt.kangaroo,
       LogKind.growth => DekapArt.scale,
+      LogKind.immunization => DekapArt.vaccine,
       LogKind.temperature => DekapArt.thermometer,
       LogKind.testResult => DekapArt.testPack,
       LogKind.symptom => DekapArt.neutralFace,
@@ -29,7 +30,8 @@ DekapTint logTint(BuildContext context, LogKind kind) {
     LogKind.temperature ||
     LogKind.bottle ||
     LogKind.pumping ||
-    LogKind.milkBag =>
+    LogKind.milkBag ||
+    LogKind.immunization =>
       d.sky,
   };
 }
@@ -49,6 +51,7 @@ String describeLog(LogEntry e) => switch (e) {
           if (e.lengthCm != null) '${formatUkuran(e.lengthCm)} cm',
           if (e.headCm != null) 'kepala ${formatUkuran(e.headCm)} cm',
         ].join(' · '),
+      Immunization() => e.dose.label,
       BasalTemperature() => '${formatUkuran(e.celsius)} °C',
       TestResult() => '${e.test.label}: ${e.result.label.toLowerCase()}',
       SymptomNote() => e.symptoms.isEmpty
@@ -68,6 +71,7 @@ String? logDetail(LogEntry e) => switch (e) {
       Diaper(:final color, :final consistency)
           when color != null || consistency != null =>
         [color?.label, consistency?.label].nonNulls.join(' · '),
+      Immunization(:final place) when place.isNotEmpty => place,
       SymptomNote(:final note) when note.isNotEmpty => note,
       _ => null,
     };

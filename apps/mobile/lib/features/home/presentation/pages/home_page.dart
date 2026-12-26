@@ -176,8 +176,8 @@ class HomePage extends ConsumerWidget {
               tint: d.lilac,
               art: DekapArt.mother,
               title: 'Kontrol kehamilan',
-              body: 'Minimal 6 kali: 1 kali di trimester pertama, 2 kali di '
-                  'trimester kedua, dan 3 kali di trimester ketiga.',
+              body: 'Minimal 6 kali selama hamil. Simpan tanggal kontrol '
+                  'berikutnya di tab Jadwal.',
               source: 'Kemenkes RI'),
           Insight(
               tint: d.sky,
@@ -212,9 +212,10 @@ class HomePage extends ConsumerWidget {
               art: DekapArt.vaccine,
               title: 'Imunisasi',
               body: premature
-                  ? 'Jadwal bayi prematur memakai usia sejak lahir. Tanyakan '
-                      'tanggalnya ke dokter anak.'
-                  : 'Ikuti jadwal dari dokter anak atau posyandu.',
+                  ? 'Jadwal bayi prematur memakai usia sejak lahir. Lihat di '
+                      'tab Jadwal, lalu pastikan ke dokter anak.'
+                  : 'Lihat jadwal dan catat yang sudah diberikan di tab '
+                      'Jadwal.',
               source: premature ? 'Canadian Paediatric Society' : null),
           Insight(
               tint: d.butter,

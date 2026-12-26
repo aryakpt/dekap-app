@@ -1,5 +1,6 @@
 import 'package:dekap/app/routes.dart';
 import 'package:dekap/core/providers/core_providers.dart';
+import 'package:dekap/core/widgets/confirm_action.dart';
 import 'package:dekap/core/widgets/try_save.dart';
 import 'package:dekap/core/widgets/unsaved_guard.dart';
 import 'package:dekap/design_system/design_system.dart';
@@ -80,27 +81,21 @@ class _SwitchPhasePageState extends ConsumerState<SwitchPhasePage> {
     context.go(Routes.home);
   }
 
-  Future<bool> _confirm(Phase from, PhaseData data) async {
+  Future<bool> _confirm(Phase from, PhaseData data) {
     final premature = data is BabyData && data.isPremature;
-    final ok = await showDialog<bool>(
-      context: context,
-      builder: (context) => AlertDialog(
-        title: Text('Pindah ke fase ${data.phase.label}?'),
-        content: Text([
+    return confirmAction(
+      context,
+      title: 'Pindah ke fase ${data.phase.label}?',
+      body: [
+        if (from == Phase.pemulihan)
+          'Beranda akan mengikuti fase baru. Kenanganmu tetap tersimpan.'
+        else
           'Beranda akan mengikuti fase baru. Data ${from.label} tetap tersimpan di riwayat.',
-          if (premature)
-            'Si kecil lahir sebelum 37 minggu, jadi Dekap memakai mode prematur dengan usia koreksi.',
-        ].join('\n\n')),
-        actions: [
-          TextButton(
-              onPressed: () => Navigator.pop(context, false),
-              child: const Text('Batal')),
-          FilledButton(
-              onPressed: () => Navigator.pop(context, true),
-              child: const Text('Ya, pindah')),
-        ],
-      ),
+        if (premature)
+          'Si kecil lahir sebelum 37 minggu, jadi Dekap memakai mode prematur dengan usia koreksi.',
+        'Bisa dibatalkan di Profil dalam ${PhaseUndo.days} hari.',
+      ].join('\n\n'),
+      confirm: 'Ya, pindah',
     );
-    return ok ?? false;
   }
 }

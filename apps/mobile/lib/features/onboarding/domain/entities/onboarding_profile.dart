@@ -3,10 +3,14 @@ import 'package:dekap/core/clinical/clinical_dates.dart';
 enum Phase {
   promil('Program hamil'),
   hamil('Hamil'),
-  melahirkan('Sudah melahirkan');
+  melahirkan('Sudah melahirkan'),
+  pemulihan('Pemulihan');
 
   const Phase(this.label);
   final String label;
+
+  /// Pemulihan hanya dimulai lewat alur kehilangan, tidak dipilih langsung.
+  static const selectable = [promil, hamil, melahirkan];
 }
 
 class Consent {
@@ -160,6 +164,7 @@ class BabyData extends PhaseData {
     this.headCircumferenceCm,
     this.babyCount = 1,
     this.correctedAfterLimit,
+    this.nursingEndedAt,
   });
 
   final DateTime birthDate;
@@ -173,7 +178,18 @@ class BabyData extends PhaseData {
   /// Pilihan orang tua setelah usia 24 bulan; null berarti belum memilih.
   final bool? correctedAfterLimit;
 
-  BabyData withCorrectedAfterLimit(bool? value) => BabyData(
+  final DateTime? nursingEndedAt;
+
+  BabyData withCorrectedAfterLimit(bool? value) =>
+      _copy(correctedAfterLimit: value, nursingEndedAt: nursingEndedAt);
+
+  BabyData withNursingEndedAt(DateTime? value) =>
+      _copy(correctedAfterLimit: correctedAfterLimit, nursingEndedAt: value);
+
+  BabyData _copy(
+          {required bool? correctedAfterLimit,
+          required DateTime? nursingEndedAt}) =>
+      BabyData(
         birthDate: birthDate,
         gestationalWeeks: gestationalWeeks,
         gestationalDays: gestationalDays,
@@ -181,7 +197,8 @@ class BabyData extends PhaseData {
         lengthCm: lengthCm,
         headCircumferenceCm: headCircumferenceCm,
         babyCount: babyCount,
-        correctedAfterLimit: value,
+        correctedAfterLimit: correctedAfterLimit,
+        nursingEndedAt: nursingEndedAt,
       );
 
   bool get isPremature =>
@@ -200,7 +217,8 @@ class BabyData extends PhaseData {
       other.lengthCm == lengthCm &&
       other.headCircumferenceCm == headCircumferenceCm &&
       other.babyCount == babyCount &&
-      other.correctedAfterLimit == correctedAfterLimit;
+      other.correctedAfterLimit == correctedAfterLimit &&
+      other.nursingEndedAt == nursingEndedAt;
 
   @override
   int get hashCode => Object.hash(
@@ -211,14 +229,66 @@ class BabyData extends PhaseData {
       lengthCm,
       headCircumferenceCm,
       babyCount,
-      correctedAfterLimit);
+      correctedAfterLimit,
+      nursingEndedAt);
+}
+
+class RecoveryData extends PhaseData {
+  const RecoveryData({required this.startedAt, required this.bodyCare});
+
+  final DateTime startedAt;
+
+  /// Tubuh ibu juga sedang pulih, jadi tanda bahaya perlu ditampilkan.
+  final bool bodyCare;
+
+  @override
+  Phase get phase => Phase.pemulihan;
+
+  @override
+  bool operator ==(Object other) =>
+      other is RecoveryData &&
+      other.startedAt == startedAt &&
+      other.bodyCare == bodyCare;
+
+  @override
+  int get hashCode => Object.hash(startedAt, bodyCare);
+}
+
+class Loss {
+  const Loss({required this.closedAt, this.date, this.note = ''});
+
+  /// Saat pengguna menutup fase; juga penanda satu Kenangan.
+  final DateTime closedAt;
+  final DateTime? date;
+  final String note;
 }
 
 class PhaseRecord {
-  const PhaseRecord({required this.data, required this.endedAt});
+  const PhaseRecord({required this.data, required this.endedAt, this.loss});
 
   final PhaseData data;
   final DateTime endedAt;
+  final Loss? loss;
+
+  bool get isMemory => loss != null;
+}
+
+class PhaseUndo {
+  const PhaseUndo(
+      {required this.at, required this.data, required this.history});
+
+  factory PhaseUndo.of(OnboardingProfile profile, {required DateTime at}) =>
+      PhaseUndo(at: at, data: profile.data, history: profile.history);
+
+  static const days = 7;
+
+  final DateTime at;
+  final PhaseData data;
+  final List<PhaseRecord> history;
+
+  DateTime get lastDay => addDays(at, days);
+
+  bool isAvailable(DateTime today) => !today.isAfter(lastDay);
 }
 
 class OnboardingProfile {
@@ -228,12 +298,15 @@ class OnboardingProfile {
       this.promil,
       this.pregnancy,
       this.baby,
-      this.history = const []});
+      this.recovery,
+      this.history = const [],
+      this.undo});
 
   factory OnboardingProfile.withData({
     required Consent consent,
     required PhaseData data,
     List<PhaseRecord> history = const [],
+    PhaseUndo? undo,
   }) =>
       OnboardingProfile(
         consent: consent,
@@ -241,7 +314,9 @@ class OnboardingProfile {
         promil: data is PromilData ? data : null,
         pregnancy: data is PregnancyData ? data : null,
         baby: data is BabyData ? data : null,
+        recovery: data is RecoveryData ? data : null,
         history: history,
+        undo: undo,
       );
 
   final Consent consent;
@@ -249,17 +324,26 @@ class OnboardingProfile {
   final PromilData? promil;
   final PregnancyData? pregnancy;
   final BabyData? baby;
+  final RecoveryData? recovery;
   final List<PhaseRecord> history;
+  final PhaseUndo? undo;
+
+  Iterable<PhaseRecord> get memories => history.where((r) => r.isMemory);
+
+  OnboardingProfile withCurrentData(PhaseData data) =>
+      OnboardingProfile.withData(
+          consent: consent, data: data, history: history, undo: undo);
 
   PhaseData get data => switch (phase) {
         Phase.promil => promil!,
         Phase.hamil => pregnancy!,
         Phase.melahirkan => baby!,
+        Phase.pemulihan => recovery!,
       };
 
   PhaseData? lastDataOf(Phase phase) {
     for (final record in history.reversed) {
-      if (record.data.phase == phase) return record.data;
+      if (record.data.phase == phase && !record.isMemory) return record.data;
     }
     return null;
   }

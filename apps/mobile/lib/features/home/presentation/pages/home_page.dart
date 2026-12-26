@@ -12,6 +12,7 @@ import 'package:dekap/features/home/presentation/providers/selected_date_provide
 import 'package:dekap/features/home/presentation/widgets/insight_card.dart';
 import 'package:dekap/features/home/presentation/widgets/phase_hero.dart';
 import 'package:dekap/features/home/presentation/widgets/quick_action_tile.dart';
+import 'package:dekap/features/home/presentation/widgets/recovery_home.dart';
 import 'package:dekap/features/home/presentation/widgets/week_strip.dart';
 import 'package:dekap/features/logbook/domain/entities/log_entry.dart';
 import 'package:dekap/features/logbook/domain/usecases/care_attention.dart';
@@ -36,6 +37,9 @@ class HomePage extends ConsumerWidget {
     final forecast = ref.watch(cycleForecastProvider);
     final selection = ref.read(selectedDateProvider.notifier);
     if (profile == null) return const Scaffold();
+    if (profile.recovery case final recovery?) {
+      return RecoveryHome(data: recovery);
+    }
 
     return Scaffold(
       body: SafeArea(
@@ -62,6 +66,7 @@ class HomePage extends ConsumerWidget {
                   Phase.promil => 'Kalender siklus',
                   Phase.hamil => 'Kalender kehamilan',
                   Phase.melahirkan => 'Kalender si kecil',
+                  Phase.pemulihan => null,
                 },
                 onAction: () => _pickDate(context,
                     selected: selected,
@@ -217,6 +222,8 @@ class HomePage extends ConsumerWidget {
               title: 'Jaga dirimu',
               body: 'Istirahat saat bayi tidur. Minta bantuan itu wajar.'),
         ];
+      case Phase.pemulihan:
+        return const [];
     }
   }
 
@@ -288,12 +295,20 @@ class HomePage extends ConsumerWidget {
               onTap: open(LogKind.supplement)),
         ],
       Phase.melahirkan => [
-          QuickActionTile(
-              tint: logTint(context, LogKind.nursing),
-              art: logArt(LogKind.nursing),
-              label: 'Menyusui',
-              detail: latest(LogKind.nursing),
-              onTap: open(LogKind.nursing)),
+          if (ref.watch(visibleKindsProvider).contains(LogKind.nursing))
+            QuickActionTile(
+                tint: logTint(context, LogKind.nursing),
+                art: logArt(LogKind.nursing),
+                label: 'Menyusui',
+                detail: latest(LogKind.nursing),
+                onTap: open(LogKind.nursing))
+          else
+            QuickActionTile(
+                tint: logTint(context, LogKind.bottle),
+                art: logArt(LogKind.bottle),
+                label: 'Botol',
+                detail: latest(LogKind.bottle),
+                onTap: open(LogKind.bottle)),
           QuickActionTile(
               tint: logTint(context, LogKind.kmc),
               art: logArt(LogKind.kmc),
@@ -314,6 +329,7 @@ class HomePage extends ConsumerWidget {
               detail: latest(LogKind.growth),
               onTap: open(LogKind.growth)),
         ],
+      Phase.pemulihan => const [],
     };
   }
 }

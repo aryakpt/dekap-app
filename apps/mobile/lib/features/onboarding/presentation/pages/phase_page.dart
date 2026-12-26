@@ -22,7 +22,7 @@ class PhasePage extends ConsumerWidget {
       primaryLabel: 'Lanjut',
       onPrimary: selected == null ? null : () => context.push(Routes.phaseData),
       children: [
-        for (final phase in Phase.values) ...[
+        for (final phase in Phase.selectable) ...[
           PhaseOption(
             phase: phase,
             selected: selected == phase,

@@ -60,7 +60,9 @@ class _PhaseCalendarSheetState extends ConsumerState<_PhaseCalendarSheet> {
   @override
   Widget build(BuildContext context) {
     final data = ref.watch(savedProfileProvider)?.data;
-    if (data == null || data is PromilData) return const SizedBox.shrink();
+    if (data == null || data is PromilData || data is RecoveryData) {
+      return const SizedBox.shrink();
+    }
     final today = ref.watch(todayProvider);
     final logs = ref.watch(logsByDayProvider);
     const gap = SizedBox(height: DekapSpace.s4);
@@ -68,7 +70,7 @@ class _PhaseCalendarSheetState extends ConsumerState<_PhaseCalendarSheet> {
     CalendarMark markOf(DateTime day) => switch (data) {
           PregnancyData() => pregnancyMark(data, day),
           BabyData() => babyMark(data, day),
-          PromilData() => CalendarMark.none,
+          _ => CalendarMark.none,
         };
     final marks = switch (data) {
       PregnancyData() => const [
@@ -86,7 +88,7 @@ class _PhaseCalendarSheetState extends ConsumerState<_PhaseCalendarSheet> {
     final (jumpLabel, jumpTo) = switch (data) {
       PregnancyData(:final dueDate) => ('Ke perkiraan lahir', dueDate),
       BabyData(:final birthDate) => ('Ke hari lahir', birthDate),
-      PromilData() => ('Ke hari ini', today),
+      _ => ('Ke hari ini', today),
     };
 
     return SingleChildScrollView(
@@ -163,7 +165,7 @@ class _DayDetail extends StatelessWidget {
     final (headline, rows) = switch (data) {
       PregnancyData() => _pregnancy(data as PregnancyData),
       BabyData() => _baby(data as BabyData),
-      PromilData() => ('', const <(String, String)>[]),
+      _ => ('', const <(String, String)>[]),
     };
     return Semantics(
       liveRegion: true,

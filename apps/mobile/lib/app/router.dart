@@ -17,6 +17,8 @@ import 'package:dekap/features/onboarding/domain/entities/onboarding_profile.dar
 import 'package:dekap/features/profile/presentation/pages/choose_phase_page.dart';
 import 'package:dekap/features/profile/presentation/pages/delete_data_page.dart';
 import 'package:dekap/features/profile/presentation/pages/edit_phase_page.dart';
+import 'package:dekap/features/profile/presentation/pages/end_phase_page.dart';
+import 'package:dekap/features/profile/presentation/pages/memories_page.dart';
 import 'package:dekap/features/profile/presentation/pages/profile_page.dart';
 import 'package:dekap/features/profile/presentation/pages/switch_phase_page.dart';
 import 'package:dekap/features/onboarding/presentation/providers/onboarding_providers.dart';
@@ -122,7 +124,22 @@ final routerProvider = Provider<GoRouter>((ref) {
             args: state.extra as PeriodFormArgs? ?? const PeriodFormArgs()),
       ),
       GoRoute(
-          path: Routes.editPhase, builder: (_, __) => const EditPhasePage()),
+        path: Routes.editPhase,
+        redirect: (_, __) =>
+            ref.read(savedProfileProvider)?.phase == Phase.pemulihan
+                ? Routes.profile
+                : null,
+        builder: (_, __) => const EditPhasePage(),
+      ),
+      GoRoute(
+        path: Routes.endPhase,
+        redirect: (_, __) => switch (ref.read(savedProfileProvider)?.phase) {
+          Phase.hamil || Phase.melahirkan => null,
+          _ => Routes.profile,
+        },
+        builder: (_, __) => const EndPhasePage(),
+      ),
+      GoRoute(path: Routes.memories, builder: (_, __) => const MemoriesPage()),
       GoRoute(
           path: Routes.deleteData, builder: (_, __) => const DeleteDataPage()),
       GoRoute(
@@ -131,7 +148,7 @@ final routerProvider = Provider<GoRouter>((ref) {
       GoRoute(
         path: Routes.switchPhaseData(':phase'),
         redirect: (_, state) =>
-            Phase.values.asNameMap().containsKey(state.pathParameters['phase'])
+            Phase.selectable.any((p) => p.name == state.pathParameters['phase'])
                 ? null
                 : Routes.switchPhase,
         builder: (_, state) => SwitchPhasePage(

@@ -46,6 +46,7 @@ class PhaseDataFormState extends ConsumerState<PhaseDataForm> {
   bool _gaEdited = false;
   int _babyCount = 1;
   bool? _correctedAfterLimit;
+  DateTime? _nursingEndedAt;
 
   @override
   void initState() {
@@ -69,7 +70,8 @@ class PhaseDataFormState extends ConsumerState<PhaseDataForm> {
         _head.text = formatUkuran(data.headCircumferenceCm);
         _babyCount = data.babyCount;
         _correctedAfterLimit = data.correctedAfterLimit;
-      case PregnancyData() || null:
+        _nursingEndedAt = data.nursingEndedAt;
+      case PregnancyData() || RecoveryData() || null:
         break;
     }
   }
@@ -105,11 +107,14 @@ class PhaseDataFormState extends ConsumerState<PhaseDataForm> {
           headCircumferenceCm: parseMeasure(_head.text),
           babyCount: _babyCount,
           correctedAfterLimit: _correctedAfterLimit,
+          nursingEndedAt: _nursingEndedAt,
         );
         // Tanggal lahir yang dikoreksi jadi di bawah 2 tahun menghapus pilihan.
         return ref.read(todayProvider).isBefore(correctedAgeLimit(baby))
             ? baby.withCorrectedAfterLimit(null)
             : baby;
+      case Phase.pemulihan:
+        return null;
     }
   }
 
@@ -135,6 +140,7 @@ class PhaseDataFormState extends ConsumerState<PhaseDataForm> {
             Phase.promil => _promilFields(today),
             Phase.hamil => _pregnancyFields(today),
             Phase.melahirkan => _babyFields(today),
+            Phase.pemulihan => const [],
           },
         ),
       ),

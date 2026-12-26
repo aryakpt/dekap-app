@@ -27,6 +27,7 @@ class PhaseHero extends StatelessWidget {
       Phase.hamil => _PregnancyHero(
           data: profile.pregnancy!, date: date, isToday: date == today),
       Phase.melahirkan => _BabyHero(data: profile.baby!, date: date),
+      Phase.pemulihan => const SizedBox.shrink(),
     };
   }
 }

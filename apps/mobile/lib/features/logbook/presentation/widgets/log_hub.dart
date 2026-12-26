@@ -20,11 +20,14 @@ class LogHub extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final timers = ref.watch(timersProvider);
     final weeks = ref.watch(gestationalWeeksProvider);
+    final kinds = ref.watch(visibleKindsProvider);
     return ClockBuilder(
       builder: (context, now) => Column(
         children: [
           for (final kind in LogKind.values)
-            if (kind.phases.contains(phase) && kind != LogKind.bottle)
+            // Botol dicatat di halaman Menyusui selama masih menyusui.
+            if (kinds.contains(kind) &&
+                !(kind == LogKind.bottle && kinds.contains(LogKind.nursing)))
               Padding(
                 padding: const EdgeInsets.only(bottom: DekapSpace.s3),
                 child: _HubTile(

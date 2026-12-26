@@ -2,6 +2,7 @@ import 'package:dekap/app/app.dart';
 import 'package:dekap/app/router.dart';
 import 'package:dekap/app/routes.dart';
 import 'package:dekap/core/providers/core_providers.dart';
+import 'package:dekap/features/home/presentation/widgets/home_prompts.dart';
 import 'package:dekap/features/home/presentation/widgets/tinted_card.dart';
 import 'package:dekap/features/logbook/domain/entities/active_timer.dart';
 import 'package:dekap/features/logbook/domain/entities/log_entry.dart';
@@ -204,7 +205,10 @@ void main() {
   ]) {
     testWidgets('kartu $name muat di 320dp dengan huruf 2x', (tester) async {
       await _pump(tester, data, size: const Size(960, 9000), textScale: 2);
-      expect(find.byType(TintedCard), findsOneWidget);
+      expect(
+          find.byWidgetPredicate(
+              (w) => w is TintedCard || w is BirthWeightCard),
+          findsOneWidget);
       expect(tester.takeException(), isNull);
     });
   }

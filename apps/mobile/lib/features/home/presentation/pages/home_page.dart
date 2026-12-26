@@ -308,7 +308,7 @@ class HomePage extends ConsumerWidget {
     }
   }
 
-  List<Widget> _quickActions(
+  List<QuickActionTile> _quickActions(
       BuildContext context, WidgetRef ref, Phase phase, DateTime now,
       {required bool nicu}) {
     VoidCallback open(LogKind kind) =>
@@ -478,7 +478,14 @@ class _Greeting extends StatelessWidget {
 class _QuickRow extends StatelessWidget {
   const _QuickRow({required this.children});
 
-  final List<Widget> children;
+  final List<QuickActionTile> children;
+
+  /// Yang perlu perhatian didahulukan supaya tidak tertutup tepi layar.
+  List<QuickActionTile> get _ordered => [
+        for (final first in const [true, false])
+          for (final tile in children)
+            if (tile.attention == first) tile,
+      ];
 
   @override
   Widget build(BuildContext context) => SingleChildScrollView(
@@ -488,7 +495,7 @@ class _QuickRow extends StatelessWidget {
           child: Row(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              for (final (i, child) in children.indexed) ...[
+              for (final (i, child) in _ordered.indexed) ...[
                 if (i > 0) const SizedBox(width: DekapSpace.s3),
                 child,
               ],

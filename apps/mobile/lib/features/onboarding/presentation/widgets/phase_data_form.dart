@@ -420,6 +420,7 @@ class _BabyFields {
   _BabyFields.from(Baby baby)
       : number = baby.number,
         hadName = baby.name.isNotEmpty,
+        nicu = baby.nicu,
         weightOptional = baby.weightGram == null {
     name.text = baby.name;
     weight.text = '${baby.weightGram ?? ''}';
@@ -429,6 +430,7 @@ class _BabyFields {
 
   final int number;
   bool hadName = false;
+  NicuStatus? nicu;
 
   /// Profil kembar versi lama hanya punya ukuran bayi pertama.
   bool weightOptional = false;
@@ -443,6 +445,7 @@ class _BabyFields {
         weightGram: int.tryParse(weight.text),
         lengthCm: parseMeasure(length.text),
         headCircumferenceCm: parseMeasure(head.text),
+        nicu: nicu,
       );
 
   void dispose() {

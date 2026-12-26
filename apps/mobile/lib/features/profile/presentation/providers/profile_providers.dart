@@ -45,6 +45,13 @@ class ProfileActions {
   Future<void> keepCorrectedAge(bool keep) =>
       updateData(_current.baby!.withCorrectedAfterLimit(keep));
 
+  Future<void> setNicu(int number, NicuStatus status) {
+    final baby = _current.baby!;
+    return updateData(baby.withBabies([
+      for (final b in baby.babies) b.number == number ? b.withNicu(status) : b,
+    ]));
+  }
+
   Future<void> switchTo(PhaseData data) async {
     _publish(await _ref.read(switchPhaseProvider)(_current, data,
         today: _ref.read(todayProvider)));

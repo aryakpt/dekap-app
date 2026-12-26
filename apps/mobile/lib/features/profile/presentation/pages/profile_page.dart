@@ -10,9 +10,11 @@ import 'package:dekap/features/cycle/presentation/providers/cycle_providers.dart
 import 'package:dekap/features/logbook/presentation/providers/logbook_providers.dart';
 import 'package:dekap/features/onboarding/domain/entities/onboarding_profile.dart';
 import 'package:dekap/features/onboarding/domain/usecases/corrected_age_policy.dart';
+import 'package:dekap/features/onboarding/domain/usecases/nicu_policy.dart';
 import 'package:dekap/features/onboarding/presentation/providers/onboarding_providers.dart';
 import 'package:dekap/features/onboarding/presentation/widgets/phase_style.dart';
 import 'package:dekap/features/profile/presentation/providers/profile_providers.dart';
+import 'package:dekap/features/profile/presentation/widgets/nicu_actions.dart';
 import 'package:dekap/features/profile/presentation/widgets/phase_details.dart';
 import 'package:flutter/foundation.dart';
 import 'package:material_ui/material_ui.dart';
@@ -57,6 +59,18 @@ class ProfilePage extends ConsumerWidget {
                     baby, ref.watch(todayProvider))) ...[
               section,
               const _CorrectedAgeCard(),
+            ],
+            if (profile.baby case final baby?
+                when baby.nicuBabies.isNotEmpty ||
+                    canStartNicu(baby, ref.watch(todayProvider))) ...[
+              section,
+              const SectionHeader('Perawatan di rumah sakit'),
+              gap,
+              NicuProfileCard(
+                  data: baby,
+                  babies: canStartNicu(baby, ref.watch(todayProvider))
+                      ? baby.babies
+                      : baby.nicuBabies),
             ],
             if (profile.baby case final baby?) ...[
               section,

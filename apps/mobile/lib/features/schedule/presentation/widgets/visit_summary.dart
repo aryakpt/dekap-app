@@ -4,6 +4,10 @@ import 'package:dekap/design_system/design_system.dart';
 import 'package:dekap/features/schedule/domain/usecases/immunization_plan.dart';
 import 'package:material_ui/material_ui.dart';
 
+const immunizationPausedText =
+    'Pengingat imunisasi dijeda selama dirawat. Tanyakan jadwal imunisasinya ke '
+    'dokter yang merawat, lalu catat yang sudah diberikan.';
+
 String visitTitle(int month) => month == 0 ? 'Saat lahir' : 'Usia $month bulan';
 
 class VisitHeader extends StatelessWidget {

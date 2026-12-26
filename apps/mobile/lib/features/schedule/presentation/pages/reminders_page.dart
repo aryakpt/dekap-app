@@ -4,6 +4,7 @@ import 'package:dekap/core/utils/formatters.dart';
 import 'package:dekap/core/widgets/try_save.dart';
 import 'package:dekap/design_system/design_system.dart';
 import 'package:dekap/features/logbook/domain/entities/log_entry.dart';
+import 'package:dekap/features/logbook/presentation/providers/logbook_providers.dart';
 import 'package:dekap/features/logbook/presentation/widgets/date_time_field.dart';
 import 'package:dekap/features/logbook/presentation/widgets/log_scaffold.dart';
 import 'package:dekap/features/onboarding/domain/entities/onboarding_profile.dart';
@@ -26,6 +27,7 @@ class RemindersPage extends ConsumerWidget {
     final baby = ref.watch(savedProfileProvider.select((p) => p?.phase)) ==
         Phase.melahirkan;
     final hasTarget = ref.watch(milkTargetsProvider).isNotEmpty;
+    final inNicu = baby && ref.watch(babiesProvider).any((b) => b.inNicu);
 
     Future<void> save(ReminderSettings next, {bool ask = false}) async {
       final saved = await trySave(
@@ -58,7 +60,8 @@ class RemindersPage extends ConsumerWidget {
               if (baby) ...[
                 _Switch(
                   title: 'Imunisasi',
-                  detail: '3 hari sebelum dan di hari jadwalnya, pukul 09.00',
+                  detail: '3 hari sebelum dan di hari jadwalnya, pukul 09.00'
+                      '${inNicu ? '. Dijeda untuk bayi yang sedang dirawat.' : ''}',
                   value: settings.immunization,
                   onChanged: (on) =>
                       save(settings.withImmunization(on), ask: on),

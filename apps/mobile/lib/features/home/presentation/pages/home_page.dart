@@ -10,6 +10,7 @@ import 'package:dekap/features/cycle/presentation/providers/cycle_providers.dart
 import 'package:dekap/features/cycle/presentation/widgets/cycle_calendar_sheet.dart';
 import 'package:dekap/features/home/presentation/providers/selected_date_provider.dart';
 import 'package:dekap/features/home/presentation/widgets/insight_card.dart';
+import 'package:dekap/features/home/presentation/widgets/nicu_card.dart';
 import 'package:dekap/features/home/presentation/widgets/phase_hero.dart';
 import 'package:dekap/features/home/presentation/widgets/quick_action_tile.dart';
 import 'package:dekap/features/home/presentation/widgets/recovery_home.dart';
@@ -21,6 +22,7 @@ import 'package:dekap/features/logbook/presentation/widgets/clock_builder.dart';
 import 'package:dekap/features/logbook/presentation/widgets/log_style.dart';
 import 'package:dekap/features/onboarding/domain/entities/onboarding_profile.dart';
 import 'package:dekap/features/onboarding/domain/usecases/corrected_age_policy.dart';
+import 'package:dekap/features/onboarding/domain/usecases/nicu_policy.dart';
 import 'package:dekap/features/onboarding/presentation/providers/onboarding_providers.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -40,6 +42,53 @@ class HomePage extends ConsumerWidget {
     if (profile.recovery case final recovery?) {
       return RecoveryHome(data: recovery);
     }
+    final baby = profile.baby;
+    final question = baby == null ? null : babyToAskNicu(baby, today);
+    final focus = baby?.allInNicu ?? false;
+    final calendar = [
+      _inset(SectionHeader(formatBulan(selected),
+          action: 'Buka kalender',
+          actionTooltip: switch (profile.phase) {
+            Phase.promil => 'Kalender siklus',
+            Phase.hamil => 'Kalender kehamilan',
+            Phase.melahirkan => 'Kalender si kecil',
+            Phase.pemulihan => null,
+          },
+          onAction: () => _pickDate(context,
+              selected: selected,
+              phase: profile.phase,
+              onPicked: selection.select))),
+      const SizedBox(height: DekapSpace.s1),
+      _inset(DekapSurfaceCard(
+        padding: const EdgeInsets.symmetric(
+            horizontal: DekapSpace.s1, vertical: DekapSpace.s3),
+        child: Column(
+          children: [
+            WeekStrip(
+              selected: selected,
+              today: today,
+              onSelected: selection.select,
+              highlight: _weekHighlight(context, forecast),
+            ),
+            if (selected != today)
+              TextButton.icon(
+                onPressed: selection.backToToday,
+                icon: const Icon(Icons.today_rounded, size: DekapSize.iconSm),
+                label: const Text('Kembali ke hari ini'),
+              ),
+          ],
+        ),
+      )),
+    ];
+    final quick = [
+      _inset(SectionHeader('Catat cepat',
+          action: 'Lihat semua', onAction: () => context.go(Routes.log))),
+      const SizedBox(height: DekapSpace.s1),
+      ClockBuilder(
+          builder: (context, now) => _QuickRow(
+              children: _quickActions(context, ref, profile.phase, now,
+                  nicu: focus))),
+    ];
 
     return Scaffold(
       body: SafeArea(
@@ -60,54 +109,27 @@ class HomePage extends ConsumerWidget {
                     date: selected,
                     today: today))),
             const SizedBox(height: DekapSpace.s5),
-            _inset(SectionHeader(formatBulan(selected),
-                action: 'Buka kalender',
-                actionTooltip: switch (profile.phase) {
-                  Phase.promil => 'Kalender siklus',
-                  Phase.hamil => 'Kalender kehamilan',
-                  Phase.melahirkan => 'Kalender si kecil',
-                  Phase.pemulihan => null,
-                },
-                onAction: () => _pickDate(context,
-                    selected: selected,
-                    phase: profile.phase,
-                    onPicked: selection.select))),
-            const SizedBox(height: DekapSpace.s1),
-            _inset(DekapSurfaceCard(
-              padding: const EdgeInsets.symmetric(
-                  horizontal: DekapSpace.s1, vertical: DekapSpace.s3),
-              child: Column(
-                children: [
-                  WeekStrip(
-                    selected: selected,
-                    today: today,
-                    onSelected: selection.select,
-                    highlight: _weekHighlight(context, forecast),
-                  ),
-                  if (selected != today)
-                    TextButton.icon(
-                      onPressed: selection.backToToday,
-                      icon: const Icon(Icons.today_rounded,
-                          size: DekapSize.iconSm),
-                      label: const Text('Kembali ke hari ini'),
-                    ),
-                ],
-              ),
-            )),
+            if (question != null) ...[
+              _inset(NicuQuestionCard(data: baby!, baby: question)),
+              const SizedBox(height: DekapSpace.s5),
+            ],
+            if (baby != null && baby.nicuBabies.isNotEmpty) ...[
+              _inset(NicuCard(data: baby)),
+              const SizedBox(height: DekapSpace.s5),
+            ],
+            ...(focus ? quick : calendar),
             const SizedBox(height: DekapSpace.s5),
-            _inset(SectionHeader('Catat cepat',
-                action: 'Lihat semua', onAction: () => context.go(Routes.log))),
-            const SizedBox(height: DekapSpace.s1),
-            ClockBuilder(
-                builder: (context, now) => _QuickRow(
-                    children: _quickActions(context, ref, profile.phase, now))),
+            ...(focus ? calendar : quick),
             const SizedBox(height: DekapSpace.s8),
             _inset(const SectionHeader('Yang perlu diingat')),
             const SizedBox(height: DekapSpace.s3),
             _inset(FadeSlideIn(
                 order: 2,
                 child: InsightSection(
-                    insights: _insights(context, profile, today)))),
+                    insights: _insights(context, profile, today,
+                        milk: ref
+                            .watch(visibleKindsProvider)
+                            .contains(LogKind.pumping))))),
             const SizedBox(height: DekapSpace.s6),
             const Padding(
               padding: EdgeInsets.symmetric(horizontal: DekapSpace.s5),
@@ -151,7 +173,8 @@ class HomePage extends ConsumerWidget {
   }
 
   List<Insight> _insights(
-      BuildContext context, OnboardingProfile profile, DateTime today) {
+      BuildContext context, OnboardingProfile profile, DateTime today,
+      {required bool milk}) {
     final d = context.dekapDecor;
     switch (profile.phase) {
       case Phase.promil:
@@ -188,17 +211,46 @@ class HomePage extends ConsumerWidget {
         ];
       case Phase.melahirkan:
         final premature = profile.baby!.isPremature;
+        final correctedAge = [
+          if (usesCorrectedAge(profile.baby!, today))
+            Insight(
+                tint: d.lilac,
+                art: DekapArt.baby,
+                title: 'Apa itu usia koreksi?',
+                body: 'Usia yang dihitung dari perkiraan lahir, bukan dari '
+                    'tanggal lahir. Dipakai untuk menilai perkembangan sampai '
+                    'usia 2 tahun.',
+                source: 'American Academy of Pediatrics'),
+        ];
+        if (profile.baby!.allInNicu) {
+          return [
+            Insight(
+                tint: d.coral,
+                art: DekapArt.kangaroo,
+                title: 'Metode kanguru',
+                body: '${premature ? 'Kontak kulit ke kulit membantu bayi '
+                        'prematur tetap hangat. ' : ''}'
+                    'Tanyakan ke perawat apakah sudah bisa dimulai dan '
+                    'bagaimana caranya.',
+                source: premature ? 'WHO' : null),
+            if (milk)
+              Insight(
+                  tint: d.sky,
+                  art: DekapArt.milk,
+                  title: 'Mengantar ASI perah',
+                  body: 'Tanyakan ke rumah sakit cara menyimpan, memberi '
+                      'label, dan membawanya.'),
+            ...correctedAge,
+            Insight(
+                tint: d.butter,
+                art: DekapArt.mood,
+                title: 'Jaga dirimu',
+                body: 'Istirahat kalau sempat. Minta bantuan itu wajar.'),
+          ];
+        }
         return [
           if (premature) ...[
-            if (usesCorrectedAge(profile.baby!, today))
-              Insight(
-                  tint: d.lilac,
-                  art: DekapArt.baby,
-                  title: 'Apa itu usia koreksi?',
-                  body: 'Usia yang dihitung dari perkiraan lahir, bukan dari '
-                      'tanggal lahir. Dipakai untuk menilai perkembangan sampai '
-                      'usia 2 tahun.',
-                  source: 'American Academy of Pediatrics'),
+            ...correctedAge,
             Insight(
                 tint: d.coral,
                 art: DekapArt.kangaroo,
@@ -229,7 +281,8 @@ class HomePage extends ConsumerWidget {
   }
 
   List<Widget> _quickActions(
-      BuildContext context, WidgetRef ref, Phase phase, DateTime now) {
+      BuildContext context, WidgetRef ref, Phase phase, DateTime now,
+      {required bool nicu}) {
     VoidCallback open(LogKind kind) =>
         () => context.push(Routes.logKind(kind.name));
     bool attention(LogKind kind) =>
@@ -294,6 +347,25 @@ class HomePage extends ConsumerWidget {
               label: 'Vitamin',
               detail: latest(LogKind.supplement),
               onTap: open(LogKind.supplement)),
+        ],
+      Phase.melahirkan when nicu => [
+          for (final kind in const [
+            LogKind.pumping,
+            LogKind.milkBag,
+            LogKind.kmc,
+            LogKind.growth
+          ])
+            if (ref.watch(visibleKindsProvider).contains(kind))
+              QuickActionTile(
+                  tint: logTint(context, kind),
+                  art: logArt(kind),
+                  label: switch (kind) {
+                    LogKind.kmc => 'Metode kanguru',
+                    LogKind.growth => 'Berat',
+                    _ => kind.label,
+                  },
+                  detail: latest(kind),
+                  onTap: open(kind)),
         ],
       Phase.melahirkan => [
           if (ref.watch(visibleKindsProvider).contains(LogKind.nursing))

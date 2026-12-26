@@ -52,8 +52,13 @@
 - [x] T8b — Tampilan bayi di NICU dan tombol "Bayi sudah pulang" (PRD 6.2). Branch `feat/nicu-view`.
   - Selesai bila: bayi < 32 minggu atau < 1.500 g ditanyakan di Beranda apakah masih dirawat; selama dirawat, perah ASI, stok ASI, dan metode kanguru didahulukan dan pengingat imunisasi dijeda; "Bayi sudah pulang" mengembalikan tampilan dan pengingat; kembar diatur per bayi; bayi lain sampai usia 6 bulan bisa ditandai dari Profil.
   - Berbeda dari PRD: kartu menanyakan dulu, tidak aktif otomatis, karena bayi bisa sudah pulang saat Dekap dipasang. Beranda baru disederhanakan bila semua bayi yang aktif sedang dirawat. Yang dijeda hanya pengingatnya, bukan anjuran imunisasinya.
-  - Belum termasuk: tombol "Bayi sudah lahir" di Beranda hamil sejak minggu ke-20 dan form kelahiran cepat (PRD 6.2 butir 1–2), tanggal masuk dan pulang, penundaan milestone (T12), status perawatan di PDF.
+  - Belum termasuk: tanggal masuk dan pulang, penundaan milestone (T12), status perawatan di PDF.
   - [VALIDASI MEDIS]: jeda pengingat imunisasi selama dirawat, teks metode kanguru, dan anjuran penyimpanan ASI untuk rumah sakit.
+- [x] T8c — Tombol "Bayi sudah lahir" dan form kelahiran cepat (PRD 6.2 butir 1–2, US-H6). Branch `feat/quick-birth`.
+  - Selesai bila: tombol tampil di Beranda hamil sejak minggu ke-20; form hanya meminta tanggal lahir dan jumlah bayi; usia kehamilan dihitung dari perkiraan lahir dan bisa diubah; nama, berat, dan ukuran lahir bisa dilengkapi di Profil; perlu konfirmasi dan bisa dibatalkan 7 hari.
+  - Aturan: batas bawah usia kehamilan saat lahir turun dari 22 ke 20 minggu di semua form, supaya kelahiran sejak minggu ke-20 bisa dicatat.
+  - Belum termasuk: ajakan "HPL sudah lewat 7 hari, apakah bayi sudah lahir?", ajakan melengkapi berat lahir di Beranda.
+  - [VALIDASI MEDIS]: batas bawah 20 minggu.
 - [x] T9 — Profil per bayi kembar (F-02, PRD 6.3). Branch `feat/twin-profiles`.
   - Selesai bila: nama panggilan dan ukuran lahir tersimpan per bayi; profil kembar lama tetap terbaca dan bisa dilengkapi; kehilangan salah satu bayi hanya memindahkan catatan bayi itu ke Kenangan, saudaranya tetap di Beranda, dan bisa dibatalkan dalam 7 hari tanpa membuang ubahan data saudaranya.
   - Aturan: nomor bayi tidak berubah dan tidak dipakai ulang selama saudaranya ada di Kenangan. Perah ASI dan stok ASI milik ibu, jadi tetap aktif.

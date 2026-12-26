@@ -8,7 +8,8 @@ import 'package:dekap/features/cycle/domain/entities/period.dart';
 import 'package:dekap/features/cycle/presentation/pages/period_form_page.dart';
 import 'package:dekap/features/cycle/presentation/providers/cycle_providers.dart';
 import 'package:dekap/features/cycle/presentation/widgets/cycle_calendar.dart';
-import 'package:dekap/features/cycle/presentation/widgets/cycle_info_row.dart';
+import 'package:dekap/core/widgets/info_row.dart';
+import 'package:dekap/features/cycle/presentation/widgets/format_range.dart';
 import 'package:dekap/features/logbook/presentation/widgets/log_hub.dart';
 import 'package:dekap/features/onboarding/domain/entities/onboarding_profile.dart';
 import 'package:material_ui/material_ui.dart';
@@ -116,11 +117,11 @@ class _SummaryCard extends StatelessWidget {
           ),
           if (now != null && overdue == 0) ...[
             const SizedBox(height: DekapSpace.s4),
-            CycleInfoRow('Haid berikutnya', formatRentang(now.nextPeriod)),
+            InfoRow('Haid berikutnya', formatRentang(now.nextPeriod)),
             if (upcoming?.fertile case final fertile?)
-              CycleInfoRow('Masa subur', formatRentang(fertile)),
+              InfoRow('Masa subur', formatRentang(fertile)),
             if (upcoming?.ovulation case final ovulation?)
-              CycleInfoRow('Ovulasi', formatTanggalPendek(ovulation)),
+              InfoRow('Ovulasi', formatTanggalPendek(ovulation)),
           ],
           if (forecast.needsMoreCycles) ...[
             const SizedBox(height: DekapSpace.s3),

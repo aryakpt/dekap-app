@@ -4,6 +4,7 @@ import 'package:dekap/core/utils/formatters.dart';
 import 'package:dekap/core/widgets/disclaimer_banner.dart';
 import 'package:dekap/core/widgets/emergency_call.dart';
 import 'package:dekap/design_system/design_system.dart';
+import 'package:dekap/features/calendar/presentation/widgets/phase_calendar_sheet.dart';
 import 'package:dekap/features/cycle/domain/entities/cycle_forecast.dart';
 import 'package:dekap/features/cycle/presentation/providers/cycle_providers.dart';
 import 'package:dekap/features/cycle/presentation/widgets/cycle_calendar_sheet.dart';
@@ -56,12 +57,14 @@ class HomePage extends ConsumerWidget {
             const SizedBox(height: DekapSpace.s5),
             _inset(SectionHeader(formatBulan(selected),
                 action: 'Buka kalender',
-                actionTooltip:
-                    forecast != null ? 'Kalender siklus' : 'Pilih tanggal',
+                actionTooltip: switch (profile.phase) {
+                  Phase.promil => 'Kalender siklus',
+                  Phase.hamil => 'Kalender kehamilan',
+                  Phase.melahirkan => 'Kalender si kecil',
+                },
                 onAction: () => _pickDate(context,
                     selected: selected,
-                    today: today,
-                    forecast: forecast,
+                    phase: profile.phase,
                     onPicked: selection.select))),
             const SizedBox(height: DekapSpace.s1),
             _inset(DekapSurfaceCard(
@@ -121,19 +124,11 @@ class HomePage extends ConsumerWidget {
 
   static Future<void> _pickDate(BuildContext context,
       {required DateTime selected,
-      required DateTime today,
-      required CycleForecast? forecast,
+      required Phase phase,
       required ValueChanged<DateTime> onPicked}) async {
-    final picked = forecast != null
+    final picked = phase == Phase.promil
         ? await showCycleCalendar(context, selected: selected)
-        : await showDatePicker(
-            context: context,
-            initialDate: selected,
-            currentDate: today,
-            firstDate: DateTime(1900),
-            lastDate: DateTime(2100, 12, 31),
-            helpText: 'Pilih tanggal',
-          );
+        : await showPhaseCalendar(context, selected: selected);
     if (picked != null && context.mounted) onPicked(picked);
   }
 

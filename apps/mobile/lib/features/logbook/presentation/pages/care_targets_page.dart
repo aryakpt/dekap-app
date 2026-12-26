@@ -96,15 +96,11 @@ class _CareTargetsPageState extends ConsumerState<CareTargetsPage> {
                         min: 0.5, max: 24, unit: 'jam', optional: true),
                   ),
                   const SizedBox(height: DekapSpace.s4),
-                  SegmentedButton<bool>(
-                    showSelectedIcon: false,
-                    segments: const [
-                      ButtonSegment(value: false, label: Text('ml per hari')),
-                      ButtonSegment(value: true, label: Text('ml per kg')),
-                    ],
-                    selected: {_perKg},
-                    onSelectionChanged: (s) => setState(() {
-                      _perKg = s.first;
+                  DekapSegmented<bool>(
+                    options: const {false: 'ml per hari', true: 'ml per kg'},
+                    value: _perKg,
+                    onChanged: (v) => setState(() {
+                      _perKg = v;
                       _dirty = true;
                     }),
                   ),

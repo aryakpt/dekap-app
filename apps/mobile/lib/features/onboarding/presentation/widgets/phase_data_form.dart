@@ -190,21 +190,13 @@ class PhaseDataFormState extends ConsumerState<PhaseDataForm> {
             style: DekapType.label.copyWith(color: c.inputLabel)),
       ),
       const SizedBox(height: DekapSpace.s2),
-      SizedBox(
-        width: double.infinity,
-        child: SegmentedButton<int>(
-          segments: const [
-            ButtonSegment(value: 1, label: Text('Tunggal')),
-            ButtonSegment(value: 2, label: Text('Kembar 2')),
-            ButtonSegment(value: 3, label: Text('Kembar 3')),
-          ],
-          selected: {_babyCount},
-          showSelectedIcon: false,
-          onSelectionChanged: (s) {
-            setState(() => _babyCount = s.first);
-            widget.onChanged?.call();
-          },
-        ),
+      DekapSegmented<int>(
+        options: const {1: 'Tunggal', 2: 'Kembar 2', 3: 'Kembar 3'},
+        value: _babyCount,
+        onChanged: (v) {
+          setState(() => _babyCount = v);
+          widget.onChanged?.call();
+        },
       ),
       if (_babyCount > 1) ...[
         const SizedBox(height: DekapSpace.s2),
@@ -224,37 +216,29 @@ class PhaseDataFormState extends ConsumerState<PhaseDataForm> {
         onChanged: _setBirthDate,
       ),
       const SizedBox(height: DekapSpace.s4),
-      Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Expanded(
-            child: TextFormField(
-              key: const Key('ga-weeks'),
-              controller: _gaWeeks,
-              enabled: !_gaUnknown,
-              keyboardType: TextInputType.number,
-              inputFormatters: [FilteringTextInputFormatter.digitsOnly],
-              decoration: const InputDecoration(
-                  labelText: 'Usia kehamilan saat lahir', suffixText: 'minggu'),
-              onChanged: (_) => _gaEdited = true,
-              validator: _gaUnknown ? null : validateGestationalWeeks,
-            ),
-          ),
-          const SizedBox(width: DekapSpace.s3),
-          SizedBox(
-            width: DekapSpace.s20 + DekapSpace.s8,
-            child: TextFormField(
-              controller: _gaDays,
-              enabled: !_gaUnknown,
-              keyboardType: TextInputType.number,
-              inputFormatters: [FilteringTextInputFormatter.digitsOnly],
-              decoration: const InputDecoration(
-                  labelText: 'Lebih', hintText: '0', suffixText: 'hari'),
-              onChanged: (_) => _gaEdited = true,
-              validator: _gaUnknown ? null : validateGestationalDays,
-            ),
-          ),
-        ],
+      _FieldPair(
+        secondWidth: DekapSpace.s20 + DekapSpace.s8,
+        first: TextFormField(
+          key: const Key('ga-weeks'),
+          controller: _gaWeeks,
+          enabled: !_gaUnknown,
+          keyboardType: TextInputType.number,
+          inputFormatters: [FilteringTextInputFormatter.digitsOnly],
+          decoration: const InputDecoration(
+              labelText: 'Usia kehamilan saat lahir', suffixText: 'minggu'),
+          onChanged: (_) => _gaEdited = true,
+          validator: _gaUnknown ? null : validateGestationalWeeks,
+        ),
+        second: TextFormField(
+          controller: _gaDays,
+          enabled: !_gaUnknown,
+          keyboardType: TextInputType.number,
+          inputFormatters: [FilteringTextInputFormatter.digitsOnly],
+          decoration: const InputDecoration(
+              labelText: 'Lebih', hintText: '0', suffixText: 'hari'),
+          onChanged: (_) => _gaEdited = true,
+          validator: _gaUnknown ? null : validateGestationalDays,
+        ),
       ),
       if (widget.suggestion.pregnancyLmp != null) ...[
         const SizedBox(height: DekapSpace.s2),
@@ -278,7 +262,8 @@ class PhaseDataFormState extends ConsumerState<PhaseDataForm> {
           });
           widget.onChanged?.call();
         },
-        title: const Text('Saya tidak tahu usia kehamilan saat lahir'),
+        title: Text('Saya tidak tahu usia kehamilan saat lahir',
+            style: DekapType.bodySm.copyWith(color: c.foreground)),
       )),
       const SizedBox(height: DekapSpace.s2),
       TextFormField(
@@ -293,35 +278,25 @@ class PhaseDataFormState extends ConsumerState<PhaseDataForm> {
         validator: validateBirthWeight,
       ),
       const SizedBox(height: DekapSpace.s4),
-      Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Expanded(
-            child: TextFormField(
-              controller: _length,
-              keyboardType:
-                  const TextInputType.numberWithOptions(decimal: true),
-              decoration: const InputDecoration(
-                  labelText: 'Panjang lahir',
-                  hintText: 'Opsional',
-                  suffixText: 'cm'),
-              validator: validateOptionalMeasure,
-            ),
-          ),
-          const SizedBox(width: DekapSpace.s3),
-          Expanded(
-            child: TextFormField(
-              controller: _head,
-              keyboardType:
-                  const TextInputType.numberWithOptions(decimal: true),
-              decoration: const InputDecoration(
-                  labelText: 'Lingkar kepala',
-                  hintText: 'Opsional',
-                  suffixText: 'cm'),
-              validator: validateOptionalMeasure,
-            ),
-          ),
-        ],
+      _FieldPair(
+        first: TextFormField(
+          controller: _length,
+          keyboardType: const TextInputType.numberWithOptions(decimal: true),
+          decoration: const InputDecoration(
+              labelText: 'Panjang lahir',
+              hintText: 'Opsional',
+              suffixText: 'cm'),
+          validator: validateOptionalMeasure,
+        ),
+        second: TextFormField(
+          controller: _head,
+          keyboardType: const TextInputType.numberWithOptions(decimal: true),
+          decoration: const InputDecoration(
+              labelText: 'Lingkar kepala',
+              hintText: 'Opsional',
+              suffixText: 'cm'),
+          validator: validateOptionalMeasure,
+        ),
       ),
     ];
   }
@@ -344,5 +319,41 @@ class PhaseDataFormState extends ConsumerState<PhaseDataForm> {
       ),
     );
     return ok ?? false;
+  }
+}
+
+class _FieldPair extends StatelessWidget {
+  const _FieldPair(
+      {required this.first, required this.second, this.secondWidth});
+
+  static const _minWidth = 300.0;
+
+  final Widget first;
+  final Widget second;
+  final double? secondWidth;
+
+  @override
+  Widget build(BuildContext context) {
+    final minWidth = MediaQuery.textScalerOf(context).scale(_minWidth);
+    return LayoutBuilder(builder: (context, constraints) {
+      if (constraints.maxWidth < minWidth) {
+        return Column(children: [
+          first,
+          const SizedBox(height: DekapSpace.s4),
+          second,
+        ]);
+      }
+      return Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Expanded(child: first),
+          const SizedBox(width: DekapSpace.s3),
+          if (secondWidth case final width?)
+            SizedBox(width: width, child: second)
+          else
+            Expanded(child: second),
+        ],
+      );
+    });
   }
 }

@@ -56,6 +56,11 @@ class LogbookNotifier extends Notifier<List<LogEntry>> {
 final babiesProvider = Provider<List<Baby>>((ref) =>
     ref.watch(savedProfileProvider)?.baby?.babies ?? const [Baby(number: 1)]);
 
+final selectedBabyInNicuProvider = Provider<bool>((ref) {
+  final selected = ref.watch(selectedBabyProvider);
+  return ref.watch(babiesProvider).any((b) => b.number == selected && b.inNicu);
+});
+
 final selectedBabyProvider =
     NotifierProvider<SelectedBabyNotifier, int>(SelectedBabyNotifier.new);
 

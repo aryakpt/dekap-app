@@ -78,12 +78,14 @@ Iterable<_Item> _immunization(
     BabyData data, List<LogEntry> logs, DateTime now) sync* {
   final plans = {
     for (final baby in data.babies)
-      baby: immunizationPlan(data.birthDate,
-          given: logs
-              .whereType<Immunization>()
-              .where((i) => i.baby == baby.number),
-          today: now)
+      if (!baby.inNicu)
+        baby: immunizationPlan(data.birthDate,
+            given: logs
+                .whereType<Immunization>()
+                .where((i) => i.baby == baby.number),
+            today: now)
   };
+  if (plans.isEmpty) return;
   for (final (i, visit) in plans.values.first.indexed) {
     final babies = [
       for (final MapEntry(:key, :value) in plans.entries)

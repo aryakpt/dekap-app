@@ -256,6 +256,7 @@ class _Immunization extends ConsumerWidget {
     final c = context.dekapColors;
     final open =
         ref.watch(immunizationPlanProvider).where((v) => v.needsVisit).toList();
+    final paused = ref.watch(selectedBabyInNicuProvider);
     final late = open.where((v) => v.status == VisitStatus.late).length;
     final next = open.where((v) => v.status != VisitStatus.late).firstOrNull;
     return Column(
@@ -267,7 +268,10 @@ class _Immunization extends ConsumerWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              if (next != null) ...[
+              if (paused)
+                Text(immunizationPausedText,
+                    style: DekapType.body.copyWith(color: c.foreground))
+              else if (next != null) ...[
                 VisitHeader(next),
                 const SizedBox(height: DekapSpace.s2),
                 Text(
@@ -282,7 +286,7 @@ class _Immunization extends ConsumerWidget {
                         ? 'Semua imunisasi sampai usia 18 bulan sudah dicatat.'
                         : 'Tidak ada jadwal baru.',
                     style: DekapType.body.copyWith(color: c.foreground)),
-              if (late > 0) ...[
+              if (late > 0 && !paused) ...[
                 const SizedBox(height: DekapSpace.s3),
                 Text('$late jadwal sebelumnya belum lengkap dicatat.',
                     style: DekapType.bodySm.copyWith(color: c.foregroundMuted)),

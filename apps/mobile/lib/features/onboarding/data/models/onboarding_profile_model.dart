@@ -123,6 +123,7 @@ abstract final class OnboardingProfileModel {
                   'weightGram': b.weightGram,
                   'lengthCm': b.lengthCm,
                   'headCircumferenceCm': b.headCircumferenceCm,
+                  if (b.nicu case final nicu?) 'nicu': nicu.name,
                 },
             ],
             'correctedAfterLimit': data.correctedAfterLimit,
@@ -199,6 +200,7 @@ abstract final class OnboardingProfileModel {
         weightGram: j['weightGram'] as int?,
         lengthCm: (j['lengthCm'] as num?)?.toDouble(),
         headCircumferenceCm: (j['headCircumferenceCm'] as num?)?.toDouble(),
+        nicu: NicuStatus.values.asNameMap()[j['nicu']],
       );
 
   static BabyData _baby(Map<String, Object?> j) => BabyData.of(

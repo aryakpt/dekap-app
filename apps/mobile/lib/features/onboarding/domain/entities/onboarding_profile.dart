@@ -154,13 +154,16 @@ class PregnancyData extends PhaseData {
   int get hashCode => Object.hash(basis, Object.hashAll(changes));
 }
 
+enum NicuStatus { inCare, home }
+
 class Baby {
   const Baby(
       {required this.number,
       this.name = '',
       this.weightGram,
       this.lengthCm,
-      this.headCircumferenceCm});
+      this.headCircumferenceCm,
+      this.nicu});
 
   static const maxNameLength = 30;
 
@@ -172,7 +175,20 @@ class Baby {
   final double? lengthCm;
   final double? headCircumferenceCm;
 
+  /// Null berarti belum pernah ditanyakan.
+  final NicuStatus? nicu;
+
+  bool get inNicu => nicu == NicuStatus.inCare;
+
   String get label => name.isEmpty ? 'Bayi $number' : name;
+
+  Baby withNicu(NicuStatus? value) => Baby(
+      number: number,
+      name: name,
+      weightGram: weightGram,
+      lengthCm: lengthCm,
+      headCircumferenceCm: headCircumferenceCm,
+      nicu: value);
 
   @override
   bool operator ==(Object other) =>
@@ -181,11 +197,12 @@ class Baby {
       other.name == name &&
       other.weightGram == weightGram &&
       other.lengthCm == lengthCm &&
-      other.headCircumferenceCm == headCircumferenceCm;
+      other.headCircumferenceCm == headCircumferenceCm &&
+      other.nicu == nicu;
 
   @override
-  int get hashCode =>
-      Object.hash(number, name, weightGram, lengthCm, headCircumferenceCm);
+  int get hashCode => Object.hash(
+      number, name, weightGram, lengthCm, headCircumferenceCm, nicu);
 }
 
 String babyNames(Iterable<Baby> babies) {
@@ -244,6 +261,13 @@ class BabyData extends PhaseData {
   final DateTime? nursingEndedAt;
 
   int get babyCount => babies.length;
+
+  List<Baby> get nicuBabies => [
+        for (final b in babies)
+          if (b.inNicu) b
+      ];
+
+  bool get allInNicu => babies.every((b) => b.inNicu);
 
   Baby? babyOf(int number) {
     for (final b in babies) {

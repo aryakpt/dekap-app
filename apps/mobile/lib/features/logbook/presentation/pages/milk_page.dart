@@ -21,12 +21,20 @@ class MilkPage extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final bags = ref.watch(kindLogsProvider(LogKind.milkBag)).cast<MilkBag>();
     final c = context.dekapColors;
+    final inNicu = ref.watch(babiesProvider).any((b) => b.inNicu);
     return LogScaffold(
       title: LogKind.milkBag.label,
       kind: LogKind.milkBag,
       primaryLabel: 'Tambah ASI perah',
       onPrimary: () => context.push(Routes.logForm(LogKind.milkBag.name)),
       children: [
+        if (inNicu) ...[
+          Text(
+              'Untuk ASI yang diantar ke rumah sakit, ikuti aturan simpan dari '
+              'rumah sakit. Batasnya bisa lebih pendek daripada di sini.',
+              style: DekapType.body.copyWith(color: c.foreground)),
+          const SizedBox(height: DekapSpace.s4),
+        ],
         ClockBuilder(
           builder: (context, now) {
             final usable = bags.where((b) => b.isStored && !b.isExpired(now));

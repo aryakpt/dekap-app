@@ -4,6 +4,7 @@ import 'package:dekap/core/widgets/disclaimer_banner.dart';
 import 'package:dekap/design_system/design_system.dart';
 import 'package:dekap/features/logbook/domain/entities/log_entry.dart';
 import 'package:dekap/features/logbook/domain/entities/vaccine_dose.dart';
+import 'package:dekap/features/logbook/presentation/providers/logbook_providers.dart';
 import 'package:dekap/features/logbook/presentation/widgets/baby_picker.dart';
 import 'package:dekap/features/logbook/presentation/widgets/log_history.dart';
 import 'package:dekap/features/logbook/presentation/widgets/log_scaffold.dart';
@@ -24,20 +25,25 @@ class ImmunizationPage extends ConsumerWidget {
     final visits = ref.watch(immunizationPlanProvider);
     final premature =
         ref.watch(savedProfileProvider)?.baby?.isPremature ?? false;
+    final paused = ref.watch(selectedBabyInNicuProvider);
     final late = visits.any((v) => v.status == VisitStatus.late);
     return LogScaffold(
       title: 'Imunisasi',
       kind: LogKind.immunization,
       children: [
         const BabyFilter(),
-        if (premature) ...[
+        if (paused) ...[
+          Text(immunizationPausedText,
+              style: DekapType.body.copyWith(color: c.foreground)),
+          const SizedBox(height: DekapSpace.s4),
+        ] else if (premature) ...[
           Text(
               'Jadwal bayi prematur memakai usia sejak lahir. Tanyakan ke '
               'dokter anak kalau tanggalnya perlu disesuaikan.',
               style: DekapType.body.copyWith(color: c.foreground)),
           const SizedBox(height: DekapSpace.s4),
         ],
-        if (late) ...[
+        if (late && !paused) ...[
           Text(
               'Kalau ada imunisasi yang memang terlewat, tanyakan imunisasi '
               'kejar ke posyandu, puskesmas, atau dokter anak.',

@@ -31,6 +31,9 @@
   - Selesai bila: haid bisa dicatat, diubah, dan dihapus; rata-rata memakai 3–6 siklus terakhir (kurang dari 2 siklus memakai panjang siklus di profil, bawaan 28 hari); masa subur 6 hari (5 hari sebelum ovulasi sampai hari ovulasi); siklus tidak teratur (selisih > 7 hari) tampil sebagai rentang dengan anjuran konsultasi setelah 3 bulan; ada label bukan alat kontrasepsi; Beranda memakai perhitungan yang sama.
   - Di luar scope: grafik siklus di tab Grafik, log promil (F-06), pengingat, haid setelah melahirkan.
 - [x] T5b — Kalender siklus interaktif di Beranda (fase promil): tombol kalender membuka kalender bertanda; mengetuk tanggal menampilkan haid dan perkiraan selesainya, masa subur, ovulasi, dan haid berikutnya. Branch `feat/home-cycle-calendar`.
+- [x] T5c — Kalender kehamilan dan kalender si kecil di Beranda, menggantikan pemilih tanggal biasa. Branch `feat/phase-calendar`.
+  - Selesai bila: kalender hamil menandai trimester dan perkiraan lahir; kalender bayi menandai hari lahir, genap bulan, dan awal usia koreksi (hanya prematur); hari yang ada catatannya bertitik; mengetuk tanggal menampilkan usia dan ringkasan catatan hari itu, terpisah per bayi kembar.
+  - Di luar scope: jadwal kontrol, imunisasi, dan pengingat (T10).
 - [x] T6 — Catatan harian semua fase di tab Catat dan Beranda. Branch `feat/daily-logs`.
   - Isi: gerakan janin (F-09), kontraksi (F-10), menyusui dan botol (F-12), pumping (F-13), stok ASIP (F-14), popok (F-15), KMC (F-22), target susu (F-23), log promil (F-06), suplemen harian (bagian catatan F-05 dan F-11), ukuran bayi (data untuk F-16 dan F-20).
   - Selesai bila: semua contoh Given/When/Then PRD 4.3 untuk F-09, F-14 (FIFO), F-22, dan F-23 (sisa target) lulus test; timer tetap benar setelah aplikasi ditutup; gagal simpan tidak menghilangkan timer atau membuat catatan ganda; catatan bayi kembar terpisah per bayi; semua layar muat di 320dp dengan huruf 2x.

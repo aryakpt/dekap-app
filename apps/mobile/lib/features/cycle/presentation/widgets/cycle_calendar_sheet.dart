@@ -7,7 +7,8 @@ import 'package:dekap/features/cycle/presentation/pages/cycle_page.dart';
 import 'package:dekap/features/cycle/presentation/pages/period_form_page.dart';
 import 'package:dekap/features/cycle/presentation/providers/cycle_providers.dart';
 import 'package:dekap/features/cycle/presentation/widgets/cycle_calendar.dart';
-import 'package:dekap/features/cycle/presentation/widgets/cycle_info_row.dart';
+import 'package:dekap/core/widgets/info_row.dart';
+import 'package:dekap/features/cycle/presentation/widgets/format_range.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -112,18 +113,18 @@ class _DayDetail extends StatelessWidget {
           if (cycle != null) ...[
             const SizedBox(height: DekapSpace.s3),
             if (!cycle.projected && forecast.isPeriodEndEstimated(cycle)) ...[
-              CycleInfoRow('Haid mulai', formatTanggalPendek(cycle.cycleStart)),
-              CycleInfoRow('Perkiraan haid selesai',
+              InfoRow('Haid mulai', formatTanggalPendek(cycle.cycleStart)),
+              InfoRow('Perkiraan haid selesai',
                   formatTanggalPendek(forecast.periodOf(cycle).end)),
             ] else
-              CycleInfoRow(cycle.projected ? 'Perkiraan haid' : 'Haid',
+              InfoRow(cycle.projected ? 'Perkiraan haid' : 'Haid',
                   formatRentang(forecast.periodOf(cycle))),
             if (cycle.fertile case final fertile?)
-              CycleInfoRow('Masa subur', formatRentang(fertile)),
+              InfoRow('Masa subur', formatRentang(fertile)),
             if (cycle.ovulation case final ovulation?)
-              CycleInfoRow('Ovulasi', formatTanggalPendek(ovulation)),
+              InfoRow('Ovulasi', formatTanggalPendek(ovulation)),
             if (overdue == 0)
-              CycleInfoRow('Haid berikutnya', formatRentang(cycle.nextPeriod)),
+              InfoRow('Haid berikutnya', formatRentang(cycle.nextPeriod)),
           ],
         ],
       ),

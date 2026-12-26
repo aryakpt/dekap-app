@@ -1,5 +1,6 @@
 import 'package:dekap/app/app.dart';
 import 'package:dekap/core/providers/core_providers.dart';
+import 'package:dekap/core/widgets/month_calendar.dart';
 import 'package:dekap/features/onboarding/data/datasources/onboarding_local_datasource.dart';
 import 'package:dekap/features/onboarding/data/models/onboarding_profile_model.dart';
 import 'package:dekap/features/onboarding/domain/entities/onboarding_profile.dart';
@@ -94,11 +95,13 @@ void main() {
   testWidgets('tanggal dari kalender memindahkan strip dan PhaseHero',
       (tester) async {
     await _pump(tester, _hamil(DateTime(2026, 10, 1)));
-    await tester.tap(find.byTooltip('Pilih tanggal'));
+    await tester.tap(find.byTooltip('Kalender kehamilan'));
     await tester.pumpAndSettle();
     await tester.tap(find.descendant(
-        of: find.byType(DatePickerDialog), matching: find.text('10')));
-    await tester.tap(find.text('OKE'));
+        of: find.byType(MonthCalendar), matching: find.text('10')));
+    await tester.pumpAndSettle();
+    await tester.ensureVisible(find.text('Tampilkan di Beranda'));
+    await tester.tap(find.text('Tampilkan di Beranda'));
     await tester.pumpAndSettle();
 
     expect(find.text('Kamis, 10 Des 2026'), findsOneWidget);

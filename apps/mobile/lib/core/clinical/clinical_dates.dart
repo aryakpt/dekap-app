@@ -41,6 +41,8 @@ WeeksDays gestationalAge(DateTime lmp, {required DateTime today}) =>
 WeeksDays chronologicalAge(DateTime birthDate, {required DateTime today}) =>
     WeeksDays.fromDays(daysBetween(birthDate, today));
 
+int trimesterOf(int weeks) => weeks < 14 ? 1 : (weeks < 28 ? 2 : 3);
+
 bool isPremature(int gestationalWeeksAtBirth) =>
     gestationalWeeksAtBirth < prematureBeforeWeeks;
 

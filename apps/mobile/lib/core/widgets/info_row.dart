@@ -1,14 +1,8 @@
-import 'package:dekap/core/utils/formatters.dart';
 import 'package:dekap/design_system/design_system.dart';
-import 'package:dekap/features/cycle/domain/entities/cycle_forecast.dart';
 import 'package:material_ui/material_ui.dart';
 
-String formatRentang(DateRange range) => range.start == range.end
-    ? formatTanggalPendek(range.start)
-    : '${formatTanggalPendek(range.start)} – ${formatTanggalPendek(range.end)}';
-
-class CycleInfoRow extends StatelessWidget {
-  const CycleInfoRow(this.label, this.value, {super.key});
+class InfoRow extends StatelessWidget {
+  const InfoRow(this.label, this.value, {super.key});
 
   final String label;
   final String value;

@@ -210,7 +210,7 @@ class _PregnancyHero extends StatelessWidget {
     }
     final age = gestationalAge(data.lmp, today: date);
     final daysLeft = daysBetween(date, data.dueDate);
-    final trimester = age.weeks < 14 ? 1 : (age.weeks < 28 ? 2 : 3);
+    final trimester = trimesterOf(age.weeks);
     return _HeroLayout(
       progress: elapsed / pregnancyDays,
       phase: Phase.hamil,

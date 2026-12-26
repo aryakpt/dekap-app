@@ -20,6 +20,8 @@ Alasan di balik tampilan Dekap. Nilai pastinya (warna, ukuran, jarak) hanya ada 
 | Kartu putih untuk angka dan formulir, kartu pastel untuk pilihan dan pembuka halaman | Bagian yang dibaca teliti tetap tenang. |
 | Ilustrasi vektor buatan sendiri (`dekap_art.dart`) | Selalu menggambarkan isi kartunya, dan tidak bergantung pada lisensi pihak lain. |
 | Kuning untuk masa subur, koral untuk haid | Sama di kalender, strip tanggal, dan banner. |
+| Kalender hamil: hijau, biru, ungu untuk trimester 1, 2, 3 | Pergantian trimester langsung terlihat. Keterangannya selalu ada di bawah kalender. |
+| Koral untuk perkiraan lahir dan hari lahir | Tanggal terpenting di kalender memakai warna aksi. |
 | Font bawaan HP | Akrab, mudah dibaca, dan mengikuti ukuran huruf pilihan pengguna. |
 | Lambang induk mendekap anak | Arti nama Dekap. Dipakai di ikon aplikasi, layar pembuka, dan sapaan. |
 | Strip tanggal tepat di bawah banner | Tanggal yang dipilih mengubah isi banner, jadi keduanya harus terlihat bersamaan. |

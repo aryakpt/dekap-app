@@ -66,6 +66,7 @@ class _DekapAppState extends ConsumerState<DekapApp> {
       debugShowCheckedModeBanner: false,
       theme: DekapTheme.light,
       darkTheme: DekapTheme.dark,
+      builder: DekapStatusBar.builder,
       themeMode: ref.watch(themeModeProvider),
       routerConfig: ref.watch(routerProvider),
       locale: const Locale('id'),

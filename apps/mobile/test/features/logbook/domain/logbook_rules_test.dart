@@ -253,9 +253,41 @@ void main() {
 
     test('popok basah tidak menghapus peringatan warna tinja', () {
       final red = diaper(DiaperType.dirty, StoolColor.red);
-      expect(worryingStool([diaper(DiaperType.wet), red]), StoolColor.red);
-      expect(worryingStool([diaper(DiaperType.dirty, StoolColor.yellow), red]),
+      final birthDate = DateTime(2026, 11, 1);
+      expect(worryingStool([diaper(DiaperType.wet), red], birthDate: birthDate),
+          StoolColor.red);
+      expect(
+          worryingStool([diaper(DiaperType.dirty, StoolColor.yellow), red],
+              birthDate: birthDate),
           isNull);
+    });
+
+    test('tinja hitam ditandai setelah hari-hari mekonium', () {
+      final black = [diaper(DiaperType.dirty, StoolColor.black)];
+      for (final (day, color) in [
+        (25, null),
+        (22, null),
+        (21, StoolColor.black),
+      ]) {
+        final birthDate = DateTime(2026, 12, day);
+        expect(worryingStool(black, birthDate: birthDate), color,
+            reason: 'lahir $day Desember');
+        expect(
+            needsCare(LogKind.diaper, black,
+                now: now, weeks: null, birthDate: birthDate),
+            color != null);
+      }
+      expect(worryingStool(black, birthDate: null), StoolColor.black);
+    });
+
+    test('mekonium dinilai dari tanggal popok, bukan hari ini', () {
+      final old = Diaper(
+          id: 'd',
+          at: DateTime(2026, 12, 2),
+          baby: 1,
+          type: DiaperType.dirty,
+          color: StoolColor.black);
+      expect(worryingStool([old], birthDate: DateTime(2026, 12, 1)), isNull);
     });
   });
 }

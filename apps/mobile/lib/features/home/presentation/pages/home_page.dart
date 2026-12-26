@@ -299,7 +299,9 @@ class HomePage extends ConsumerWidget {
         () => context.push(Routes.logKind(kind.name));
     bool attention(LogKind kind) =>
         needsCare(kind, ref.watch(kindLogsProvider(kind)),
-            now: now, weeks: ref.watch(gestationalWeeksProvider));
+            now: now,
+            weeks: ref.watch(gestationalWeeksProvider),
+            birthDate: ref.watch(babyBirthDateProvider));
     String latest(LogKind kind) {
       if (ref.watch(timersProvider).containsKey(kind)) return 'Sedang berjalan';
       final logs = ref.watch(kindLogsProvider(kind));

@@ -301,6 +301,7 @@ class HomePage extends ConsumerWidget {
         needsCare(kind, ref.watch(kindLogsProvider(kind)),
             now: now, weeks: ref.watch(gestationalWeeksProvider));
     String latest(LogKind kind) {
+      if (ref.watch(timersProvider).containsKey(kind)) return 'Sedang berjalan';
       final logs = ref.watch(kindLogsProvider(kind));
       if (logs.isEmpty) return 'Belum ada catatan';
       final ago = formatLalu(logs.first.at, now);

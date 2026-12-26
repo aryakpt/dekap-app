@@ -1,7 +1,9 @@
+import 'package:dekap/core/providers/core_providers.dart';
 import 'package:dekap/core/utils/formatters.dart';
 import 'package:dekap/core/clinical/clinical_dates.dart';
 import 'package:dekap/design_system/design_system.dart';
 import 'package:dekap/features/schedule/domain/usecases/immunization_plan.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
 const immunizationPausedText =
@@ -10,18 +12,22 @@ const immunizationPausedText =
 
 String visitTitle(int month) => month == 0 ? 'Saat lahir' : 'Usia $month bulan';
 
-class VisitHeader extends StatelessWidget {
+class VisitHeader extends ConsumerWidget {
   const VisitHeader(this.visit, {super.key});
 
   final ImmunizationVisit visit;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final c = context.dekapColors;
     final status = switch (visit.status) {
       VisitStatus.done => 'Lengkap',
       VisitStatus.upcoming => 'Mulai ${formatTanggal(visit.date)}',
-      VisitStatus.due when visit.month == 0 => 'Diberikan sebelum usia 24 jam',
+      VisitStatus.due when visit.month == 0 =>
+        daysBetween(visit.date, ref.watch(todayProvider)) <= 1
+            ? 'Diberikan sebelum usia 24 jam'
+            : 'Dijadwalkan saat lahir. Tanyakan ke rumah sakit apakah sudah '
+                'diberikan',
       VisitStatus.due => 'Sudah waktunya sejak ${formatTanggal(visit.date)}',
       VisitStatus.late => 'Belum lengkap dicatat, jadwalnya '
           '${formatTanggalPendek(visit.date)} ${visit.date.year}',

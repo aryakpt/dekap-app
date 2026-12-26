@@ -90,7 +90,7 @@ void main() {
 
     await _tap(tester, find.byTooltip('Bulan berikutnya'));
     await _tap(tester, _day('27'));
-    expect(find.text('0 minggu 1 hari'), findsOneWidget);
+    expect(find.text('1 hari'), findsOneWidget);
     await _tap(tester, _day('1'));
     expect(find.text('Genap 1 bulan'), findsOneWidget);
   });

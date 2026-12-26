@@ -18,6 +18,7 @@ class SectionHeader extends StatelessWidget {
   Widget build(BuildContext context) {
     final c = context.dekapColors;
     final heading = Semantics(
+      container: true,
       header: true,
       child: Text(title, style: DekapType.h3.copyWith(color: c.foreground)),
     );
@@ -30,31 +31,33 @@ class SectionHeader extends StatelessWidget {
         spacing: DekapSpace.s3,
         children: [
           heading,
-          Tooltip(
-            message: actionTooltip ?? action!,
-            child: FocusRing(
-              child: InkWell(
-                onTap: onAction,
-                borderRadius:
-                    const BorderRadius.all(Radius.circular(DekapRadius.sm)),
-                child: ConstrainedBox(
-                  constraints:
-                      const BoxConstraints(minHeight: DekapSize.touchMin),
-                  child: Semantics(
-                    button: true,
-                    child: Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        Flexible(
-                          child: Text(action!,
-                              textAlign: TextAlign.end,
-                              style: DekapType.bodySm
-                                  .copyWith(color: c.foregroundMuted)),
-                        ),
-                        const SizedBox(width: DekapSpace.s1),
-                        Icon(DekapIcons.caretRight,
-                            size: DekapSize.iconXs, color: c.foregroundMuted),
-                      ],
+          MergeSemantics(
+            child: Tooltip(
+              message: actionTooltip ?? action!,
+              child: FocusRing(
+                child: InkWell(
+                  onTap: onAction,
+                  borderRadius:
+                      const BorderRadius.all(Radius.circular(DekapRadius.sm)),
+                  child: ConstrainedBox(
+                    constraints:
+                        const BoxConstraints(minHeight: DekapSize.touchMin),
+                    child: Semantics(
+                      button: true,
+                      child: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Flexible(
+                            child: Text(action!,
+                                textAlign: TextAlign.end,
+                                style: DekapType.bodySm
+                                    .copyWith(color: c.foregroundMuted)),
+                          ),
+                          const SizedBox(width: DekapSpace.s1),
+                          Icon(DekapIcons.caretRight,
+                              size: DekapSize.iconXs, color: c.foregroundMuted),
+                        ],
+                      ),
                     ),
                   ),
                 ),

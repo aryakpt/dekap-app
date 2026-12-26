@@ -1,0 +1,185 @@
+import 'dart:io';
+
+import 'package:dekap/app/app.dart';
+import 'package:dekap/core/clinical/clinical_dates.dart';
+import 'package:dekap/core/providers/core_providers.dart';
+import 'package:dekap/features/logbook/domain/entities/active_timer.dart';
+import 'package:dekap/features/logbook/presentation/providers/logbook_providers.dart';
+import 'package:dekap/features/onboarding/data/datasources/onboarding_local_datasource.dart';
+import 'package:dekap/features/onboarding/data/models/onboarding_profile_model.dart';
+import 'package:dekap/features/onboarding/domain/entities/onboarding_profile.dart';
+import 'package:flutter/rendering.dart';
+import 'package:flutter/services.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
+
+import '../support/in_memory_document_store.dart';
+import '../support/in_memory_log_store.dart';
+import '../support/in_memory_period_store.dart';
+
+final _today = DateTime(2026, 12, 26);
+
+Future<ProviderContainer> _pump(WidgetTester tester, PhaseData? data,
+    {Size size = const Size(360, 2400), double textScale = 1}) async {
+  tester.view
+    ..physicalSize = size
+    ..devicePixelRatio = 1;
+  tester.platformDispatcher.textScaleFactorTestValue = textScale;
+  addTearDown(tester.view.reset);
+  addTearDown(tester.platformDispatcher.clearAllTestValues);
+  await tester.pumpWidget(ProviderScope(
+    overrides: [
+      documentStoreProvider.overrideWithValue(InMemoryDocumentStore({
+        if (data != null)
+          OnboardingLocalDataSource.storageKey: OnboardingProfileModel.toJson(
+              OnboardingProfile.withData(
+                  consent: Consent(
+                      acceptedAt: DateTime.utc(2026, 12, 1), analytics: false),
+                  data: data))
+      })),
+      periodStoreProvider.overrideWithValue(InMemoryPeriodStore()),
+      logStoreProvider.overrideWithValue(InMemoryLogStore()),
+      todayProvider.overrideWithValue(_today),
+      clockProvider.overrideWithValue(() => DateTime(2026, 12, 26, 10)),
+    ],
+    child: const DekapApp(),
+  ));
+  await tester.pumpAndSettle();
+  return ProviderScope.containerOf(tester.element(find.byType(DekapApp)));
+}
+
+Future<void> _tap(WidgetTester tester, Finder finder) async {
+  await tester.ensureVisible(finder);
+  await tester.pumpAndSettle();
+  await tester.tap(finder);
+  await tester.pumpAndSettle();
+}
+
+/// Memeriksa setiap bingkai sampai Beranda tampil penuh.
+Future<void> _expectNoFlash(
+    WidgetTester tester, String button, String flash) async {
+  await tester.ensureVisible(find.text(button));
+  await tester.pumpAndSettle();
+  await tester.tap(find.text(button));
+  for (var i = 0; i < 60; i++) {
+    await tester.pump(const Duration(milliseconds: 16));
+    expect(find.text(flash, skipOffstage: false), findsNothing);
+  }
+  await tester.pumpAndSettle();
+  expect(find.text('Halo, apa kabar?'), findsOneWidget);
+}
+
+Future<void> _pickPhase(WidgetTester tester, String phase) async {
+  await _tap(tester, find.text('Mulai'));
+  await _tap(tester, find.byKey(const Key('consent-disclaimer')));
+  await _tap(tester, find.byKey(const Key('consent-health')));
+  await _tap(tester, find.text('Setuju & lanjut'));
+  await _tap(tester, find.text(phase));
+  await _tap(tester, find.text('Lanjut'));
+  await _tap(tester, find.byKey(const Key('date-field')));
+  await _tap(tester, find.text('OKE'));
+}
+
+BabyData _baby(DateTime birth) =>
+    BabyData(birthDate: birth, gestationalWeeks: 39, weightGram: 3000);
+
+void main() {
+  setUpAll(() async {
+    final font = FontLoader('Roboto');
+    for (final name in ['Regular', 'Bold']) {
+      font.addFont(Future.value(ByteData.sublistView(
+          File('assets/fonts/roboto/Roboto-$name.ttf').readAsBytesSync())));
+    }
+    await font.load();
+  });
+
+  testWidgets('akhir onboarding tidak menampilkan "Pilih fase dulu"',
+      (tester) async {
+    await _pump(tester, null);
+    await _pickPhase(tester, 'Program hamil');
+    await _expectNoFlash(tester, 'Simpan & lanjut', 'Pilih fase dulu');
+  });
+
+  testWidgets('akhir onboarding prematur tidak menampilkan layar kosong',
+      (tester) async {
+    await _pump(tester, null);
+    await _pickPhase(tester, 'Sudah melahirkan');
+    await tester.enterText(find.byKey(const Key('ga-weeks')), '30');
+    await tester.enterText(find.byKey(const Key('weight')), '1350');
+    await _tap(tester, find.text('Simpan & lanjut'));
+    await _expectNoFlash(tester, 'Mengerti, lanjut', 'Data bayi belum ada');
+  });
+
+  testWidgets('timer yang berjalan terlihat di Beranda', (tester) async {
+    final container =
+        await _pump(tester, PregnancyData(lmp: DateTime(2026, 5, 1)));
+    expect(find.text('Sedang berjalan'), findsNothing);
+    await container
+        .read(timersProvider.notifier)
+        .put(ContractionTimer(startedAt: DateTime(2026, 12, 26, 9, 59)));
+    await tester.pumpAndSettle();
+    expect(find.text('Sedang berjalan'), findsOneWidget);
+  });
+
+  test('usia di bawah seminggu ditulis dalam hari', () {
+    expect(const WeeksDays(0, 0).label, '0 hari');
+    expect(const WeeksDays(0, 2).label, '2 hari');
+    expect(const WeeksDays(1, 0).label, '1 minggu');
+    expect(const WeeksDays(1, 2).label, '1 minggu 2 hari');
+  });
+
+  testWidgets('Beranda: bayi 2 hari tidak tertulis "0 minggu"', (tester) async {
+    await _pump(tester, _baby(DateTime(2026, 12, 24)));
+    expect(find.text('hari'), findsOneWidget);
+    expect(find.textContaining('minggu 2 hari'), findsNothing);
+  });
+
+  for (final (day, text) in [
+    (25, 'Diberikan sebelum usia 24 jam'),
+    (
+      24,
+      'Dijadwalkan saat lahir. Tanyakan ke rumah sakit apakah sudah '
+          'diberikan'
+    ),
+  ]) {
+    testWidgets('Hepatitis B untuk bayi lahir tanggal $day', (tester) async {
+      await _pump(tester, _baby(DateTime(2026, 12, day)));
+      await _tap(tester, find.byTooltip('Jadwal'));
+      expect(find.text(text), findsOneWidget);
+    });
+  }
+
+  testWidgets('judul dan tombolnya dibaca terpisah', (tester) async {
+    final handle = tester.ensureSemantics();
+    await _pump(tester, PregnancyData(lmp: DateTime(2026, 5, 1)));
+    expect(tester.getSemantics(find.text('Catat cepat')),
+        isSemantics(label: 'Catat cepat', isHeader: true, isButton: false));
+    expect(
+        tester.getSemantics(find.text('Lihat semua')),
+        isSemantics(
+            label: 'Lihat semua',
+            isHeader: false,
+            isButton: true,
+            hasTapAction: true));
+    handle.dispose();
+  });
+
+  testWidgets('Profil: kata tidak terpotong di 320dp dengan huruf 2x',
+      (tester) async {
+    await _pump(tester, _baby(DateTime(2026, 12, 24)),
+        size: const Size(320, 4000), textScale: 2);
+    await _tap(tester, find.byTooltip('Profil'));
+    for (final text in [
+      'Sudah melahirkan',
+      '24 Desember 2026',
+      'Usia kehamilan saat lahir'
+    ]) {
+      final box = tester.renderObject<RenderParagraph>(find.descendant(
+          of: find.text(text), matching: find.byType(RichText)));
+      expect(box.getMinIntrinsicWidth(double.infinity),
+          lessThanOrEqualTo(box.size.width + 0.5),
+          reason: text);
+    }
+  });
+}

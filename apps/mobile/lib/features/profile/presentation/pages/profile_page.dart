@@ -4,6 +4,7 @@ import 'package:dekap/core/providers/core_providers.dart';
 import 'package:dekap/core/widgets/confirm_action.dart';
 import 'package:dekap/core/widgets/disclaimer_banner.dart';
 import 'package:dekap/core/widgets/emergency_call.dart';
+import 'package:dekap/core/widgets/info_row.dart';
 import 'package:dekap/core/widgets/try_save.dart';
 import 'package:dekap/design_system/design_system.dart';
 import 'package:dekap/features/cycle/presentation/providers/cycle_providers.dart';
@@ -147,7 +148,7 @@ class _PhaseCard extends StatelessWidget {
                   ],
                 ),
               ),
-              if (data is! RecoveryData) ...[
+              if (data is! RecoveryData && !usesLargeText(context)) ...[
                 const SizedBox(width: DekapSpace.s3),
                 ArtImage(style.art, size: DekapSize.artLg),
               ],
@@ -155,25 +156,7 @@ class _PhaseCard extends StatelessWidget {
           ),
           const SizedBox(height: DekapSpace.s4),
           for (final (label, value) in phaseDetails(data))
-            Padding(
-              padding: const EdgeInsets.symmetric(vertical: DekapSpace.s2),
-              child: Row(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Expanded(
-                    child: Text(label,
-                        style: DekapType.bodySm
-                            .copyWith(color: c.foregroundMuted)),
-                  ),
-                  const SizedBox(width: DekapSpace.s3),
-                  Expanded(
-                    child: Text(value,
-                        textAlign: TextAlign.end,
-                        style: DekapType.label.copyWith(color: c.foreground)),
-                  ),
-                ],
-              ),
-            ),
+            InfoRow(label, value, spacing: DekapSpace.s2),
           const SizedBox(height: DekapSpace.s4),
           IntrinsicHeight(
               child: Row(

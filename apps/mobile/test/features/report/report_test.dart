@@ -73,7 +73,7 @@ void main() {
       };
       expect(
           facts['Usia sejak lahir pada 26 Desember 2026'], '7 minggu 6 hari');
-      expect(facts['Usia koreksi pada 26 Desember 2026'], '0 minggu');
+      expect(facts['Usia koreksi pada 26 Desember 2026'], '0 hari');
       expect(facts['Jumlah bayi'], 'Kembar 2');
     });
 

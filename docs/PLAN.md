@@ -43,7 +43,9 @@
   - Tab Grafik dan Jadwal disembunyikan sampai T11 dan T10 selesai.
   - Sakelar izin analytics disembunyikan sampai ada data yang dikirim. Saat fitur itu dibuat, minta izin ulang ke semua pengguna.
   - [VALIDASI MEDIS]: isi dan sumber anjuran di Beranda, layar prematur, dan stok ASI perah.
-- [ ] T7 — HPL dari USG, koreksi manual, dan riwayat perubahan (F-07); batas usia koreksi 24 bulan (F-19).
+- [x] T7 — HPL dari USG, koreksi manual, dan riwayat perubahan (F-07); batas usia koreksi 24 bulan (F-19). Branch `feat/usg-due-date`.
+  - Selesai bila: HPL bisa dihitung dari haid terakhir, hasil USG, atau tanggal dokter; setiap perubahan tercatat di Profil; profil versi lama tetap terbaca; koreksi HPL tidak menyembunyikan catatan harian; setelah 24 bulan Dekap memakai usia sejak lahir, memberi tahu di Profil, dan usia koreksi bisa tetap ditampilkan.
+  - [VALIDASI MEDIS]: batas isian USG 4–42 minggu, HPL paling lama 4 minggu lewat, dan teks peralihan usia koreksi.
 - [ ] T8 — Kehamilan berakhir, mode Pemulihan, Kenangan, batalkan ganti fase 7 hari, selesai menyusui (F-24, PRD 6.1–6.2).
 - [ ] T9 — Profil per bayi kembar (F-02, PRD 6.3).
 - [ ] T10 — Jadwal dan pengingat (F-05, F-11, F-14, F-18, F-23). Paket notifikasi sudah diizinkan. Tampilkan lagi tab Jadwal.

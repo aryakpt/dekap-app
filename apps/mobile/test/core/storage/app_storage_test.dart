@@ -59,6 +59,21 @@ void main() {
     expect((await storage.open()).documents.read(_docKey), isNull);
   });
 
+  test('hapus semua tetap membersihkan sisa lain saat satu langkah gagal',
+      () async {
+    var cleared = false;
+    final erasing =
+        AppStorage(keyStore: keys, directory: () async => dir, onErase: [
+      () async => throw Exception('gagal'),
+      () async => cleared = true,
+    ]);
+    await erasing.open();
+    await expectLater(
+        erasing.eraseEverything(), _fails(StorageFailure.eraseFailed));
+    expect(cleared, isTrue);
+    expect(await dbFile().exists(), isFalse);
+  });
+
   test('file di disk terenkripsi', () async {
     await (await storage.open()).documents.write(_docKey, {'catatan': _secret});
     await storage.close();

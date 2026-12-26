@@ -4,6 +4,7 @@ import 'package:dekap/app/splash_page.dart';
 import 'package:dekap/app/storage_error_page.dart';
 import 'package:dekap/core/notifications/notification_gateway.dart';
 import 'package:dekap/core/providers/core_providers.dart';
+import 'package:dekap/core/share/pdf_sharer.dart';
 import 'package:dekap/core/storage/local_stores.dart';
 import 'package:dekap/core/storage/storage_exception.dart';
 import 'package:dekap/design_system/design_system.dart';
@@ -15,11 +16,13 @@ class Bootstrap extends StatefulWidget {
       {super.key,
       required this.open,
       required this.erase,
-      this.notifications = const NoNotifications()});
+      this.notifications = const NoNotifications(),
+      this.pdfSharer = const NoPdfSharer()});
 
   final Future<LocalStores> Function() open;
   final Future<void> Function() erase;
   final NotificationGateway notifications;
+  final PdfSharer pdfSharer;
 
   @override
   State<Bootstrap> createState() => _BootstrapState();
@@ -86,6 +89,7 @@ class _BootstrapState extends State<Bootstrap> {
           periodStoreProvider.overrideWithValue(stores.periods),
           logStoreProvider.overrideWithValue(stores.logs),
           notificationGatewayProvider.overrideWithValue(widget.notifications),
+          pdfSharerProvider.overrideWithValue(widget.pdfSharer),
           eraseAllDataProvider.overrideWithValue(_erase),
         ],
         child: const DekapApp(),

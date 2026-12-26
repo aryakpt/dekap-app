@@ -1,8 +1,10 @@
+import 'package:dekap/app/routes.dart';
 import 'package:dekap/core/providers/core_providers.dart';
 import 'package:dekap/core/widgets/confirm_action.dart';
 import 'package:dekap/design_system/design_system.dart';
 import 'package:dekap/features/onboarding/presentation/widgets/onboarding_scaffold.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 class DeleteDataPage extends ConsumerWidget {
@@ -56,6 +58,10 @@ class DeleteDataPage extends ConsumerWidget {
             ],
           ),
         ),
+        const SizedBox(height: DekapSpace.s4),
+        OutlinedButton(
+            onPressed: () => context.push(Routes.report),
+            child: const Text('Simpan catatan sebagai PDF dulu')),
       ],
     );
   }

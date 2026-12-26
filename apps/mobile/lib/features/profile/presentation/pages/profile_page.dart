@@ -78,6 +78,10 @@ class ProfilePage extends ConsumerWidget {
               _HistoryCard(records: history),
             ],
             section,
+            const SectionHeader('Laporan'),
+            gap,
+            const _ReportCard(),
+            section,
             const EmergencyCard(),
             section,
             const SectionHeader('Privasi'),
@@ -397,6 +401,21 @@ class _HistoryCard extends StatelessWidget {
             }),
         ],
       );
+}
+
+class _ReportCard extends StatelessWidget {
+  const _ReportCard();
+
+  @override
+  Widget build(BuildContext context) => _ListCard(children: [
+        FocusRing(
+            child: ListTile(
+          title: const Text('Buat PDF catatan'),
+          subtitle: const Text('Untuk dibawa ke dokter atau bidan'),
+          trailing: const Icon(DekapIcons.caretRight),
+          onTap: () => context.push(Routes.report),
+        )),
+      ]);
 }
 
 class _PrivacyCard extends StatelessWidget {

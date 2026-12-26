@@ -1,4 +1,5 @@
 import 'package:dekap/core/notifications/notification_gateway.dart';
+import 'package:dekap/core/share/pdf_sharer.dart';
 import 'package:dekap/core/storage/document_store.dart';
 import 'package:dekap/core/storage/log_store.dart';
 import 'package:dekap/core/storage/period_store.dart';
@@ -20,6 +21,8 @@ final eraseAllDataProvider =
 
 final notificationGatewayProvider =
     Provider<NotificationGateway>((ref) => const NoNotifications());
+
+final pdfSharerProvider = Provider<PdfSharer>((ref) => const NoPdfSharer());
 
 final clockProvider = Provider<DateTime Function()>((ref) => DateTime.now);
 

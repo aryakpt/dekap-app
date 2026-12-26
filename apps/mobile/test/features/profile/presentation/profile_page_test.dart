@@ -39,6 +39,13 @@ Future<InMemoryDocumentStore> _pumpProfile(
   return store;
 }
 
+Future<void> _tapReset(WidgetTester tester) async {
+  final finder = find.text('Atur ulang onboarding');
+  await tester.ensureVisible(finder);
+  await tester.pumpAndSettle();
+  await _tap(tester, finder);
+}
+
 Future<void> _tap(WidgetTester tester, Finder finder) async {
   await tester.tap(finder);
   await tester.pumpAndSettle();
@@ -253,10 +260,10 @@ void main() {
 
   testWidgets('atur ulang butuh konfirmasi', (tester) async {
     final store = await _pumpProfile(tester, _promil);
-    await _tap(tester, find.text('Atur ulang onboarding'));
+    await _tapReset(tester);
     await _tap(tester, find.text('Batal'));
     expect(_saved(store).data, _promil);
-    await _tap(tester, find.text('Atur ulang onboarding'));
+    await _tapReset(tester);
     await _tap(tester, find.text('Hapus & ulang'));
     expect(store.read(OnboardingLocalDataSource.storageKey), isNull);
     expect(find.text('Mulai'), findsOneWidget);
@@ -307,7 +314,7 @@ void main() {
         (tester) async {
       final store = await _pumpProfile(tester, _promil);
       store.failing = true;
-      await _tap(tester, find.text('Atur ulang onboarding'));
+      await _tapReset(tester);
       await _tap(tester, find.text('Hapus & ulang'));
       expect(find.textContaining('Data belum terhapus'), findsOneWidget);
       expect(find.text('Mulai'), findsNothing);

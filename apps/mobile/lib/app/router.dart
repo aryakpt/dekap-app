@@ -28,6 +28,7 @@ import 'package:dekap/features/onboarding/presentation/pages/phase_page.dart';
 import 'package:dekap/features/onboarding/presentation/pages/premature_info_page.dart';
 import 'package:dekap/features/onboarding/presentation/pages/welcome_page.dart';
 import 'package:dekap/features/logbook/domain/entities/vaccine_dose.dart';
+import 'package:dekap/features/report/presentation/pages/report_page.dart';
 import 'package:dekap/features/schedule/domain/entities/appointment.dart';
 import 'package:dekap/features/schedule/presentation/pages/appointment_form_page.dart';
 import 'package:dekap/features/schedule/presentation/pages/immunization_form_page.dart';
@@ -180,6 +181,14 @@ final routerProvider = Provider<GoRouter>((ref) {
         builder: (_, __) => const EndPhasePage(),
       ),
       GoRoute(path: Routes.memories, builder: (_, __) => const MemoriesPage()),
+      GoRoute(
+        path: Routes.report,
+        builder: (_, state) => ReportPage(
+            memory: switch (state.extra) {
+          final DateTime closedAt => closedAt,
+          _ => null,
+        }),
+      ),
       GoRoute(
           path: Routes.deleteData, builder: (_, __) => const DeleteDataPage()),
       GoRoute(

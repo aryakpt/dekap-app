@@ -1,5 +1,11 @@
 import 'package:dekap/features/logbook/domain/entities/log_entry.dart';
 
+/// Dihitung dari mulai ke mulai; jeda panjang berarti sesi yang berbeda.
+Duration? contractionGap(Contraction later, Contraction earlier) {
+  final gap = later.at.difference(earlier.at);
+  return gap > const Duration(hours: 2) ? null : gap;
+}
+
 /// Pola 5-1-1: jarak rata-rata paling lama 5 menit, lama rata-rata minimal
 /// 1 menit, dan berlangsung sekitar 1 jam.
 class ContractionPattern {

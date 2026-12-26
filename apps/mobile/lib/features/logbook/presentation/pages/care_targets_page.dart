@@ -90,7 +90,7 @@ class _CareTargetsPageState extends ConsumerState<CareTargetsPage> {
                     keyboardType:
                         const TextInputType.numberWithOptions(decimal: true),
                     decoration: const InputDecoration(
-                        labelText: 'Mendekap (metode kanguru) per hari',
+                        label: FieldLabel('Mendekap (metode kanguru) per hari'),
                         suffixText: 'jam'),
                     validator: (v) => validateRange(v,
                         min: 0.5, max: 24, unit: 'jam', optional: true),
@@ -113,7 +113,6 @@ class _CareTargetsPageState extends ConsumerState<CareTargetsPage> {
                     decoration: InputDecoration(
                       labelText: 'Target minum',
                       suffixText: _perKg ? 'ml/kg/hari' : 'ml/hari',
-                      helperMaxLines: 3,
                       helperText: !_perKg
                           ? null
                           : weight == null

@@ -41,7 +41,7 @@ class DateField extends FormField<DateTime> {
                   child: InputDecorator(
                     isEmpty: field.value == null,
                     decoration: InputDecoration(
-                      labelText: label,
+                      label: FieldLabel(label),
                       hintText: 'Pilih tanggal',
                       floatingLabelBehavior: FloatingLabelBehavior.always,
                       helperText: helper,
